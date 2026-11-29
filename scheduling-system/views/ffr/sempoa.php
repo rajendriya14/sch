@@ -1539,7 +1539,7 @@ $loggedUser = $_SESSION['username'] ?? 'ivanrajendriya';
                                                 <i class="bi bi-upload"></i> Import Backup JSON
                                                 <input type="file" id="importJsonInput" accept=".json" hidden>
                                             </label>
-                                            <button type="button" class="btn btn-sm btn-outline-danger" id="settingsResetBtn"><i class="bi bi-arrow-counterclockwise"></i> Reset Default</button>
+                                            <button type="button" class="btn btn-sm btn-outline-danger" id="settingsResetBtn"><i class="bi bi-trash"></i> Kosongkan Semua Data</button>
                                         </div>
                                     </div>
                                 </div>
@@ -1990,7 +1990,10 @@ $loggedUser = $_SESSION['username'] ?? 'ivanrajendriya';
                     return openResetModal();
                 }
                 if (e.target.closest('#settingsResetBtn')) {
-                    state = { years: structuredClone(DEFAULT_YEARS), presets: structuredClone(DEFAULT_PRESETS), settings: structuredClone(DEFAULT_SETTINGS) };
+                    if (!confirm('Yakin ingin mengosongkan SEMUA data di semua tahun menjadi 0 / kosong?')) return;
+                    Object.keys(state.years || {}).forEach(yr => {
+                        state.years[yr] = { income: [], main: [], additional: [], savings: [] };
+                    });
                     saveState();
                     return render();
                 }
@@ -2442,7 +2445,7 @@ $loggedUser = $_SESSION['username'] ?? 'ivanrajendriya';
 
             document.getElementById('topExportBtn').addEventListener('click', () => currentNav === 'ledger' ? exportLedgerMonthExcel() : exportSummaryExcel());
             document.getElementById('globalSearchInput').addEventListener('input', function () { searchQuery = this.value.trim().toLowerCase(); if (currentNav !== 'ledger') render(); });
-            document.getElementById('resetDemoBtn').addEventListener('click', () => { state = { years: structuredClone(DEFAULT_YEARS), presets: structuredClone(DEFAULT_PRESETS) }; saveState(); render(); });
+            document.getElementById('resetDemoBtn').addEventListener('click', openResetModal);
 
             render();
         })();
