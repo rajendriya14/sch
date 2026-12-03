@@ -1484,7 +1484,7 @@
             <div class="lib-layout">
                 <!-- Left Sidebar Menu (sesuai gambar) -->
                 <aside class="lib-sidebar">
-                    <div class="lib-sidebar-group">CORRESPONDENCE DATA</div>
+                    <div class="lib-sidebar-group">List Master</div>
                     <button type="button" class="lib-side-btn active" id="libSideBtnCorespondent" onclick="switchLibSubMenu('corespondent')">
                         <i class="bi bi-person-vcard"></i>
                         <span>Correspondence Data Master</span>
