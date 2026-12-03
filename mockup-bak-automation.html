@@ -1429,72 +1429,25 @@
                 </div>
             </div>
 
-            <!-- SUB-TAB 2: TELCO -->
+            <!-- SUB-TAB 2: TELCO (KOSONG) -->
             <div id="inputSubPanelTelco" style="display: none;">
-                <div class="lines-card">
-                    <div class="lines-card-header">
-                        <div class="lines-title-group">
-                            <span class="dot-green"></span>
-                            <span class="lines-title">Telco — Subscription &amp; Usage</span>
-                            <span class="lines-divider">|</span>
-                            <span class="badge-items" id="telcoItemCount">8 items</span>
-                            <span class="badge-mode" id="telcoModeBadge">View Mode</span>
-                        </div>
-                        <span class="badge-currency">IDR</span>
+                <div class="bak-card text-center py-5">
+                    <div class="mx-auto mb-3" style="width: 44px; height: 44px; border-radius: 50%; background: #F1F5F9; display: grid; place-items: center; color: #94A3B8; font-size: 18px;">
+                        <i class="bi bi-telephone"></i>
                     </div>
-                    <div class="lines-table-wrap">
-                        <table class="lines-table">
-                            <thead>
-                                <tr>
-                                    <th>No.</th>
-                                    <th>Category</th>
-                                    <th>Telco Item / Service</th>
-                                    <th>Number / Identifier</th>
-                                    <th class="th-num">Unit Price</th>
-                                    <th class="th-num">Qty</th>
-                                    <th>Unit</th>
-                                    <th class="th-num">Total Amount</th>
-                                    <th>Remarks</th>
-                                </tr>
-                            </thead>
-                            <tbody id="telcoTableBody"></tbody>
-                            <tfoot id="telcoTableFoot"></tfoot>
-                        </table>
-                    </div>
+                    <h6 class="fw-bold text-dark mb-1">Telco</h6>
+                    <p class="text-muted mb-0" style="font-size: 12.5px;">Belum ada data yang ditambahkan.</p>
                 </div>
             </div>
 
-            <!-- SUB-TAB 3: TRAFFIC WABA -->
+            <!-- SUB-TAB 3: TRAFFIC WABA (KOSONG) -->
             <div id="inputSubPanelWaba" style="display: none;">
-                <div class="lines-card">
-                    <div class="lines-card-header">
-                        <div class="lines-title-group">
-                            <span class="dot-green"></span>
-                            <span class="lines-title">Traffic WABA — WhatsApp Business API</span>
-                            <span class="lines-divider">|</span>
-                            <span class="badge-items" id="wabaItemCount">4 items</span>
-                            <span class="badge-mode" id="wabaModeBadge">View Mode</span>
-                        </div>
-                        <span class="badge-currency">IDR</span>
+                <div class="bak-card text-center py-5">
+                    <div class="mx-auto mb-3" style="width: 44px; height: 44px; border-radius: 50%; background: #F1F5F9; display: grid; place-items: center; color: #94A3B8; font-size: 18px;">
+                        <i class="bi bi-whatsapp"></i>
                     </div>
-                    <div class="lines-table-wrap">
-                        <table class="lines-table">
-                            <thead>
-                                <tr>
-                                    <th>No.</th>
-                                    <th>Conversation Category</th>
-                                    <th>WABA Item</th>
-                                    <th class="th-num">Rate / Traffic (IDR)</th>
-                                    <th class="th-num">Traffic Volume</th>
-                                    <th>Unit</th>
-                                    <th class="th-num">Total Amount</th>
-                                    <th>Remarks</th>
-                                </tr>
-                            </thead>
-                            <tbody id="wabaTableBody"></tbody>
-                            <tfoot id="wabaTableFoot"></tfoot>
-                        </table>
-                    </div>
+                    <h6 class="fw-bold text-dark mb-1">Traffic WABA</h6>
+                    <p class="text-muted mb-0" style="font-size: 12.5px;">Belum ada data yang ditambahkan.</p>
                 </div>
             </div>
 
@@ -2336,9 +2289,8 @@
             document.getElementById('inBtnEditMode').classList.toggle('active', mode === 'edit');
             const label = mode === 'edit' ? 'Edit Mode' : 'View Mode';
             document.getElementById('hcModeBadge').textContent = label;
-            document.getElementById('telcoModeBadge').textContent = label;
-            document.getElementById('wabaModeBadge').textContent = label;
-            document.getElementById('customModeBadge').textContent = label;
+            const customBadge = document.getElementById('customModeBadge');
+            if (customBadge) customBadge.textContent = label;
             renderHcTable();
             renderTelcoTable();
             renderWabaTable();
