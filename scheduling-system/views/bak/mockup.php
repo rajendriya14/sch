@@ -940,6 +940,68 @@
         .status-review { background: #FEF3C7; color: #B45309; }
         .status-draft { background: #F1F5F9; color: #475569; }
 
+        /* Library BAK Sidebar Layout (sesuai gambar referensi) */
+        .lib-layout {
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+        }
+
+        .lib-sidebar {
+            width: 245px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .lib-sidebar-group {
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.7px;
+            color: #94A3B8;
+            text-transform: uppercase;
+            padding: 6px 12px 6px 12px;
+        }
+
+        .lib-side-btn {
+            width: 100%;
+            border: none;
+            background: transparent;
+            text-align: left;
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: #64748B;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .lib-side-btn:hover {
+            background: #F1F5F9;
+            color: #0F172A;
+        }
+
+        .lib-side-btn.active {
+            background: #FFF1F2;
+            color: #BE123C;
+            font-weight: 600;
+        }
+
+        .lib-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        @media (max-width: 992px) {
+            .lib-layout { flex-direction: column; }
+            .lib-sidebar { width: 100%; }
+        }
+
         /* Toast notification */
         .tf-toast {
             position: fixed;
@@ -1451,129 +1513,161 @@
         </div>
 
         <!-- =========================================================
-             TAB 4: LIBRARY BAK (SESUAI GAMBAR + NAMA PROJECT + LIST DATA)
+             TAB 4: LIBRARY BAK (SIDEBAR CORRESPONDENT DATA + SUPPORT FILE)
         ========================================================= -->
         <div id="tabPanelLibrary" style="display: none;">
-            <div class="bak-card">
-                <div class="generated-row mt-0">
-                    <span>Generated:</span>
-                    <button type="button" class="generated-pill" onclick="openHistoryModal()">
-                        <span id="libGeneratedLatestLabel">Sep 2026 (7)</span>
+            <div class="lib-layout">
+                <!-- Left Sidebar Menu (sesuai gambar) -->
+                <aside class="lib-sidebar">
+                    <div class="lib-sidebar-group">CORESPONDENT DATA</div>
+                    <button type="button" class="lib-side-btn active" id="libSideBtnCorespondent" onclick="switchLibSubMenu('corespondent')">
+                        <i class="bi bi-person-vcard"></i>
+                        <span>Coresspondent Data Master</span>
                     </button>
-                </div>
+                    <button type="button" class="lib-side-btn" id="libSideBtnSupport" onclick="switchLibSubMenu('support')">
+                        <i class="bi bi-paperclip"></i>
+                        <span>Additional Support File Master</span>
+                    </button>
+                </aside>
 
-                <!-- Action Bar: Nama Project (kotak merah) + View/Edit Toggle -->
-                <div class="bak-action-bar">
-                    <div class="d-flex align-items-center gap-3 flex-wrap" style="min-width: 340px; flex: 1; max-width: 560px;">
-                        <span class="bak-field-label fw-semibold text-dark text-nowrap" style="min-width: 95px;">Nama Project</span>
-                        <div class="bak-lib-field-container flex-grow-1" data-lib-field="projectName"></div>
-                    </div>
-
-                    <div class="d-flex align-items-center gap-2">
-                        <button type="button" class="btn-generate-bak" id="btnSaveLibEntry" style="display: none; height: 32px; font-size: 12px;" onclick="saveLibFormToList()">
-                            <i class="bi bi-check-lg"></i> Simpan ke List
-                        </button>
-                        <div class="mode-segmented">
-                            <button type="button" class="mode-seg-btn active" id="libBtnViewMode" onclick="setLibFormMode('view')">
-                                <i class="bi bi-eye"></i> View
-                            </button>
-                            <button type="button" class="mode-seg-btn" id="libBtnEditMode" onclick="setLibFormMode('edit')">
-                                <i class="bi bi-pencil"></i> Edit
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Customer & PO Info -->
-                <div class="bak-form-grid">
-                    <div class="d-flex flex-column gap-2">
-                        <div class="bak-field-row">
-                            <span class="bak-field-label">Customer Legal Name *</span>
-                            <div class="bak-lib-field-container" data-lib-field="customerLegalName"></div>
-                        </div>
-                        <div class="bak-field-row">
-                            <span class="bak-field-label">Customer Address</span>
-                            <div class="bak-lib-field-container" data-lib-field="customerAddress"></div>
-                        </div>
-                        <div class="bak-field-row">
-                            <span class="bak-field-label">Work Description</span>
-                            <div class="bak-lib-field-container" data-lib-field="workDescription"></div>
-                        </div>
-                    </div>
-                    <div class="d-flex flex-column gap-2">
-                        <div class="bak-field-row">
-                            <span class="bak-field-label">PO Number</span>
-                            <div class="bak-lib-field-container" data-lib-field="poNumber"></div>
-                        </div>
-                        <div class="bak-field-row">
-                            <span class="bak-field-label">PPN %</span>
-                            <div class="bak-lib-field-container" data-lib-field="ppnPercent"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <hr class="bak-section-divider">
-
-                <!-- Customer Acceptance & Submitted By -->
-                <div class="bak-form-grid">
-                    <div>
-                        <div class="bak-sub-title">CUSTOMER ACCEPTANCE</div>
-                        <div class="d-flex flex-column gap-2">
-                            <div class="bak-field-row">
-                                <span class="bak-field-label">Print Name</span>
-                                <div class="bak-lib-field-container" data-lib-field="custPrintName"></div>
+                <!-- Right Content -->
+                <div class="lib-content">
+                    <!-- Sub-Menu 1: Coresspondent Data Master -->
+                    <div id="libSubPanelCorespondent">
+                        <div class="bak-card">
+                            <div class="generated-row mt-0">
+                                <span>Generated:</span>
+                                <button type="button" class="generated-pill" onclick="openHistoryModal()">
+                                    <span id="libGeneratedLatestLabel">Sep 2026 (7)</span>
+                                </button>
                             </div>
-                            <div class="bak-field-row">
-                                <span class="bak-field-label">Title</span>
-                                <div class="bak-lib-field-container" data-lib-field="custTitle"></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div>
-                        <div class="bak-sub-title">SUBMITTED BY (PT. TRANSCOSMOS INDONESIA)</div>
-                        <div class="d-flex flex-column gap-2">
-                            <div class="bak-field-row">
-                                <span class="bak-field-label">Print Name</span>
-                                <div class="bak-lib-field-container" data-lib-field="subPrintName"></div>
-                            </div>
-                            <div class="bak-field-row">
-                                <span class="bak-field-label">Title</span>
-                                <div class="bak-lib-field-container" data-lib-field="subTitle"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
 
-            <!-- List Data yang diinput -->
-            <div class="lines-card">
-                <div class="lines-card-header">
-                    <div class="lines-title-group">
-                        <span class="dot-green"></span>
-                        <span class="lines-title">List Data Library BAK</span>
-                        <span class="lines-divider">|</span>
-                        <span class="badge-items" id="libListCountBadge">3 items</span>
+                            <!-- Action Bar: Nama Project (kotak merah) + View/Edit Toggle -->
+                            <div class="bak-action-bar">
+                                <div class="d-flex align-items-center gap-3 flex-wrap" style="min-width: 340px; flex: 1; max-width: 560px;">
+                                    <span class="bak-field-label fw-semibold text-dark text-nowrap" style="min-width: 95px;">Nama Project</span>
+                                    <div class="bak-lib-field-container flex-grow-1" data-lib-field="projectName"></div>
+                                </div>
+
+                                <div class="d-flex align-items-center gap-2">
+                                    <button type="button" class="btn-generate-bak" id="btnSaveLibEntry" style="display: none; height: 32px; font-size: 12px;" onclick="saveLibFormToList()">
+                                        <i class="bi bi-check-lg"></i> Simpan ke List
+                                    </button>
+                                    <div class="mode-segmented">
+                                        <button type="button" class="mode-seg-btn active" id="libBtnViewMode" onclick="setLibFormMode('view')">
+                                            <i class="bi bi-eye"></i> View
+                                        </button>
+                                        <button type="button" class="mode-seg-btn" id="libBtnEditMode" onclick="setLibFormMode('edit')">
+                                            <i class="bi bi-pencil"></i> Edit
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Customer & PO Info -->
+                            <div class="bak-form-grid">
+                                <div class="d-flex flex-column gap-2">
+                                    <div class="bak-field-row">
+                                        <span class="bak-field-label">Customer Legal Name *</span>
+                                        <div class="bak-lib-field-container" data-lib-field="customerLegalName"></div>
+                                    </div>
+                                    <div class="bak-field-row">
+                                        <span class="bak-field-label">Customer Address</span>
+                                        <div class="bak-lib-field-container" data-lib-field="customerAddress"></div>
+                                    </div>
+                                    <div class="bak-field-row">
+                                        <span class="bak-field-label">Work Description</span>
+                                        <div class="bak-lib-field-container" data-lib-field="workDescription"></div>
+                                    </div>
+                                </div>
+                                <div class="d-flex flex-column gap-2">
+                                    <div class="bak-field-row">
+                                        <span class="bak-field-label">PO Number</span>
+                                        <div class="bak-lib-field-container" data-lib-field="poNumber"></div>
+                                    </div>
+                                    <div class="bak-field-row">
+                                        <span class="bak-field-label">PPN %</span>
+                                        <div class="bak-lib-field-container" data-lib-field="ppnPercent"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr class="bak-section-divider">
+
+                            <!-- Customer Acceptance & Submitted By -->
+                            <div class="bak-form-grid">
+                                <div>
+                                    <div class="bak-sub-title">CUSTOMER ACCEPTANCE</div>
+                                    <div class="d-flex flex-column gap-2">
+                                        <div class="bak-field-row">
+                                            <span class="bak-field-label">Print Name</span>
+                                            <div class="bak-lib-field-container" data-lib-field="custPrintName"></div>
+                                        </div>
+                                        <div class="bak-field-row">
+                                            <span class="bak-field-label">Title</span>
+                                            <div class="bak-lib-field-container" data-lib-field="custTitle"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="bak-sub-title">SUBMITTED BY (PT. TRANSCOSMOS INDONESIA)</div>
+                                    <div class="d-flex flex-column gap-2">
+                                        <div class="bak-field-row">
+                                            <span class="bak-field-label">Print Name</span>
+                                            <div class="bak-lib-field-container" data-lib-field="subPrintName"></div>
+                                        </div>
+                                        <div class="bak-field-row">
+                                            <span class="bak-field-label">Title</span>
+                                            <div class="bak-lib-field-container" data-lib-field="subTitle"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- List Data yang diinput -->
+                        <div class="lines-card">
+                            <div class="lines-card-header">
+                                <div class="lines-title-group">
+                                    <span class="dot-green"></span>
+                                    <span class="lines-title">List Data Library BAK</span>
+                                    <span class="lines-divider">|</span>
+                                    <span class="badge-items" id="libListCountBadge">3 items</span>
+                                </div>
+                                <span class="badge-currency">Saved Master Data</span>
+                            </div>
+                            <div class="lines-table-wrap">
+                                <table class="lines-table">
+                                    <thead>
+                                        <tr>
+                                            <th>No.</th>
+                                            <th>Nama Project</th>
+                                            <th>Customer Legal Name</th>
+                                            <th>Customer Address</th>
+                                            <th>Work Description</th>
+                                            <th>PO Number</th>
+                                            <th class="th-num">PPN %</th>
+                                            <th>Customer Acceptance</th>
+                                            <th>Submitted By</th>
+                                            <th>Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="libraryTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
                     </div>
-                    <span class="badge-currency">Saved Master Data</span>
-                </div>
-                <div class="lines-table-wrap">
-                    <table class="lines-table">
-                        <thead>
-                            <tr>
-                                <th>No.</th>
-                                <th>Nama Project</th>
-                                <th>Customer Legal Name</th>
-                                <th>Customer Address</th>
-                                <th>Work Description</th>
-                                <th>PO Number</th>
-                                <th class="th-num">PPN %</th>
-                                <th>Customer Acceptance</th>
-                                <th>Submitted By</th>
-                                <th>Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody id="libraryTableBody"></tbody>
-                    </table>
+
+                    <!-- Sub-Menu 2: Additional Support File Master -->
+                    <div id="libSubPanelSupport" style="display: none;">
+                        <div class="bak-card text-center py-5">
+                            <div class="mx-auto mb-3" style="width: 44px; height: 44px; border-radius: 50%; background: #F1F5F9; display: grid; place-items: center; color: #94A3B8; font-size: 18px;">
+                                <i class="bi bi-file-earmark-text"></i>
+                            </div>
+                            <h6 class="fw-bold text-dark mb-1">Additional Support File Master</h6>
+                            <p class="text-muted mb-0" style="font-size: 12.5px;">Belum ada data yang ditambahkan.</p>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -2431,6 +2525,13 @@
                     </td>
                 </tr>
             `).join('');
+        }
+
+        function switchLibSubMenu(sub) {
+            document.getElementById('libSideBtnCorespondent').classList.toggle('active', sub === 'corespondent');
+            document.getElementById('libSideBtnSupport').classList.toggle('active', sub === 'support');
+            document.getElementById('libSubPanelCorespondent').style.display = sub === 'corespondent' ? 'block' : 'none';
+            document.getElementById('libSubPanelSupport').style.display = sub === 'support' ? 'block' : 'none';
         }
 
         /* =========================================================
