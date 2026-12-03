@@ -972,20 +972,10 @@
     ========================================================= -->
     <header class="tf-topbar">
         <div class="tf-topbar-left">
-            <!-- transFORCE Logo -->
-            <div class="tf-logo-wrap">
-                <svg width="160" height="36" viewBox="0 0 190 42" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <!-- Red/Dark swoosh ring -->
-                    <circle cx="21" cy="21" r="16.5" stroke="#1E293B" stroke-width="2.2" stroke-dasharray="62 18"/>
-                    <path d="M9 12 C15 4, 30 4, 35 13" stroke="#E11D48" stroke-width="2.4" stroke-linecap="round" fill="none"/>
-                    <path d="M33 30 C27 38, 12 38, 7 29" stroke="#E11D48" stroke-width="2.4" stroke-linecap="round" fill="none"/>
-                    <!-- TF monogram -->
-                    <text x="12" y="26" font-family="Inter, sans-serif" font-weight="800" font-size="14" fill="#0F172A" font-style="italic">TF</text>
-                    <!-- transFORCE text -->
-                    <text x="44" y="22" font-family="Inter, sans-serif" font-weight="800" font-size="15.5" fill="#0F172A" letter-spacing="-0.3">trans<tspan fill="#E11D48">FORCE</tspan></text>
-                    <text x="45" y="31" font-family="Inter, sans-serif" font-weight="700" font-size="5.5" fill="#64748B" letter-spacing="1.1">CENTRALIZE. OPTIMIZE. EMPOWER.</text>
-                </svg>
-            </div>
+            <!-- Tombol Kembali ke Menu -->
+            <a href="index.php?page=portal" class="btn-preview" style="text-decoration: none; height: 34px; font-size: 12px; font-weight: 700;">
+                <i class="bi bi-arrow-left"></i> Kembali ke Menu
+            </a>
 
             <nav class="tf-nav-links">
                 <span class="tf-nav-item">DASHBOARD</span>
@@ -1314,59 +1304,148 @@
                 </div>
             </div>
 
-            <!-- Format Data HC Management.xlsx -->
-            <div class="lines-card">
-                <div class="lines-card-header">
-                    <div class="lines-title-group">
-                        <span class="dot-green"></span>
-                        <span class="lines-title">HC Management</span>
-                        <span class="lines-divider">|</span>
-                        <span class="badge-items" id="hcStaffCount">15 staff</span>
-                        <span class="badge-mode" id="hcModeBadge">View Mode</span>
+            <!-- Sub-Tab Input Data: Database HC | Telco | Traffic WABA -->
+            <div class="top-nav-card" style="margin-bottom: 14px; padding: 8px 14px;">
+                <div class="top-nav-left">
+                    <div class="breadcrumb-label" style="font-size: 11px;">
+                        INPUT DATA <i class="bi bi-chevron-right" style="font-size: 9px;"></i>
                     </div>
-                    <span class="badge-currency">IDR</span>
+                    <button type="button" class="nav-pill-btn active" id="inSubTabHc" onclick="switchInputDataSubTab('hc')">
+                        Database HC
+                    </button>
+                    <button type="button" class="nav-pill-btn" id="inSubTabTelco" onclick="switchInputDataSubTab('telco')">
+                        Telco
+                    </button>
+                    <button type="button" class="nav-pill-btn" id="inSubTabWaba" onclick="switchInputDataSubTab('waba')">
+                        Traffic WABA
+                    </button>
                 </div>
-                <div class="lines-table-wrap">
-                    <table class="lines-table" id="hcManagementTable">
-                        <thead>
-                            <tr style="background: #FEF2F2; font-size: 10.5px; color: #DC2626;">
-                                <th style="border-bottom: 1px solid #FECACA; color: #DC2626;">Source:</th>
-                                <th style="border-bottom: 1px solid #FECACA; color: #DC2626;">HC Management</th>
-                                <th style="border-bottom: 1px solid #FECACA; color: #DC2626;">HC Management</th>
-                                <th style="border-bottom: 1px solid #FECACA; color: #DC2626;">HC Management</th>
-                                <th style="border-bottom: 1px solid #FECACA; color: #DC2626;">HC Management</th>
-                                <th style="border-bottom: 1px solid #FECACA; color: #DC2626;">HC Management</th>
-                                <th style="border-bottom: 1px solid #FECACA; color: #DC2626;">HC Management</th>
-                                <th style="border-bottom: 1px solid #FECACA; color: #DC2626;">HC Management</th>
-                                <th style="border-bottom: 1px solid #FECACA; color: #DC2626;">HC Management</th>
-                                <th style="border-bottom: 1px solid #FECACA; color: #DC2626; text-align: right;">Workforce</th>
-                                <th style="border-bottom: 1px solid #FECACA; color: #DC2626; text-align: right; white-space: normal; min-width: 135px;">Logic<br><span style="font-weight: 500;">(Total Staff Work/Total Working Days in a Month)</span></th>
-                                <th style="border-bottom: 1px solid #FECACA; color: #DC2626; text-align: right;">Standart Cost</th>
-                                <th style="border-bottom: 1px solid #FECACA; color: #DC2626; text-align: right; white-space: normal; min-width: 110px;">Logic<br><span style="font-weight: 500;">(Rate*Unit Price)</span></th>
-                                <th style="border-bottom: 1px solid #FECACA; color: #DC2626; text-align: center;">Manual Select</th>
-                                <th style="border-bottom: 1px solid #FECACA; color: #DC2626; white-space: normal; min-width: 155px;">Logic<br><span style="font-weight: 500;">(Opsi jika tanggal resign sudah terlewat tidak perlu ditampilkan)</span></th>
-                            </tr>
-                            <tr>
-                                <th>No.</th>
-                                <th>NIK</th>
-                                <th>Name</th>
-                                <th>Position</th>
-                                <th>Language</th>
-                                <th>Channel</th>
-                                <th>Employee Status</th>
-                                <th>Join Date</th>
-                                <th>Last Working Day</th>
-                                <th class="th-num">Working Days</th>
-                                <th class="th-num">Rate</th>
-                                <th class="th-num">Unit Price</th>
-                                <th class="th-num">Counting Price</th>
-                                <th class="text-center">Billable Staff</th>
-                                <th>Remarks</th>
-                            </tr>
-                        </thead>
-                        <tbody id="hcTableBody"></tbody>
-                        <tfoot id="hcTableFoot"></tfoot>
-                    </table>
+            </div>
+
+            <!-- SUB-TAB 1: DATABASE HC (Format Data HC Management.xlsx) -->
+            <div id="inputSubPanelHc">
+                <div class="lines-card">
+                    <div class="lines-card-header">
+                        <div class="lines-title-group">
+                            <span class="dot-green"></span>
+                            <span class="lines-title">HC Management</span>
+                            <span class="lines-divider">|</span>
+                            <span class="badge-items" id="hcStaffCount">15 staff</span>
+                            <span class="badge-mode" id="hcModeBadge">View Mode</span>
+                        </div>
+                        <span class="badge-currency">IDR</span>
+                    </div>
+                    <div class="lines-table-wrap">
+                        <table class="lines-table" id="hcManagementTable">
+                            <thead>
+                                <tr style="background: #FEF2F2; font-size: 10.5px; color: #DC2626;">
+                                    <th style="border-bottom: 1px solid #FECACA; color: #DC2626;">Source:</th>
+                                    <th style="border-bottom: 1px solid #FECACA; color: #DC2626;">HC Management</th>
+                                    <th style="border-bottom: 1px solid #FECACA; color: #DC2626;">HC Management</th>
+                                    <th style="border-bottom: 1px solid #FECACA; color: #DC2626;">HC Management</th>
+                                    <th style="border-bottom: 1px solid #FECACA; color: #DC2626;">HC Management</th>
+                                    <th style="border-bottom: 1px solid #FECACA; color: #DC2626;">HC Management</th>
+                                    <th style="border-bottom: 1px solid #FECACA; color: #DC2626;">HC Management</th>
+                                    <th style="border-bottom: 1px solid #FECACA; color: #DC2626;">HC Management</th>
+                                    <th style="border-bottom: 1px solid #FECACA; color: #DC2626;">HC Management</th>
+                                    <th style="border-bottom: 1px solid #FECACA; color: #DC2626; text-align: right;">Workforce</th>
+                                    <th style="border-bottom: 1px solid #FECACA; color: #DC2626; text-align: right; white-space: normal; min-width: 135px;">Logic<br><span style="font-weight: 500;">(Total Staff Work/Total Working Days in a Month)</span></th>
+                                    <th style="border-bottom: 1px solid #FECACA; color: #DC2626; text-align: right;">Standart Cost</th>
+                                    <th style="border-bottom: 1px solid #FECACA; color: #DC2626; text-align: right; white-space: normal; min-width: 110px;">Logic<br><span style="font-weight: 500;">(Rate*Unit Price)</span></th>
+                                    <th style="border-bottom: 1px solid #FECACA; color: #DC2626; text-align: center;">Manual Select</th>
+                                    <th style="border-bottom: 1px solid #FECACA; color: #DC2626; white-space: normal; min-width: 155px;">Logic<br><span style="font-weight: 500;">(Opsi jika tanggal resign sudah terlewat tidak perlu ditampilkan)</span></th>
+                                </tr>
+                                <tr>
+                                    <th>No.</th>
+                                    <th>NIK</th>
+                                    <th>Name</th>
+                                    <th>Position</th>
+                                    <th>Language</th>
+                                    <th>Channel</th>
+                                    <th>Employee Status</th>
+                                    <th>Join Date</th>
+                                    <th>Last Working Day</th>
+                                    <th class="th-num">Working Days</th>
+                                    <th class="th-num">Rate</th>
+                                    <th class="th-num">Unit Price</th>
+                                    <th class="th-num">Counting Price</th>
+                                    <th class="text-center">Billable Staff</th>
+                                    <th>Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody id="hcTableBody"></tbody>
+                            <tfoot id="hcTableFoot"></tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-TAB 2: TELCO -->
+            <div id="inputSubPanelTelco" style="display: none;">
+                <div class="lines-card">
+                    <div class="lines-card-header">
+                        <div class="lines-title-group">
+                            <span class="dot-green"></span>
+                            <span class="lines-title">Telco — Subscription &amp; Usage</span>
+                            <span class="lines-divider">|</span>
+                            <span class="badge-items" id="telcoItemCount">8 items</span>
+                            <span class="badge-mode" id="telcoModeBadge">View Mode</span>
+                        </div>
+                        <span class="badge-currency">IDR</span>
+                    </div>
+                    <div class="lines-table-wrap">
+                        <table class="lines-table">
+                            <thead>
+                                <tr>
+                                    <th>No.</th>
+                                    <th>Category</th>
+                                    <th>Telco Item / Service</th>
+                                    <th>Number / Identifier</th>
+                                    <th class="th-num">Unit Price</th>
+                                    <th class="th-num">Qty</th>
+                                    <th>Unit</th>
+                                    <th class="th-num">Total Amount</th>
+                                    <th>Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody id="telcoTableBody"></tbody>
+                            <tfoot id="telcoTableFoot"></tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-TAB 3: TRAFFIC WABA -->
+            <div id="inputSubPanelWaba" style="display: none;">
+                <div class="lines-card">
+                    <div class="lines-card-header">
+                        <div class="lines-title-group">
+                            <span class="dot-green"></span>
+                            <span class="lines-title">Traffic WABA — WhatsApp Business API</span>
+                            <span class="lines-divider">|</span>
+                            <span class="badge-items" id="wabaItemCount">4 items</span>
+                            <span class="badge-mode" id="wabaModeBadge">View Mode</span>
+                        </div>
+                        <span class="badge-currency">IDR</span>
+                    </div>
+                    <div class="lines-table-wrap">
+                        <table class="lines-table">
+                            <thead>
+                                <tr>
+                                    <th>No.</th>
+                                    <th>Conversation Category</th>
+                                    <th>WABA Item</th>
+                                    <th class="th-num">Rate / Traffic (IDR)</th>
+                                    <th class="th-num">Traffic Volume</th>
+                                    <th>Unit</th>
+                                    <th class="th-num">Total Amount</th>
+                                    <th>Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody id="wabaTableBody"></tbody>
+                            <tfoot id="wabaTableFoot"></tfoot>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1983,12 +2062,132 @@
             return Number(num).toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 1 });
         }
 
+        let inputSubTab = 'hc';
+        const TELCO_DATA = [
+            { category: 'Telco - Subscription', item: 'Data Package for Number 08111 660 770 (Monthly)', identifier: '08111 660 770', unitPrice: 150000, qty: 1, unit: 'UNIT', remarks: '' },
+            { category: 'Telco - Subscription', item: 'Data Package for Number 08111 947 111 (Monthly)', identifier: '08111 947 111', unitPrice: 150000, qty: 1, unit: 'UNIT', remarks: '' },
+            { category: 'Telco - Subscription', item: 'Data Package for Number 082 11130 4455 (Monthly)', identifier: '082 11130 4455', unitPrice: 150000, qty: 1, unit: 'UNIT', remarks: '' },
+            { category: 'Telco - Subscription', item: 'Dedicated WA Business Initiative Server (Monthly)', identifier: 'WABA-SRV-01', unitPrice: 1750000, qty: 1, unit: 'UNIT', remarks: '' },
+            { category: 'Telco - Subscription', item: 'Monthly Telco (Split Charging 0804 & Outbound Call) (Monthly)', identifier: '0804-1500-xxx', unitPrice: 5000000, qty: 1, unit: 'UNIT', remarks: '' },
+            { category: 'Telco - Subscription', item: 'Mystery Shopping - Masking Number (Monthly)', identifier: 'MASK-01', unitPrice: 50000, qty: 1, unit: 'UNIT', remarks: '' },
+            { category: 'Telco - Subscription', item: 'Rental and Maintenance Fee IVR to WA Server (Monthly)', identifier: 'IVR-WA-01', unitPrice: 3000000, qty: 1, unit: 'UNIT', remarks: '' },
+            { category: 'Telco - Subscription', item: 'Subscription Cost (Monthly)', identifier: 'SUB-MONTHLY', unitPrice: 2500000, qty: 1, unit: 'UNIT', remarks: '' },
+            { category: 'Telco - Subscription', item: 'TransCXP (Monthly)', identifier: 'TCXP-LIC', unitPrice: 1200000, qty: 1, unit: 'UNIT', remarks: '1 Seat Active' }
+        ];
+
+        const WABA_DATA = [
+            { category: 'Business Initiated (Utility)', item: 'Business Initiate Traffic Monthly (Monthly)', rate: 800, volume: 1, unit: 'UNIT', remarks: 'Meta WABA Utility' },
+            { category: 'Business Initiated (Marketing)', item: 'Broadcast Promo & Campaign WABA', rate: 800, volume: 0, unit: 'MSG', remarks: '' },
+            { category: 'Business Initiated (Authentication)', item: 'OTP & Verification Traffic WABA', rate: 650, volume: 0, unit: 'MSG', remarks: '' },
+            { category: 'User Initiated (Service)', item: 'Inbound Customer Care Session', rate: 0, volume: 0, unit: 'SESSION', remarks: 'Free tier / Included' }
+        ];
+
+        function switchInputDataSubTab(sub) {
+            inputSubTab = sub;
+            document.getElementById('inSubTabHc').classList.toggle('active', sub === 'hc');
+            document.getElementById('inSubTabTelco').classList.toggle('active', sub === 'telco');
+            document.getElementById('inSubTabWaba').classList.toggle('active', sub === 'waba');
+
+            document.getElementById('inputSubPanelHc').style.display = sub === 'hc' ? 'block' : 'none';
+            document.getElementById('inputSubPanelTelco').style.display = sub === 'telco' ? 'block' : 'none';
+            document.getElementById('inputSubPanelWaba').style.display = sub === 'waba' ? 'block' : 'none';
+
+            if (sub === 'telco') renderTelcoTable();
+            if (sub === 'waba') renderWabaTable();
+        }
+
         function setInputHcMode(mode) {
             hcMode = mode;
             document.getElementById('inBtnViewMode').classList.toggle('active', mode === 'view');
             document.getElementById('inBtnEditMode').classList.toggle('active', mode === 'edit');
-            document.getElementById('hcModeBadge').textContent = mode === 'edit' ? 'Edit Mode' : 'View Mode';
+            const label = mode === 'edit' ? 'Edit Mode' : 'View Mode';
+            document.getElementById('hcModeBadge').textContent = label;
+            document.getElementById('telcoModeBadge').textContent = label;
+            document.getElementById('wabaModeBadge').textContent = label;
             renderHcTable();
+            renderTelcoTable();
+            renderWabaTable();
+        }
+
+        function renderTelcoTable() {
+            const tbody = document.getElementById('telcoTableBody');
+            const tfoot = document.getElementById('telcoTableFoot');
+            if (!tbody) return;
+            let total = 0;
+            tbody.innerHTML = TELCO_DATA.map((r, i) => {
+                const amt = r.unitPrice * r.qty;
+                total += amt;
+                const priceCell = hcMode === 'edit'
+                    ? `<input type="number" class="tbl-inline-input" value="${r.unitPrice}" onchange="TELCO_DATA[${i}].unitPrice=Number(this.value);renderTelcoTable();">`
+                    : fmtIdr(r.unitPrice);
+                const qtyCell = hcMode === 'edit'
+                    ? `<input type="number" class="tbl-inline-input" style="width:62px" value="${r.qty}" onchange="TELCO_DATA[${i}].qty=Number(this.value);renderTelcoTable();">`
+                    : r.qty;
+                const remCell = hcMode === 'edit'
+                    ? `<input type="text" class="tbl-inline-text" value="${r.remarks}" placeholder="Remarks..." onchange="TELCO_DATA[${i}].remarks=this.value;">`
+                    : (r.remarks || '—');
+                return `
+                    <tr>
+                        <td class="text-muted">${i + 1}</td>
+                        <td>${r.category}</td>
+                        <td class="fw-semibold text-dark">${r.item}</td>
+                        <td class="font-monospace text-muted">${r.identifier}</td>
+                        <td class="td-num">${priceCell}</td>
+                        <td class="td-num">${qtyCell}</td>
+                        <td>${r.unit}</td>
+                        <td class="td-actual">${fmtIdr(amt)}</td>
+                        <td class="${r.remarks ? '' : 'td-muted'}">${remCell}</td>
+                    </tr>
+                `;
+            }).join('');
+            document.getElementById('telcoItemCount').textContent = `${TELCO_DATA.length} items`;
+            tfoot.innerHTML = `
+                <tr>
+                    <td colspan="7" class="text-end text-muted" style="font-size: 11px; letter-spacing: 0.5px;">TOTAL TELCO</td>
+                    <td class="td-actual">${fmtIdr(total)}</td>
+                    <td></td>
+                </tr>
+            `;
+        }
+
+        function renderWabaTable() {
+            const tbody = document.getElementById('wabaTableBody');
+            const tfoot = document.getElementById('wabaTableFoot');
+            if (!tbody) return;
+            let total = 0;
+            tbody.innerHTML = WABA_DATA.map((r, i) => {
+                const amt = r.rate * r.volume;
+                total += amt;
+                const rateCell = hcMode === 'edit'
+                    ? `<input type="number" class="tbl-inline-input" value="${r.rate}" onchange="WABA_DATA[${i}].rate=Number(this.value);renderWabaTable();">`
+                    : fmtIdr(r.rate);
+                const volCell = hcMode === 'edit'
+                    ? `<input type="number" class="tbl-inline-input" style="width:78px" value="${r.volume}" onchange="WABA_DATA[${i}].volume=Number(this.value);renderWabaTable();">`
+                    : fmtIdr(r.volume);
+                const remCell = hcMode === 'edit'
+                    ? `<input type="text" class="tbl-inline-text" value="${r.remarks}" placeholder="Remarks..." onchange="WABA_DATA[${i}].remarks=this.value;">`
+                    : (r.remarks || '—');
+                return `
+                    <tr>
+                        <td class="text-muted">${i + 1}</td>
+                        <td>${r.category}</td>
+                        <td class="fw-semibold text-dark">${r.item}</td>
+                        <td class="td-num">${rateCell}</td>
+                        <td class="td-num">${volCell}</td>
+                        <td>${r.unit}</td>
+                        <td class="td-actual">${fmtIdr(amt)}</td>
+                        <td class="${r.remarks ? '' : 'td-muted'}">${remCell}</td>
+                    </tr>
+                `;
+            }).join('');
+            document.getElementById('wabaItemCount').textContent = `${WABA_DATA.length} items`;
+            tfoot.innerHTML = `
+                <tr>
+                    <td colspan="6" class="text-end text-muted" style="font-size: 11px; letter-spacing: 0.5px;">TOTAL TRAFFIC WABA</td>
+                    <td class="td-actual">${fmtIdr(total)}</td>
+                    <td></td>
+                </tr>
+            `;
         }
 
         function syncPeriodFromInput() {
@@ -2424,6 +2623,8 @@
         renderMetaFields();
         renderLinesTable();
         renderHcTable();
+        renderTelcoTable();
+        renderWabaTable();
         renderLibFields();
         renderLibraryTable();
     </script>
