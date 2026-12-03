@@ -82,12 +82,7 @@ class BAKController
      */
     public function index(): void
     {
-        $pageName = 'bak';
-        $subPage  = 'bak';
-
-        require_once __DIR__ . '/../views/layouts/header.php';
-        require_once __DIR__ . '/../views/bak/index.php';
-        require_once __DIR__ . '/../views/layouts/footer.php';
+        require_once __DIR__ . '/../views/bak/mockup.php';
     }
 
     /**

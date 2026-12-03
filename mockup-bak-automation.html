@@ -1,0 +1,2431 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>transFORCE — Automation BAK</title>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --brand-wine: #8B1528;
+            --brand-wine-hover: #721020;
+            --dark-navy: #0F172A;
+            --text-dark: #1E293B;
+            --text-muted: #64748B;
+            --text-subtle: #94A3B8;
+            --border-light: #E2E8F0;
+            --bg-canvas: #F8FAFC;
+            --teal-accent: #0D9488;
+            --teal-btn: #6AA8A1;
+            --teal-btn-hover: #57938C;
+            --teal-border: #14B8A6;
+            --indigo-soft: #EEF2FF;
+            --indigo-text: #4F46E5;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-canvas);
+            color: var(--text-dark);
+            font-size: 13.5px;
+            margin: 0;
+            padding: 0 0 64px 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* =========================================================
+           1. TOP HEADER BAR (DECORATIVE / NON-FUNCTIONAL)
+        ========================================================= */
+        .tf-topbar {
+            background: #FFFFFF;
+            border-bottom: 1px solid var(--border-light);
+            padding: 0 32px;
+            height: 62px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            user-select: none;
+        }
+
+        .tf-topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 36px;
+        }
+
+        .tf-logo-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            cursor: default;
+        }
+
+        .tf-nav-links {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .tf-nav-item {
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            color: #64748B;
+            text-transform: uppercase;
+            padding: 20px 2px;
+            border-bottom: 2px solid transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            cursor: default;
+        }
+
+        .tf-nav-item.active {
+            color: var(--dark-navy);
+            border-bottom-color: var(--dark-navy);
+        }
+
+        .tf-nav-item.dev-lab {
+            color: #9333EA;
+        }
+
+        .tf-topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .tf-date-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: #F8FAFC;
+            border: 1px solid var(--border-light);
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            color: #475569;
+        }
+
+        .tf-lang-toggle {
+            display: inline-flex;
+            align-items: center;
+            background: #F8FAFC;
+            border: 1px solid var(--border-light);
+            border-radius: 999px;
+            padding: 2px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .tf-lang-toggle span {
+            padding: 4px 10px;
+            border-radius: 999px;
+            color: #64748B;
+        }
+
+        .tf-lang-toggle span.active {
+            background: var(--dark-navy);
+            color: #FFFFFF;
+        }
+
+        .tf-bell-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            color: #475569;
+            font-size: 15px;
+        }
+
+        .tf-user-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-align: right;
+        }
+
+        .tf-user-name {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--dark-navy);
+            line-height: 1.2;
+        }
+
+        .tf-user-role {
+            font-size: 10px;
+            font-weight: 700;
+            color: #94A3B8;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .tf-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: var(--dark-navy);
+            color: #FFFFFF;
+            font-size: 12px;
+            font-weight: 700;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+
+        /* =========================================================
+           MAIN PAGE CONTAINER
+        ========================================================= */
+        .page-shell {
+            max-width: 1460px;
+            margin: 0 auto;
+            padding: 20px 32px 0 32px;
+        }
+
+        /* =========================================================
+           2. MODULE SWITCHER CARD (DECORATIVE / NON-FUNCTIONAL)
+        ========================================================= */
+        .module-bar-card {
+            background: #FFFFFF;
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            padding: 14px 18px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            user-select: none;
+        }
+
+        .module-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 16px;
+            border-radius: 10px;
+            background: #F8FAFC;
+            border: 1px solid #F1F5F9;
+            color: #475569;
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            cursor: default;
+        }
+
+        .module-pill i {
+            font-size: 13px;
+            color: #94A3B8;
+        }
+
+        .module-pill.active {
+            background: #0B1120;
+            border-color: #0B1120;
+            color: #FFFFFF;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+        }
+
+        .module-pill.active i {
+            color: #FFFFFF;
+        }
+
+        /* =========================================================
+           3. SUB-MODULE TAB BAR (GREEN BOX AREA — FUNCTIONAL!)
+        ========================================================= */
+        .top-nav-card {
+            background: #FFFFFF;
+            border: 1px solid var(--border-light);
+            border-radius: 14px;
+            padding: 10px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+        }
+
+        .top-nav-left {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .breadcrumb-label {
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            color: #94A3B8;
+            text-transform: uppercase;
+            padding-right: 14px;
+            margin-right: 8px;
+            border-right: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-pill-btn {
+            border: none;
+            background: transparent;
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 7px 15px;
+            border-radius: 10px;
+            color: #64748B;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+        }
+
+        .nav-pill-btn:hover {
+            color: #0F172A;
+            background: #F1F5F9;
+        }
+
+        .nav-pill-btn.active {
+            background-color: var(--dark-navy);
+            color: #FFFFFF;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.15);
+        }
+
+        .nav-pill-btn.active .icon-currency {
+            color: #10B981;
+            font-weight: 800;
+        }
+
+        .nav-pill-btn .tab-badge {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 999px;
+            background: #E2E8F0;
+            color: #475569;
+        }
+
+        .nav-pill-btn.active .tab-badge {
+            background: rgba(255, 255, 255, 0.18);
+            color: #FFFFFF;
+        }
+
+        /* =========================================================
+           4. CONTENT CARDS (MATCHING SCREENSHOT)
+        ========================================================= */
+        .bak-card {
+            background: #FFFFFF;
+            border: 1px solid var(--border-light);
+            border-radius: 14px;
+            padding: 20px 24px;
+            margin-bottom: 18px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+        }
+
+        .bak-micro-label {
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            color: #94A3B8;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .project-title-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .project-title-btn {
+            background: transparent;
+            border: none;
+            padding: 0;
+            font-size: 20px;
+            font-weight: 700;
+            color: #0F172A;
+            letter-spacing: -0.3px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .project-title-btn:hover {
+            color: var(--teal-accent);
+        }
+
+        .project-clear-btn {
+            border: none;
+            background: transparent;
+            color: #94A3B8;
+            font-size: 16px;
+            padding: 2px 6px;
+            border-radius: 6px;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .project-clear-btn:hover {
+            background: #F1F5F9;
+            color: #475569;
+        }
+
+        .generated-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 6px;
+            font-size: 11.5px;
+            color: #64748B;
+        }
+
+        .generated-pill {
+            background: var(--indigo-soft);
+            color: var(--indigo-text);
+            border: 1px solid #E0E7FF;
+            border-radius: 999px;
+            padding: 2px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .generated-pill:hover {
+            background: #E0E7FF;
+        }
+
+        /* Header Controls (Year, Month, History, Preview, Generate BAK) */
+        .bak-header-controls {
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .ctrl-group label {
+            display: block;
+            font-size: 10px;
+            font-weight: 700;
+            color: #94A3B8;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .ctrl-select {
+            height: 36px;
+            border: 1px solid #E2E8F0;
+            border-radius: 10px;
+            padding: 0 28px 0 12px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #1E293B;
+            background-color: #FFFFFF;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .ctrl-select:focus {
+            border-color: var(--teal-border);
+        }
+
+        .btn-history {
+            height: 36px;
+            background: var(--indigo-soft);
+            border: 1px solid #DDD6FE;
+            color: var(--indigo-text);
+            border-radius: 10px;
+            padding: 0 14px;
+            font-size: 12.5px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn-history:hover {
+            background: #E0E7FF;
+        }
+
+        .btn-preview {
+            height: 36px;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            color: #334155;
+            border-radius: 10px;
+            padding: 0 14px;
+            font-size: 12.5px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn-preview:hover {
+            background: #F1F5F9;
+            color: #0F172A;
+        }
+
+        .btn-generate-bak {
+            height: 36px;
+            background: var(--teal-btn);
+            border: 1px solid var(--teal-btn);
+            color: #FFFFFF;
+            border-radius: 10px;
+            padding: 0 16px;
+            font-size: 12.5px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn-generate-bak:hover {
+            background: var(--teal-btn-hover);
+            border-color: var(--teal-btn-hover);
+        }
+
+        /* Action Bar (Upload Konfirmasi Attendance + View/Edit Toggle) */
+        .bak-action-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 16px;
+            padding-bottom: 18px;
+        }
+
+        .btn-upload-att {
+            background: #FFFFFF;
+            border: 1px solid #B2DFDB;
+            color: #3D8B82;
+            border-radius: 10px;
+            padding: 7px 14px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn-upload-att:hover {
+            background: #F0FDFA;
+            border-color: var(--teal-border);
+        }
+
+        .mode-segmented {
+            display: inline-flex;
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            background: #F8FAFC;
+            padding: 2px;
+        }
+
+        .mode-seg-btn {
+            border: none;
+            background: transparent;
+            color: #64748B;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .mode-seg-btn.active {
+            background: #FFFFFF;
+            color: #0F172A;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+        }
+
+        /* Form Rows (View & Edit Mode) */
+        .bak-form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px 48px;
+        }
+
+        .bak-field-row {
+            display: grid;
+            grid-template-columns: 185px 1fr;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .bak-field-label {
+            font-size: 12px;
+            font-weight: 500;
+            color: #64748B;
+        }
+
+        .bak-field-value {
+            background: #F8FAFC;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            padding: 7px 14px;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: #1E293B;
+            min-height: 34px;
+            display: flex;
+            align-items: center;
+        }
+
+        .bak-field-value.is-empty {
+            color: #94A3B8;
+        }
+
+        .bak-field-input {
+            width: 100%;
+            background: #FFFFFF;
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: #0F172A;
+            min-height: 34px;
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .bak-field-input:focus {
+            border-color: var(--teal-border);
+            box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.12);
+        }
+
+        .bak-section-divider {
+            border: none;
+            border-top: 1px solid #F1F5F9;
+            margin: 18px 0;
+        }
+
+        .bak-sub-title {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            color: var(--teal-accent);
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        /* =========================================================
+           5. LINES TABLE CARD (MATCHING SCREENSHOT)
+        ========================================================= */
+        .lines-card {
+            background: #FFFFFF;
+            border: 1px solid var(--border-light);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+        }
+
+        .lines-card-header {
+            padding: 14px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #F1F5F9;
+        }
+
+        .lines-title-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dot-green {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #10B981;
+            display: inline-block;
+        }
+
+        .lines-title {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #0F172A;
+        }
+
+        .lines-divider {
+            color: #CBD5E1;
+            font-weight: 300;
+        }
+
+        .badge-items {
+            background: #CCFBF1;
+            color: #0F766E;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        .badge-mode {
+            background: #F1F5F9;
+            color: #64748B;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        .badge-currency {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            color: #475569;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 999px;
+        }
+
+        .lines-table-wrap {
+            overflow-x: auto;
+        }
+
+        table.lines-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        table.lines-table thead th {
+            background: #FFFFFF;
+            color: #475569;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 11px 14px;
+            border-bottom: 1.5px solid #2DD4BF;
+            border-right: 1px solid #E2E8F0;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        table.lines-table thead th:last-child {
+            border-right: none;
+        }
+
+        table.lines-table thead th.th-num {
+            text-align: right;
+        }
+
+        table.lines-table thead th.th-gap {
+            background: #FEF3C7;
+            color: #B45309;
+            text-align: right;
+            line-height: 1.25;
+        }
+
+        table.lines-table thead th.th-gap small {
+            display: block;
+            font-size: 10px;
+            font-weight: 600;
+            color: #D97706;
+        }
+
+        table.lines-table tbody td {
+            padding: 11px 14px;
+            border-bottom: 1px solid #F1F5F9;
+            color: #1E293B;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        table.lines-table tbody tr:hover {
+            background: #F8FAFC;
+        }
+
+        table.lines-table tbody td.td-num {
+            text-align: right;
+            font-weight: 600;
+        }
+
+        table.lines-table tbody td.td-forecast {
+            text-align: right;
+            font-weight: 700;
+            color: #0284C7;
+        }
+
+        table.lines-table tbody td.td-actual {
+            text-align: right;
+            font-weight: 700;
+            color: #0F766E;
+        }
+
+        table.lines-table tbody td.td-gap-pos {
+            text-align: right;
+            font-weight: 700;
+            color: #16A34A;
+        }
+
+        table.lines-table tbody td.td-gap-neg {
+            text-align: right;
+            font-weight: 700;
+            color: #DC2626;
+        }
+
+        table.lines-table tbody td.td-gap-zero {
+            text-align: right;
+            font-weight: 600;
+            color: #94A3B8;
+        }
+
+        table.lines-table tbody td.td-muted {
+            color: #94A3B8;
+        }
+
+        table.lines-table tfoot td {
+            background: #F8FAFC;
+            padding: 12px 14px;
+            font-weight: 700;
+            border-top: 1.5px solid #E2E8F0;
+            color: #0F172A;
+            white-space: nowrap;
+        }
+
+        .tbl-inline-input {
+            width: 86px;
+            text-align: right;
+            border: 1px solid #CBD5E1;
+            border-radius: 6px;
+            padding: 3px 7px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #0F172A;
+            background: #FFFFFF;
+        }
+
+        .tbl-inline-text {
+            width: 140px;
+            border: 1px solid #CBD5E1;
+            border-radius: 6px;
+            padding: 3px 7px;
+            font-size: 11.5px;
+            color: #0F172A;
+            background: #FFFFFF;
+        }
+
+        /* =========================================================
+           6. OTHER TABS (ACTUAL VS ACCRUAL, INPUT DATA, LIBRARY BAK)
+        ========================================================= */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .kpi-card {
+            background: #FFFFFF;
+            border: 1px solid var(--border-light);
+            border-radius: 14px;
+            padding: 16px 20px;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.02);
+        }
+
+        .kpi-label {
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            color: #64748B;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .kpi-val {
+            font-size: 20px;
+            font-weight: 800;
+            color: #0F172A;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .kpi-sub {
+            font-size: 11.5px;
+            color: #64748B;
+            margin-top: 4px;
+        }
+
+        .sub-pill-bar {
+            display: inline-flex;
+            gap: 6px;
+            background: #F1F5F9;
+            padding: 4px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+        }
+
+        .sub-pill-btn {
+            border: none;
+            background: transparent;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748B;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .sub-pill-btn.active {
+            background: #FFFFFF;
+            color: #0F172A;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+        }
+
+        .drop-zone {
+            border: 2px dashed #CBD5E1;
+            border-radius: 12px;
+            padding: 28px 20px;
+            text-align: center;
+            background: #F8FAFC;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .drop-zone:hover {
+            border-color: var(--teal-border);
+            background: #F0FDFA;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        .status-approved { background: #DCFCE7; color: #15803D; }
+        .status-generated { background: #E0E7FF; color: #4338CA; }
+        .status-review { background: #FEF3C7; color: #B45309; }
+        .status-draft { background: #F1F5F9; color: #475569; }
+
+        /* Toast notification */
+        .tf-toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #0F172A;
+            color: #FFFFFF;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-size: 12.5px;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+            display: none;
+            align-items: center;
+            gap: 10px;
+            z-index: 2000;
+        }
+
+        @media (max-width: 992px) {
+            .bak-form-grid { grid-template-columns: 1fr; }
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+            .tf-nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =========================================================
+         RED BOX 1: TOP HEADER BAR (NON-FUNCTIONAL / STATIC)
+    ========================================================= -->
+    <header class="tf-topbar">
+        <div class="tf-topbar-left">
+            <!-- transFORCE Logo -->
+            <div class="tf-logo-wrap">
+                <svg width="160" height="36" viewBox="0 0 190 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Red/Dark swoosh ring -->
+                    <circle cx="21" cy="21" r="16.5" stroke="#1E293B" stroke-width="2.2" stroke-dasharray="62 18"/>
+                    <path d="M9 12 C15 4, 30 4, 35 13" stroke="#E11D48" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+                    <path d="M33 30 C27 38, 12 38, 7 29" stroke="#E11D48" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+                    <!-- TF monogram -->
+                    <text x="12" y="26" font-family="Inter, sans-serif" font-weight="800" font-size="14" fill="#0F172A" font-style="italic">TF</text>
+                    <!-- transFORCE text -->
+                    <text x="44" y="22" font-family="Inter, sans-serif" font-weight="800" font-size="15.5" fill="#0F172A" letter-spacing="-0.3">trans<tspan fill="#E11D48">FORCE</tspan></text>
+                    <text x="45" y="31" font-family="Inter, sans-serif" font-weight="700" font-size="5.5" fill="#64748B" letter-spacing="1.1">CENTRALIZE. OPTIMIZE. EMPOWER.</text>
+                </svg>
+            </div>
+
+            <nav class="tf-nav-links">
+                <span class="tf-nav-item">DASHBOARD</span>
+                <span class="tf-nav-item active">MODULES <i class="bi bi-chevron-down" style="font-size: 9px;"></i></span>
+                <span class="tf-nav-item">SETTINGS</span>
+                <span class="tf-nav-item">ABOUT</span>
+                <span class="tf-nav-item dev-lab"><i class="bi bi-eyedropper"></i> DEV LAB</span>
+            </nav>
+        </div>
+
+        <div class="tf-topbar-right">
+            <div class="tf-date-pill">
+                <i class="bi bi-calendar3 text-muted"></i>
+                <span>THU, DEC 3, 2026</span>
+            </div>
+            <div class="tf-lang-toggle">
+                <span>ID</span>
+                <span class="active">EN</span>
+            </div>
+            <div class="tf-bell-btn">
+                <i class="bi bi-bell"></i>
+            </div>
+            <div class="tf-user-box">
+                <div>
+                    <div class="tf-user-name">Ivan Rajendriya Ahmad</div>
+                    <div class="tf-user-role">ADMIN</div>
+                </div>
+                <div class="tf-avatar">IR</div>
+            </div>
+        </div>
+    </header>
+
+    <div class="page-shell">
+
+        <!-- =========================================================
+             RED BOX 2: MODULE BAR (NON-FUNCTIONAL / STATIC)
+        ========================================================= -->
+        <div class="module-bar-card">
+            <span class="module-pill"><i class="bi bi-bar-chart-line"></i> PL SUMMARY</span>
+            <span class="module-pill"><i class="bi bi-check-circle"></i> PL ACTUAL</span>
+            <span class="module-pill"><i class="bi bi-journal-text"></i> PL BUDGET</span>
+            <span class="module-pill"><i class="bi bi-graph-up-arrow"></i> PL FORECAST</span>
+            <span class="module-pill"><i class="bi bi-activity"></i> REVENUE ANALYSIS</span>
+            <span class="module-pill"><i class="bi bi-tag"></i> RATE CARDS</span>
+            <span class="module-pill active"><i class="bi bi-lightning-charge-fill"></i> AUTOMATION BAK</span>
+            <span class="module-pill"><i class="bi bi-clock-history"></i> OVERTIME MANAGEMENT</span>
+            <span class="module-pill"><i class="bi bi-people"></i> MANPOWER PLANNING</span>
+        </div>
+
+        <!-- =========================================================
+             GREEN BOX: SUB-MODULE TAB BAR (FUNCTIONAL!)
+        ========================================================= -->
+        <div class="top-nav-card">
+            <div class="top-nav-left">
+                <div class="breadcrumb-label">
+                    AUTOMATION BAK <i class="bi bi-chevron-right" style="font-size: 10px;"></i>
+                </div>
+                <button type="button" class="nav-pill-btn active" id="tabBtnRevenue" onclick="switchBakTab('revenue')">
+                    <span class="icon-currency">$</span> Revenue
+                </button>
+                <button type="button" class="nav-pill-btn" id="tabBtnAccrual" onclick="switchBakTab('accrual')">
+                    <i class="bi bi-link-45deg" style="font-size: 15px;"></i> Actual vs Accrual
+                </button>
+                <button type="button" class="nav-pill-btn" id="tabBtnInput" onclick="switchBakTab('input')">
+                    <i class="bi bi-pencil-square"></i> Input Data
+                </button>
+                <button type="button" class="nav-pill-btn" id="tabBtnLibrary" onclick="switchBakTab('library')">
+                    <i class="bi bi-folder2-open"></i> Library BAK
+                    <span class="tab-badge" id="libraryCountBadge">5</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             TAB 1: $ REVENUE (MATCHING SCREENSHOT)
+        ========================================================= -->
+        <div id="tabPanelRevenue">
+            <!-- Header & Acceptance Card -->
+            <div class="bak-card">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                    <div>
+                        <span class="bak-micro-label">JOB CODE / PROJECT</span>
+                        <div class="project-title-row">
+                            <button type="button" class="project-title-btn" onclick="openProjectSelector()" title="Klik untuk ganti Job Code / Project">
+                                <span id="activeProjectTitle">[031102] Panasonic — Inhealth Tower</span>
+                            </button>
+                            <button type="button" class="project-clear-btn" onclick="openProjectSelector()" title="Ganti Project">
+                                &times;
+                            </button>
+                        </div>
+                        <div class="generated-row">
+                            <span>Generated:</span>
+                            <button type="button" class="generated-pill" onclick="openHistoryModal()">
+                                <span id="generatedLatestLabel">Sep 2026 (7)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bak-header-controls">
+                        <div class="ctrl-group">
+                            <label for="revYearSelect">YEAR</label>
+                            <select id="revYearSelect" class="ctrl-select" onchange="onPeriodChange()">
+                                <option value="2025">2025</option>
+                                <option value="2026" selected>2026</option>
+                                <option value="2027">2027</option>
+                            </select>
+                        </div>
+                        <div class="ctrl-group">
+                            <label for="revMonthSelect">MONTH</label>
+                            <select id="revMonthSelect" class="ctrl-select" onchange="onPeriodChange()">
+                                <option value="Jan">Jan</option>
+                                <option value="Feb">Feb</option>
+                                <option value="Mar">Mar</option>
+                                <option value="Apr">Apr</option>
+                                <option value="May">May</option>
+                                <option value="Jun">Jun</option>
+                                <option value="Jul">Jul</option>
+                                <option value="Aug">Aug</option>
+                                <option value="Sep">Sep</option>
+                                <option value="Oct">Oct</option>
+                                <option value="Nov">Nov</option>
+                                <option value="Dec" selected>Dec</option>
+                            </select>
+                        </div>
+                        <button type="button" class="btn-history" onclick="openHistoryModal()">
+                            <i class="bi bi-clock-history"></i> History (<span id="historyCountNum">7</span>)
+                        </button>
+                        <button type="button" class="btn-preview" onclick="openPreviewModal()">
+                            <i class="bi bi-eye"></i> Preview
+                        </button>
+                        <button type="button" class="btn-generate-bak" onclick="generateBakNow()">
+                            <i class="bi bi-file-earmark-check"></i> Generate BAK
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Action Bar: Upload Attendance + View/Edit Toggle -->
+                <div class="bak-action-bar pb-0">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <button type="button" class="btn-upload-att" onclick="openUploadModal()">
+                            <i class="bi bi-cloud-arrow-up"></i> Upload Konfirmasi Attendance
+                        </button>
+                        <span class="text-muted" style="font-size: 11.5px;" id="attendanceFileStatus">Attendance Upload (optional)</span>
+                    </div>
+
+                    <div class="mode-segmented">
+                        <button type="button" class="mode-seg-btn active" id="btnViewMode" onclick="setFormMode('view')">
+                            <i class="bi bi-eye"></i> View
+                        </button>
+                        <button type="button" class="mode-seg-btn" id="btnEditMode" onclick="setFormMode('edit')">
+                            <i class="bi bi-pencil"></i> Edit
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lines Table Card -->
+            <div class="lines-card">
+                <div class="lines-card-header">
+                    <div class="lines-title-group">
+                        <span class="dot-green"></span>
+                        <span class="lines-title">Lines</span>
+                        <span class="lines-divider">|</span>
+                        <span class="badge-items" id="linesItemCount">22 items</span>
+                        <span class="badge-mode" id="linesModeBadge">View Mode</span>
+                    </div>
+                    <span class="badge-currency" id="linesCurrencyBadge">IDR</span>
+                </div>
+
+                <div class="lines-table-wrap">
+                    <table class="lines-table">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Item</th>
+                                <th class="th-num">Unit Price</th>
+                                <th class="th-num">Forecast Amount</th>
+                                <th class="th-num">Qty</th>
+                                <th>Unit</th>
+                                <th class="th-num">Actual Amount</th>
+                                <th class="th-gap">Gap<small>(Forecast vs Actual)</small></th>
+                                <th>Variance Reason</th>
+                                <th>Variance Details</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody id="linesTableBody"></tbody>
+                        <tfoot id="linesTableFoot"></tfoot>
+                    </table>
+                </div>
+                <!-- Bottom Summary Panel (sesuai gambar) -->
+                <div id="revenueSummaryBox" style="padding: 18px 24px; border-top: 1px solid #E2E8F0; background: #FFFFFF;"></div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             TAB 2: ACTUAL VS ACCRUAL
+        ========================================================= -->
+        <div id="tabPanelAccrual" style="display: none;">
+            <div class="bak-card">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                    <div>
+                        <span class="bak-micro-label">RECONCILIATION · PL FORECAST VS ACTUAL BAK</span>
+                        <h5 class="fw-bold mb-1 text-dark" id="accrualProjectHeader">[031102] Panasonic — Inhealth Tower · Dec 2026</h5>
+                        <p class="text-muted mb-0" style="font-size: 12px;">Perbandingan nilai Accrual (PL Forecast TransFORCE) terhadap Realisasi Penagihan Aktual (BAK).</p>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <button type="button" class="btn-preview" onclick="exportAccrualCsv()">
+                            <i class="bi bi-download"></i> Export CSV
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="kpi-grid" id="accrualKpiGrid"></div>
+
+            <div class="lines-card">
+                <div class="lines-card-header">
+                    <div class="lines-title-group">
+                        <span class="dot-green"></span>
+                        <span class="lines-title">Accrual vs Actual Breakdown</span>
+                        <span class="lines-divider">|</span>
+                        <span class="badge-items" id="accrualCountBadge">22 items</span>
+                    </div>
+                    <span class="badge-currency">IDR</span>
+                </div>
+                <div class="lines-table-wrap">
+                    <table class="lines-table">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Item</th>
+                                <th class="th-num">Accrual / Forecast</th>
+                                <th class="th-num">Actual BAK</th>
+                                <th class="th-gap">Variance<small>(Actual - Accrual)</small></th>
+                                <th class="th-num">Variance %</th>
+                                <th>Status</th>
+                                <th>Variance Reasons</th>
+                            </tr>
+                        </thead>
+                        <tbody id="accrualTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             TAB 3: INPUT DATA (SESUAI GAMBAR + FORMAT HC MANAGEMENT.XLSX)
+        ========================================================= -->
+        <div id="tabPanelInput" style="display: none;">
+            <!-- Header Card (Hanya sesuai gambar yang diinput) -->
+            <div class="bak-card">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                    <div>
+                        <span class="bak-micro-label">JOB CODE / PROJECT</span>
+                        <div class="project-title-row">
+                            <button type="button" class="project-title-btn" onclick="openProjectSelector()" title="Klik untuk ganti Job Code / Project">
+                                <span id="inActiveProjectTitle">[031102] Panasonic — Inhealth Tower</span>
+                            </button>
+                            <button type="button" class="project-clear-btn" onclick="openProjectSelector()" title="Ganti Project">
+                                &times;
+                            </button>
+                        </div>
+                        <div class="generated-row">
+                            <span>Generated:</span>
+                            <button type="button" class="generated-pill" onclick="openHistoryModal()">
+                                <span id="inGeneratedLatestLabel">Sep 2026 (7)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bak-header-controls">
+                        <div class="ctrl-group">
+                            <label for="inYearSelect">YEAR</label>
+                            <select id="inYearSelect" class="ctrl-select" onchange="syncPeriodFromInput()">
+                                <option value="2025">2025</option>
+                                <option value="2026" selected>2026</option>
+                                <option value="2027">2027</option>
+                            </select>
+                        </div>
+                        <div class="ctrl-group">
+                            <label for="inMonthSelect">MONTH</label>
+                            <select id="inMonthSelect" class="ctrl-select" onchange="syncPeriodFromInput()">
+                                <option value="Jan">Jan</option>
+                                <option value="Feb">Feb</option>
+                                <option value="Mar">Mar</option>
+                                <option value="Apr">Apr</option>
+                                <option value="May">May</option>
+                                <option value="Jun">Jun</option>
+                                <option value="Jul">Jul</option>
+                                <option value="Aug">Aug</option>
+                                <option value="Sep">Sep</option>
+                                <option value="Oct">Oct</option>
+                                <option value="Nov">Nov</option>
+                                <option value="Dec" selected>Dec</option>
+                            </select>
+                        </div>
+                        <button type="button" class="btn-history" onclick="openHistoryModal()">
+                            <i class="bi bi-clock-history"></i> History ( <span id="inHistoryCountNum">7</span> )
+                        </button>
+                        <button type="button" class="btn-preview" onclick="openPreviewModal()">
+                            <i class="bi bi-eye"></i> Preview
+                        </button>
+                        <button type="button" class="btn-generate-bak" onclick="generateBakNow()">
+                            <i class="bi bi-file-earmark-check"></i> Generate BAK
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bak-action-bar pb-0">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <button type="button" class="btn-upload-att" onclick="openUploadModal()">
+                            <i class="bi bi-cloud-arrow-up"></i> Upload Konfirmasi Attendance
+                        </button>
+                        <span class="text-muted" style="font-size: 11.5px;" id="inAttendanceFileStatus">Attendance Upload (optional)</span>
+                    </div>
+
+                    <div class="mode-segmented">
+                        <button type="button" class="mode-seg-btn active" id="inBtnViewMode" onclick="setInputHcMode('view')">
+                            <i class="bi bi-eye"></i> View
+                        </button>
+                        <button type="button" class="mode-seg-btn" id="inBtnEditMode" onclick="setInputHcMode('edit')">
+                            <i class="bi bi-pencil"></i> Edit
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Format Data HC Management.xlsx -->
+            <div class="lines-card">
+                <div class="lines-card-header">
+                    <div class="lines-title-group">
+                        <span class="dot-green"></span>
+                        <span class="lines-title">HC Management</span>
+                        <span class="lines-divider">|</span>
+                        <span class="badge-items" id="hcStaffCount">15 staff</span>
+                        <span class="badge-mode" id="hcModeBadge">View Mode</span>
+                    </div>
+                    <span class="badge-currency">IDR</span>
+                </div>
+                <div class="lines-table-wrap">
+                    <table class="lines-table" id="hcManagementTable">
+                        <thead>
+                            <tr style="background: #FEF2F2; font-size: 10.5px; color: #DC2626;">
+                                <th style="border-bottom: 1px solid #FECACA; color: #DC2626;">Source:</th>
+                                <th style="border-bottom: 1px solid #FECACA; color: #DC2626;">HC Management</th>
+                                <th style="border-bottom: 1px solid #FECACA; color: #DC2626;">HC Management</th>
+                                <th style="border-bottom: 1px solid #FECACA; color: #DC2626;">HC Management</th>
+                                <th style="border-bottom: 1px solid #FECACA; color: #DC2626;">HC Management</th>
+                                <th style="border-bottom: 1px solid #FECACA; color: #DC2626;">HC Management</th>
+                                <th style="border-bottom: 1px solid #FECACA; color: #DC2626;">HC Management</th>
+                                <th style="border-bottom: 1px solid #FECACA; color: #DC2626;">HC Management</th>
+                                <th style="border-bottom: 1px solid #FECACA; color: #DC2626;">HC Management</th>
+                                <th style="border-bottom: 1px solid #FECACA; color: #DC2626; text-align: right;">Workforce</th>
+                                <th style="border-bottom: 1px solid #FECACA; color: #DC2626; text-align: right; white-space: normal; min-width: 135px;">Logic<br><span style="font-weight: 500;">(Total Staff Work/Total Working Days in a Month)</span></th>
+                                <th style="border-bottom: 1px solid #FECACA; color: #DC2626; text-align: right;">Standart Cost</th>
+                                <th style="border-bottom: 1px solid #FECACA; color: #DC2626; text-align: right; white-space: normal; min-width: 110px;">Logic<br><span style="font-weight: 500;">(Rate*Unit Price)</span></th>
+                                <th style="border-bottom: 1px solid #FECACA; color: #DC2626; text-align: center;">Manual Select</th>
+                                <th style="border-bottom: 1px solid #FECACA; color: #DC2626; white-space: normal; min-width: 155px;">Logic<br><span style="font-weight: 500;">(Opsi jika tanggal resign sudah terlewat tidak perlu ditampilkan)</span></th>
+                            </tr>
+                            <tr>
+                                <th>No.</th>
+                                <th>NIK</th>
+                                <th>Name</th>
+                                <th>Position</th>
+                                <th>Language</th>
+                                <th>Channel</th>
+                                <th>Employee Status</th>
+                                <th>Join Date</th>
+                                <th>Last Working Day</th>
+                                <th class="th-num">Working Days</th>
+                                <th class="th-num">Rate</th>
+                                <th class="th-num">Unit Price</th>
+                                <th class="th-num">Counting Price</th>
+                                <th class="text-center">Billable Staff</th>
+                                <th>Remarks</th>
+                            </tr>
+                        </thead>
+                        <tbody id="hcTableBody"></tbody>
+                        <tfoot id="hcTableFoot"></tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             TAB 4: LIBRARY BAK (SESUAI GAMBAR + NAMA PROJECT + LIST DATA)
+        ========================================================= -->
+        <div id="tabPanelLibrary" style="display: none;">
+            <div class="bak-card">
+                <div class="generated-row mt-0">
+                    <span>Generated:</span>
+                    <button type="button" class="generated-pill" onclick="openHistoryModal()">
+                        <span id="libGeneratedLatestLabel">Sep 2026 (7)</span>
+                    </button>
+                </div>
+
+                <!-- Action Bar: Nama Project (kotak merah) + View/Edit Toggle -->
+                <div class="bak-action-bar">
+                    <div class="d-flex align-items-center gap-3 flex-wrap" style="min-width: 340px; flex: 1; max-width: 560px;">
+                        <span class="bak-field-label fw-semibold text-dark text-nowrap" style="min-width: 95px;">Nama Project</span>
+                        <div class="bak-lib-field-container flex-grow-1" data-lib-field="projectName"></div>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <button type="button" class="btn-generate-bak" id="btnSaveLibEntry" style="display: none; height: 32px; font-size: 12px;" onclick="saveLibFormToList()">
+                            <i class="bi bi-check-lg"></i> Simpan ke List
+                        </button>
+                        <div class="mode-segmented">
+                            <button type="button" class="mode-seg-btn active" id="libBtnViewMode" onclick="setLibFormMode('view')">
+                                <i class="bi bi-eye"></i> View
+                            </button>
+                            <button type="button" class="mode-seg-btn" id="libBtnEditMode" onclick="setLibFormMode('edit')">
+                                <i class="bi bi-pencil"></i> Edit
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Customer & PO Info -->
+                <div class="bak-form-grid">
+                    <div class="d-flex flex-column gap-2">
+                        <div class="bak-field-row">
+                            <span class="bak-field-label">Customer Legal Name *</span>
+                            <div class="bak-lib-field-container" data-lib-field="customerLegalName"></div>
+                        </div>
+                        <div class="bak-field-row">
+                            <span class="bak-field-label">Customer Address</span>
+                            <div class="bak-lib-field-container" data-lib-field="customerAddress"></div>
+                        </div>
+                        <div class="bak-field-row">
+                            <span class="bak-field-label">Work Description</span>
+                            <div class="bak-lib-field-container" data-lib-field="workDescription"></div>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-column gap-2">
+                        <div class="bak-field-row">
+                            <span class="bak-field-label">PO Number</span>
+                            <div class="bak-lib-field-container" data-lib-field="poNumber"></div>
+                        </div>
+                        <div class="bak-field-row">
+                            <span class="bak-field-label">PPN %</span>
+                            <div class="bak-lib-field-container" data-lib-field="ppnPercent"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="bak-section-divider">
+
+                <!-- Customer Acceptance & Submitted By -->
+                <div class="bak-form-grid">
+                    <div>
+                        <div class="bak-sub-title">CUSTOMER ACCEPTANCE</div>
+                        <div class="d-flex flex-column gap-2">
+                            <div class="bak-field-row">
+                                <span class="bak-field-label">Print Name</span>
+                                <div class="bak-lib-field-container" data-lib-field="custPrintName"></div>
+                            </div>
+                            <div class="bak-field-row">
+                                <span class="bak-field-label">Title</span>
+                                <div class="bak-lib-field-container" data-lib-field="custTitle"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="bak-sub-title">SUBMITTED BY (PT. TRANSCOSMOS INDONESIA)</div>
+                        <div class="d-flex flex-column gap-2">
+                            <div class="bak-field-row">
+                                <span class="bak-field-label">Print Name</span>
+                                <div class="bak-lib-field-container" data-lib-field="subPrintName"></div>
+                            </div>
+                            <div class="bak-field-row">
+                                <span class="bak-field-label">Title</span>
+                                <div class="bak-lib-field-container" data-lib-field="subTitle"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- List Data yang diinput -->
+            <div class="lines-card">
+                <div class="lines-card-header">
+                    <div class="lines-title-group">
+                        <span class="dot-green"></span>
+                        <span class="lines-title">List Data Library BAK</span>
+                        <span class="lines-divider">|</span>
+                        <span class="badge-items" id="libListCountBadge">3 items</span>
+                    </div>
+                    <span class="badge-currency">Saved Master Data</span>
+                </div>
+                <div class="lines-table-wrap">
+                    <table class="lines-table">
+                        <thead>
+                            <tr>
+                                <th>No.</th>
+                                <th>Nama Project</th>
+                                <th>Customer Legal Name</th>
+                                <th>Customer Address</th>
+                                <th>Work Description</th>
+                                <th>PO Number</th>
+                                <th class="th-num">PPN %</th>
+                                <th>Customer Acceptance</th>
+                                <th>Submitted By</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="libraryTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- =========================================================
+         MODALS (PROJECT SELECTOR, HISTORY, PREVIEW, UPLOAD)
+    ========================================================= -->
+    <!-- Project Selector Modal -->
+    <div class="modal fade" id="projectModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
+                <div class="modal-header border-bottom">
+                    <h6 class="modal-title fw-bold">Pilih Job Code / Project</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-3">
+                    <div class="list-group list-group-flush" id="projectListGroup"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Modal -->
+    <div class="modal fade" id="historyModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
+                <div class="modal-header border-bottom">
+                    <h6 class="modal-title fw-bold"><i class="bi bi-clock-history text-primary me-2"></i>Riwayat Generate BAK — <span id="histModalProj"></span></h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <table class="lines-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Versi</th>
+                                <th>Periode</th>
+                                <th>No. BAK</th>
+                                <th class="th-num">Total Actual</th>
+                                <th>Generated At</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyModalBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Preview BAK Modal -->
+    <div class="modal fade" id="previewModal" tabindex="-1">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
+                <div class="modal-header border-bottom">
+                    <h6 class="modal-title fw-bold"><i class="bi bi-file-earmark-text text-success me-2"></i>Preview Dokumen Berita Acara Kerja (BAK)</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4" id="previewModalBody" style="background: #F8FAFC;"></div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="btn-preview" data-bs-dismiss="modal">Tutup</button>
+                    <button type="button" class="btn-generate-bak" onclick="window.print()"><i class="bi bi-printer"></i> Print / Save PDF</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Attendance Modal -->
+    <div class="modal fade" id="uploadModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
+                <div class="modal-header border-bottom">
+                    <h6 class="modal-title fw-bold"><i class="bi bi-cloud-arrow-up text-success me-2"></i>Upload Konfirmasi Attendance</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="drop-zone" onclick="document.getElementById('modalAttFile').click()">
+                        <input type="file" id="modalAttFile" accept=".xlsx,.xls,.csv" style="display: none;" onchange="handleModalAttendance(this)">
+                        <i class="bi bi-file-earmark-excel text-success" style="font-size: 32px;"></i>
+                        <div class="fw-bold mt-2">Pilih File Excel / CSV Konfirmasi Attendance</div>
+                        <div class="text-muted mt-1" style="font-size: 12px;">Opsional: digunakan untuk memperbarui Qty Aktual pada tabel Lines.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="tf-toast" id="tfToast">
+        <i class="bi bi-check-circle-fill text-success"></i>
+        <span id="tfToastMsg">Berhasil disimpan</span>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        /* =========================================================
+           STATE & MOCK DATA
+        ========================================================= */
+        const PROJECTS = [
+            { code: '031102', name: 'Panasonic — Inhealth Tower', currency: 'IDR', generatedLabel: 'Sep 2026 (7)', historyCount: 7 },
+            { code: '039301', name: 'Tiket.com — Customer Care', currency: 'IDR', generatedLabel: 'Nov 2026 (4)', historyCount: 4 },
+            { code: '033106', name: 'Daikin Aircon Indonesia', currency: 'IDR', generatedLabel: 'Oct 2026 (3)', historyCount: 3 },
+            { code: '022988', name: 'Akulaku AFI (Labour Supply)', currency: 'IDR', generatedLabel: 'Dec 2026 (2)', historyCount: 2 }
+        ];
+
+        let state = {
+            activeTab: 'revenue',
+            formMode: 'view',
+            projectIndex: 0,
+            year: '2026',
+            month: 'Dec',
+            meta: {
+                customerLegalName: '',
+                customerAddress: '',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: '',
+                custTitle: '',
+                subPrintName: '',
+                subTitle: ''
+            },
+            lines: [
+                { category: 'Manpower', item: 'Admin (Production)', unitPrice: 0, forecastAmount: 0, qty: 0, unit: 'UNIT', reason: '', notes: '' },
+                { category: 'Manpower', item: 'Agent (Production)', unitPrice: 0, forecastAmount: 0, qty: 0, unit: 'UNIT', reason: '', notes: '' },
+                { category: 'Manpower', item: 'Agent Bahasa - JKT (Production)', unitPrice: 15071175, forecastAmount: 143535000, qty: 10, unit: 'UNIT', reason: '', notes: '' },
+                { category: 'Telco - Subscription', item: 'Business Initiate Traffic Monthly (Monthly)', unitPrice: 800, forecastAmount: 1200000, qty: 1, unit: 'UNIT', reason: '', notes: '' },
+                { category: 'Telco - Subscription', item: 'Data Package for Number 08111 660 770 (Monthly)', unitPrice: 150000, forecastAmount: 150000, qty: 1, unit: 'UNIT', reason: '', notes: '' },
+                { category: 'Telco - Subscription', item: 'Data Package for Number 08111 947 111 (Monthly)', unitPrice: 150000, forecastAmount: 150000, qty: 1, unit: 'UNIT', reason: '', notes: '' },
+                { category: 'Telco - Subscription', item: 'Data Package for Number 082 11130 4455 (Monthly)', unitPrice: 150000, forecastAmount: 150000, qty: 1, unit: 'UNIT', reason: '', notes: '' },
+                { category: 'Telco - Subscription', item: 'Dedicated WA Business Initiative Server (Monthly)', unitPrice: 1750000, forecastAmount: 1750000, qty: 1, unit: 'UNIT', reason: '', notes: '' },
+                { category: 'Manpower', item: 'MIS (Production)', unitPrice: 0, forecastAmount: 0, qty: 0, unit: 'UNIT', reason: '', notes: '' },
+                { category: 'Telco - Subscription', item: 'Monthly Telco (Split Charging 0804 & Outbound Call) (Monthly)', unitPrice: 5000000, forecastAmount: 5000000, qty: 1, unit: 'UNIT', reason: '', notes: '' },
+                { category: 'Telco - Subscription', item: 'Mystery Shopping - Masking Number (Monthly)', unitPrice: 50000, forecastAmount: 50000, qty: 1, unit: 'UNIT', reason: '', notes: '' },
+                { category: 'Manpower', item: 'OM (Production)', unitPrice: 0, forecastAmount: 0, qty: 0, unit: 'UNIT', reason: '', notes: '' },
+                { category: 'Manpower', item: 'QA (Production)', unitPrice: 0, forecastAmount: 0, qty: 0, unit: 'UNIT', reason: '', notes: '' },
+                { category: 'Manpower', item: 'RTFM (Production)', unitPrice: 0, forecastAmount: 0, qty: 0, unit: 'UNIT', reason: '', notes: '' },
+                { category: 'Telco - Subscription', item: 'Rental and Maintenance Fee IVR to WA Server (Monthly)', unitPrice: 3000000, forecastAmount: 3000000, qty: 1, unit: 'UNIT', reason: '', notes: '' },
+                { category: 'Manpower', item: 'SPV (Production)', unitPrice: 14353500, forecastAmount: 14353500, qty: 1, unit: 'UNIT', reason: '', notes: '' },
+                { category: 'Telco - Subscription', item: 'Subscription Cost (Monthly)', unitPrice: 2500000, forecastAmount: 2500000, qty: 1, unit: 'UNIT', reason: '', notes: '' },
+                { category: 'Manpower', item: 'Support (Production)', unitPrice: 0, forecastAmount: 0, qty: 0, unit: 'UNIT', reason: '', notes: '' },
+                { category: 'Manpower', item: 'Team Leader - JKT (Production)', unitPrice: 14353500, forecastAmount: 14353500, qty: 1, unit: 'UNIT', reason: '', notes: '' },
+                { category: 'Manpower', item: 'Trainer (Production)', unitPrice: 0, forecastAmount: 0, qty: 0, unit: 'UNIT', reason: '', notes: '' },
+                { category: 'Telco - Subscription', item: 'TransCXP (Monthly)', unitPrice: 1200000, forecastAmount: 16800000, qty: 1, unit: 'UNIT', reason: '', notes: '' },
+                { category: 'Manpower', item: 'WFM (Production)', unitPrice: 0, forecastAmount: 0, qty: 0, unit: 'UNIT', reason: '', notes: '' }
+            ],
+            library: [
+                { bakNo: 'BAK/TCI/031102/2026/09-007', code: '031102', project: 'Panasonic — Inhealth Tower', period: 'Sep 2026', year: '2026', amount: 382450000, ppn: '11%', by: 'Ivan Rajendriya Ahmad', date: '30 Sep 2026', status: 'Approved' },
+                { bakNo: 'BAK/TCI/031102/2026/08-006', code: '031102', project: 'Panasonic — Inhealth Tower', period: 'Aug 2026', year: '2026', amount: 375100000, ppn: '11%', by: 'Ivan Rajendriya Ahmad', date: '31 Aug 2026', status: 'Approved' },
+                { bakNo: 'BAK/TCI/039301/2026/11-004', code: '039301', project: 'Tiket.com — Customer Care', period: 'Nov 2026', year: '2026', amount: 512800000, ppn: '11%', by: 'Ivan Rajendriya Ahmad', date: '01 Dec 2026', status: 'Generated' },
+                { bakNo: 'BAK/TCI/033106/2026/10-003', code: '033106', project: 'Daikin Aircon Indonesia', period: 'Oct 2026', year: '2026', amount: 248900000, ppn: '11%', by: 'Ivan Rajendriya Ahmad', date: '02 Nov 2026', status: 'Pending Review' },
+                { bakNo: 'BAK/TCI/022988/2025/12-012', code: '022988', project: 'Akulaku AFI (Labour Supply)', period: 'Dec 2025', year: '2025', amount: 619400000, ppn: '11%', by: 'Ivan Rajendriya Ahmad', date: '31 Dec 2025', status: 'Approved' }
+            ]
+        };
+
+        /* =========================================================
+           HELPERS
+        ========================================================= */
+        function fmtIdr(num) {
+            if (!num || num === 0) return '0';
+            return Math.round(num).toLocaleString('id-ID');
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('tfToast');
+            document.getElementById('tfToastMsg').textContent = msg;
+            el.style.display = 'flex';
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3200);
+        }
+
+        /* =========================================================
+           TAB SWITCHING (GREEN BOX TABS)
+        ========================================================= */
+        function switchBakTab(tab) {
+            state.activeTab = tab;
+            const map = {
+                revenue: ['tabBtnRevenue', 'tabPanelRevenue'],
+                accrual: ['tabBtnAccrual', 'tabPanelAccrual'],
+                input:   ['tabBtnInput',   'tabPanelInput'],
+                library: ['tabBtnLibrary', 'tabPanelLibrary']
+            };
+            Object.keys(map).forEach(k => {
+                document.getElementById(map[k][0]).classList.toggle('active', k === tab);
+                document.getElementById(map[k][1]).style.display = (k === tab) ? 'block' : 'none';
+            });
+
+            if (tab === 'accrual') renderAccrualTab();
+            if (tab === 'input') renderHcTable();
+            if (tab === 'library') { renderLibFields(); renderLibraryTable(); }
+        }
+
+        /* =========================================================
+           VIEW / EDIT FORM MODE
+        ========================================================= */
+        function setFormMode(mode) {
+            state.formMode = mode;
+            document.getElementById('btnViewMode').classList.toggle('active', mode === 'view');
+            document.getElementById('btnEditMode').classList.toggle('active', mode === 'edit');
+            document.getElementById('linesModeBadge').textContent = mode === 'edit' ? 'Edit Mode' : 'View Mode';
+            renderMetaFields();
+            renderLinesTable();
+        }
+
+        function renderMetaFields() {
+            const containers = document.querySelectorAll('.bak-field-container');
+            containers.forEach(c => {
+                const key = c.getAttribute('data-field');
+                const val = state.meta[key] || '';
+                if (state.formMode === 'view') {
+                    const display = val ? val : '—';
+                    c.innerHTML = `<div class="bak-field-value ${val ? '' : 'is-empty'}">${display}</div>`;
+                } else {
+                    c.innerHTML = `<input type="text" class="bak-field-input" value="${val.replace(/"/g, '&quot;')}" placeholder="Masukkan..." oninput="state.meta['${key}']=this.value">`;
+                }
+            });
+        }
+
+        /* =========================================================
+           LINES TABLE ($ REVENUE)
+        ========================================================= */
+        const VARIANCE_OPTIONS = ['Deduction', 'Penalty', 'Shortage HC', 'Shortage Hour', 'Volume Shortage'];
+
+        function getAutoVarianceReason(row, gap) {
+            if (gap === 0) return '';
+            if (row.reason) return row.reason;
+            if (gap < 0) return 'Staff resign di tengah bulan (amount pro-rate berkurang)';
+            return 'Penambahan realisasi aktual melebihi forecast';
+        }
+
+        function renderLinesTable() {
+            const tbody = document.getElementById('linesTableBody');
+            const tfoot = document.getElementById('linesTableFoot');
+            let sumForecast = 0;
+            let sumActual = 0;
+
+            tbody.innerHTML = state.lines.map((row, idx) => {
+                const actual = row.unitPrice * row.qty;
+                const gap = actual - row.forecastAmount;
+                sumForecast += row.forecastAmount;
+                sumActual += actual;
+
+                let gapClass = 'td-gap-zero';
+                let gapText = '0';
+                if (gap > 0) { gapClass = 'td-gap-pos'; gapText = '+' + fmtIdr(gap); }
+                else if (gap < 0) { gapClass = 'td-gap-neg'; gapText = '-' + fmtIdr(Math.abs(gap)); }
+
+                const autoReason = getAutoVarianceReason(row, gap);
+                const selectedVar = row.varianceType || '';
+
+                const priceCell = state.formMode === 'edit'
+                    ? `<input type="number" class="tbl-inline-input" value="${row.unitPrice}" onchange="updateLine(${idx}, 'unitPrice', Number(this.value))">`
+                    : fmtIdr(row.unitPrice);
+
+                const qtyCell = state.formMode === 'edit'
+                    ? `<input type="number" step="0.5" class="tbl-inline-input" style="width:64px" value="${row.qty}" onchange="updateLine(${idx}, 'qty', Number(this.value))">`
+                    : row.qty;
+
+                const dropdownCell = gap !== 0
+                    ? `<select class="tbl-inline-text" style="width: 145px; padding: 4px 8px; cursor: pointer;" onchange="updateLine(${idx}, 'varianceType', this.value)">
+                        <option value="">-- Pilih --</option>
+                        ${VARIANCE_OPTIONS.map(opt => `<option value="${opt}" ${selectedVar === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                    </select>`
+                    : `<span class="td-muted">—</span>`;
+
+                const notesCell = state.formMode === 'edit'
+                    ? `<input type="text" class="tbl-inline-text" value="${row.notes}" placeholder="Catatan..." onchange="updateLine(${idx}, 'notes', this.value)">`
+                    : (row.notes || '—');
+
+                return `
+                    <tr>
+                        <td>${row.category}</td>
+                        <td class="fw-semibold text-dark">${row.item}</td>
+                        <td class="td-num">${priceCell}</td>
+                        <td class="td-forecast">${fmtIdr(row.forecastAmount)}</td>
+                        <td class="td-num">${qtyCell}</td>
+                        <td>${row.unit}</td>
+                        <td class="td-actual">${fmtIdr(actual)}</td>
+                        <td class="${gapClass}">${gapText}</td>
+                        <td>${dropdownCell}</td>
+                        <td class="${autoReason ? 'text-dark' : 'td-muted'}">${autoReason || '—'}</td>
+                        <td class="${row.notes ? '' : 'td-muted'}">${notesCell}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const totalGap = sumActual - sumForecast;
+            const totalGapStr = totalGap > 0 ? '+' + fmtIdr(totalGap) : (totalGap < 0 ? '-' + fmtIdr(Math.abs(totalGap)) : '0');
+            const totalGapCls = totalGap > 0 ? 'td-gap-pos' : (totalGap < 0 ? 'td-gap-neg' : 'td-gap-zero');
+
+            tfoot.innerHTML = `
+                <tr>
+                    <td colspan="3" class="text-end text-muted" style="font-size: 11px; letter-spacing: 0.5px;">TOTAL SUMMARY</td>
+                    <td class="td-forecast">${fmtIdr(sumForecast)}</td>
+                    <td colspan="2"></td>
+                    <td class="td-actual">${fmtIdr(sumActual)}</td>
+                    <td class="${totalGapCls}">${totalGapStr}</td>
+                    <td colspan="3"></td>
+                </tr>
+            `;
+
+            document.getElementById('linesItemCount').textContent = `${state.lines.length} items`;
+
+            const ppnPct = Number(state.meta.ppnPercent || 11);
+            const ppnAmt = Math.round(sumActual * (ppnPct / 100));
+            const grandTotal = sumActual + ppnAmt;
+            const gapBg = totalGap < 0 ? '#FFF1F2' : (totalGap > 0 ? '#F0FDF4' : '#F8FAFC');
+            const gapBorder = totalGap < 0 ? '#FECDD3' : (totalGap > 0 ? '#BBF7D0' : '#E2E8F0');
+            const gapColor = totalGap < 0 ? '#DC2626' : (totalGap > 0 ? '#16A34A' : '#64748B');
+
+            document.getElementById('revenueSummaryBox').innerHTML = `
+                <div class="row g-4 align-items-start">
+                    <div class="col-md-6 d-flex flex-column gap-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted" style="font-size: 12px;">Forecast Amount (IDR)</span>
+                            <span style="min-width: 170px; text-align: right; background: #EFF6FF; border: 1px solid #BFDBFE; color: #0369A1; font-weight: 700; font-size: 12.5px; padding: 6px 14px; border-radius: 8px; font-variant-numeric: tabular-nums;">${fmtIdr(sumForecast)}</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted" style="font-size: 12px;">Gap (Forecast vs Actual)</span>
+                            <span style="min-width: 170px; text-align: right; background: ${gapBg}; border: 1px solid ${gapBorder}; color: ${gapColor}; font-weight: 700; font-size: 12.5px; padding: 6px 14px; border-radius: 8px; font-variant-numeric: tabular-nums;">${totalGapStr}</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6 d-flex flex-column gap-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted" style="font-size: 12px;">Subtotal (pre-tax) (IDR)</span>
+                            <span style="min-width: 170px; text-align: right; background: #F8FAFC; border: 1px solid #E2E8F0; color: #1E293B; font-weight: 700; font-size: 12.5px; padding: 6px 14px; border-radius: 8px; font-variant-numeric: tabular-nums;">${fmtIdr(sumActual)}</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted" style="font-size: 12px;">PPN (${ppnPct}%) (IDR)</span>
+                            <span style="min-width: 170px; text-align: right; background: #F8FAFC; border: 1px solid #E2E8F0; color: #1E293B; font-weight: 700; font-size: 12.5px; padding: 6px 14px; border-radius: 8px; font-variant-numeric: tabular-nums;">${fmtIdr(ppnAmt)}</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold text-dark" style="font-size: 12.5px;">Total Amount (IDR)</span>
+                            <span style="min-width: 170px; text-align: right; background: #F0FDFA; border: 1px solid #99F6E4; color: #0F766E; font-weight: 800; font-size: 13px; padding: 7px 14px; border-radius: 8px; font-variant-numeric: tabular-nums;">${fmtIdr(grandTotal)}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateLine(idx, field, val) {
+            state.lines[idx][field] = val;
+            renderLinesTable();
+        }
+
+        /* =========================================================
+           ACTUAL VS ACCRUAL TAB
+        ========================================================= */
+        function renderAccrualTab() {
+            const p = PROJECTS[state.projectIndex];
+            document.getElementById('accrualProjectHeader').textContent = `[${p.code}] ${p.name} · ${state.month} ${state.year}`;
+            document.getElementById('accrualCountBadge').textContent = `${state.lines.length} items`;
+
+            let totalAccrual = 0, totalActual = 0, matchedCount = 0;
+            const rowsHtml = state.lines.map(r => {
+                const actual = r.unitPrice * r.qty;
+                const accrual = r.forecastAmount;
+                const diff = actual - accrual;
+                totalAccrual += accrual;
+                totalActual += actual;
+                if (diff === 0) matchedCount++;
+
+                const pct = accrual > 0 ? ((diff / accrual) * 100).toFixed(1) + '%' : (actual > 0 ? '+100%' : '0.0%');
+                const diffCls = diff > 0 ? 'td-gap-pos' : (diff < 0 ? 'td-gap-neg' : 'td-gap-zero');
+                const diffTxt = diff > 0 ? '+' + fmtIdr(diff) : (diff < 0 ? '-' + fmtIdr(Math.abs(diff)) : '0');
+                const statusBadge = diff === 0
+                    ? '<span class="status-badge status-approved">Matched</span>'
+                    : (diff > 0 ? '<span class="status-badge status-generated">Over Accrual</span>' : '<span class="status-badge status-review">Under Accrual</span>');
+
+                return `
+                    <tr>
+                        <td>${r.category}</td>
+                        <td class="fw-semibold text-dark">${r.item}</td>
+                        <td class="td-forecast">${fmtIdr(accrual)}</td>
+                        <td class="td-actual">${fmtIdr(actual)}</td>
+                        <td class="${diffCls}">${diffTxt}</td>
+                        <td class="td-num">${pct}</td>
+                        <td>${statusBadge}</td>
+                        <td class="${r.reason ? '' : 'td-muted'}">${r.reason || '—'}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('accrualTableBody').innerHTML = rowsHtml;
+
+            const netGap = totalActual - totalAccrual;
+            const matchRate = Math.round((matchedCount / state.lines.length) * 100);
+            document.getElementById('accrualKpiGrid').innerHTML = `
+                <div class="kpi-card">
+                    <div class="kpi-label">Total PL Forecast (Accrual)</div>
+                    <div class="kpi-val text-primary">Rp ${fmtIdr(totalAccrual)}</div>
+                    <div class="kpi-sub">Baseline TransFORCE</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Total Actual BAK</div>
+                    <div class="kpi-val" style="color: #0F766E;">Rp ${fmtIdr(totalActual)}</div>
+                    <div class="kpi-sub">Siap ditagihkan (Excl. PPN)</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Net Variance (Actual vs Accrual)</div>
+                    <div class="kpi-val ${netGap >= 0 ? 'text-success' : 'text-danger'}">${netGap >= 0 ? '+' : '-'}Rp ${fmtIdr(Math.abs(netGap))}</div>
+                    <div class="kpi-sub">${totalAccrual > 0 ? ((netGap / totalAccrual) * 100).toFixed(2) : 0}% selisih</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Item Match Rate</div>
+                    <div class="kpi-val">${matchRate}%</div>
+                    <div class="kpi-sub">${matchedCount} dari ${state.lines.length} item sesuai</div>
+                </div>
+            `;
+        }
+
+        function exportAccrualCsv() {
+            let csv = 'Category,Item,Accrual,Actual,Variance\n';
+            state.lines.forEach(r => {
+                const actual = r.unitPrice * r.qty;
+                csv += `"${r.category}","${r.item}",${r.forecastAmount},${actual},${actual - r.forecastAmount}\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `Actual_vs_Accrual_${PROJECTS[state.projectIndex].code}_${state.month}${state.year}.csv`;
+            a.click();
+            showToast('File CSV Actual vs Accrual berhasil diunduh');
+        }
+
+        /* =========================================================
+           INPUT DATA TAB (FORMAT HC MANAGEMENT.XLSX)
+        ========================================================= */
+        let hcMode = 'view';
+        const HC_GROUPS = [
+            {
+                subtotalLabel: 'Total Agent Bahasa',
+                rows: [
+                    { no: 1, nik: '2251816', name: 'Aris Vangki Arsandi', position: 'Agent', language: 'Bahasa', channel: 'Email', status: 'Active', joinDate: '05-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 6659045, billable: 0, nonBillable: 0 },
+                    { no: 2, nik: '2251827', name: 'Belinda Merlansyah Suendi', position: 'Agent', language: 'Bahasa', channel: 'Email', status: 'Active', joinDate: '05-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 6659045, billable: 0, nonBillable: 0 },
+                    { no: 3, nik: '2251809', name: 'Retno Utami', position: 'Agent', language: 'Bahasa', channel: 'Email', status: 'Active', joinDate: '05-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 6659045, billable: 0, nonBillable: 0 },
+                    { no: 4, nik: '2251805', name: 'Hanum Fausianisa', position: 'Agent', language: 'Bahasa', channel: 'Email', status: 'Active', joinDate: '05-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 6659045, billable: 0, nonBillable: 0 },
+                    { no: 5, nik: '2251812', name: 'Muhamad Fahmi Sufyanto', position: 'Agent', language: 'Bahasa', channel: 'Email', status: 'Active', joinDate: '05-Jan-26', lastDay: '27-Sep-26', remarks: 'Last Day 27-Sep-26', workingDays: 27, unitPrice: 6659045, billable: 0, nonBillable: 0 }
+                ]
+            },
+            {
+                subtotalLabel: 'Total Agent English',
+                rows: [
+                    { no: 1, nik: '2260084', name: 'Annisa Nur Fitriani', position: 'Agent', language: 'English', channel: 'Whatsapp', status: 'Active', joinDate: '12-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 6948392, billable: 0, nonBillable: 0 },
+                    { no: 2, nik: '2260091', name: 'Muhammad Reynaldi Hernanda', position: 'Agent', language: 'English', channel: 'Whatsapp', status: 'Active', joinDate: '12-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 6948392, billable: 0, nonBillable: 0 },
+                    { no: 3, nik: '2260082', name: 'Meilina', position: 'Agent', language: 'English', channel: 'Whatsapp', status: 'Active', joinDate: '12-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 6948392, billable: 0, nonBillable: 0 },
+                    { no: 4, nik: '2260104', name: 'Ros Anjelita Wau', position: 'Agent', language: 'English', channel: 'Whatsapp', status: 'Active', joinDate: '12-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 6948392, billable: 0, nonBillable: 0 },
+                    { no: 5, nik: '2260080', name: 'Lathifah Budi Wirastuti', position: 'Agent', language: 'English', channel: 'Whatsapp', status: 'Active', joinDate: '12-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 6948392, billable: 0, nonBillable: 0 }
+                ]
+            },
+            {
+                subtotalLabel: 'Total Supervisor',
+                rows: [
+                    { no: 1, nik: '2200293', name: 'Chyntia Ayoe Islam Susila', position: 'Supervisor', language: 'English', channel: 'All', status: 'Active', joinDate: '01-Feb-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 9393893, billable: 0, nonBillable: 0 }
+                ]
+            },
+            {
+                subtotalLabel: 'Trainer',
+                rows: [
+                    { no: 1, nik: '2260108', name: 'Dinda Ayu Zalshadilla', position: 'Trainer', language: 'Bahasa', channel: 'All', status: 'Active', joinDate: '12-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 6985566, billable: 0, nonBillable: 0 },
+                    { no: 1, nik: '2241980', name: 'Odystia Zuliantina', position: 'Trainer', language: 'English', channel: 'All', status: 'Active', joinDate: '12-Jan-26', lastDay: '15-Sep-26', remarks: 'Last Day 15-Sep-26', workingDays: 15, unitPrice: 6985566, billable: 0, nonBillable: 0 }
+                ]
+            },
+            {
+                subtotalLabel: 'Report Analyist',
+                rows: [
+                    { no: 1, nik: '2260039', name: 'Dewi Fauziani', position: 'Report Analyist', language: 'Bahasa', channel: 'All', status: 'Active', joinDate: '05-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 6487526, billable: 0, nonBillable: 0 }
+                ]
+            },
+            {
+                subtotalLabel: 'WFM',
+                rows: [
+                    { no: 1, nik: '2242796', name: 'Novi Aryani', position: 'WFM', language: 'English', channel: 'All', status: 'Active', joinDate: '05-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 8953127, billable: 0, nonBillable: 0 }
+                ]
+            },
+            {
+                subtotalLabel: 'Manager',
+                rows: [
+                    { no: 1, nik: '2260857', name: 'Mokhamad Munawar', position: 'Manager', language: 'English', channel: 'All', status: 'Active', joinDate: '01-Apr-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 24144230, billable: 0, nonBillable: 0 }
+                ]
+            }
+        ];
+
+        function fmtDecimalId(num) {
+            return Number(num).toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 1 });
+        }
+
+        function setInputHcMode(mode) {
+            hcMode = mode;
+            document.getElementById('inBtnViewMode').classList.toggle('active', mode === 'view');
+            document.getElementById('inBtnEditMode').classList.toggle('active', mode === 'edit');
+            document.getElementById('hcModeBadge').textContent = mode === 'edit' ? 'Edit Mode' : 'View Mode';
+            renderHcTable();
+        }
+
+        function syncPeriodFromInput() {
+            state.year = document.getElementById('inYearSelect').value;
+            state.month = document.getElementById('inMonthSelect').value;
+            document.getElementById('revYearSelect').value = state.year;
+            document.getElementById('revMonthSelect').value = state.month;
+            showToast(`Periode diubah ke ${state.month} ${state.year}`);
+        }
+
+        function updateHcCell(gIdx, rIdx, field, val) {
+            HC_GROUPS[gIdx].rows[rIdx][field] = val;
+            renderHcTable();
+        }
+
+        function renderHcTable() {
+            const tbody = document.getElementById('hcTableBody');
+            const tfoot = document.getElementById('hcTableFoot');
+            let grandRate = 0;
+            let grandPrice = 0;
+            let totalStaff = 0;
+            let html = '';
+
+            HC_GROUPS.forEach((grp, gIdx) => {
+                let grpRate = 0;
+                let grpPrice = 0;
+
+                grp.rows.forEach((r, rIdx) => {
+                    totalStaff++;
+                    const rate = Math.round((r.workingDays / 30) * 100) / 100;
+                    const countingPrice = rate * r.unitPrice;
+                    grpRate += rate;
+                    grpPrice += countingPrice;
+
+                    const statusBadge = `<span class="status-badge status-approved">${r.status}</span>`;
+                    const remarksCell = hcMode === 'edit'
+                        ? `<input type="text" class="tbl-inline-text" value="${r.remarks}" placeholder="Remarks..." onchange="updateHcCell(${gIdx}, ${rIdx}, 'remarks', this.value)">`
+                        : (r.remarks ? `<span class="text-warning fw-semibold">${r.remarks}</span>` : '<span class="td-muted">—</span>');
+
+                    const wdCell = hcMode === 'edit'
+                        ? `<input type="number" class="tbl-inline-input" style="width:62px" min="0" max="31" value="${r.workingDays}" onchange="updateHcCell(${gIdx}, ${rIdx}, 'workingDays', Number(this.value))">`
+                        : r.workingDays;
+
+                    const billableCell = `<input type="checkbox" class="form-check-input" style="cursor: pointer; width: 16px; height: 16px; margin: 0;" ${r.billable ? 'checked' : ''} onchange="updateHcCell(${gIdx}, ${rIdx}, 'billable', this.checked ? 1 : 0)">`;
+
+                    const nonBillableCell = `<input type="checkbox" class="form-check-input" style="cursor: pointer; width: 16px; height: 16px; margin: 0;" ${r.nonBillable ? 'checked' : ''} onchange="updateHcCell(${gIdx}, ${rIdx}, 'nonBillable', this.checked ? 1 : 0)">`;
+
+                    html += `
+                        <tr>
+                            <td class="text-muted">${r.no}</td>
+                            <td class="font-monospace fw-semibold">${r.nik}</td>
+                            <td class="fw-semibold text-dark">${r.name}</td>
+                            <td>${r.position}</td>
+                            <td>${r.language}</td>
+                            <td>${r.channel}</td>
+                            <td>${statusBadge}</td>
+                            <td>${r.joinDate}</td>
+                            <td class="${r.lastDay ? 'text-danger fw-semibold' : 'td-muted'}">${r.lastDay || '—'}</td>
+                            <td class="td-num">${wdCell}</td>
+                            <td class="td-forecast">${rate}</td>
+                            <td class="td-num">${fmtIdr(r.unitPrice)}</td>
+                            <td class="td-actual">${fmtDecimalId(countingPrice)}</td>
+                            <td class="text-center">${billableCell}</td>
+                            <td>${remarksCell}</td>
+                        </tr>
+                    `;
+                });
+
+                grandRate += grpRate;
+                grandPrice += grpPrice;
+
+                html += `
+                    <tr style="background: #F1F5F9; font-weight: 700;">
+                        <td colspan="10" class="text-dark">${grp.subtotalLabel}</td>
+                        <td class="td-forecast">${Math.round(grpRate * 100) / 100}</td>
+                        <td></td>
+                        <td class="td-actual">${fmtDecimalId(grpPrice)}</td>
+                        <td colspan="2"></td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+            tfoot.innerHTML = `
+                <tr>
+                    <td colspan="10" class="text-end text-muted" style="font-size: 11px; letter-spacing: 0.5px;">GRAND TOTAL</td>
+                    <td class="td-forecast">${Math.round(grandRate * 100) / 100}</td>
+                    <td></td>
+                    <td class="td-actual">${fmtDecimalId(grandPrice)}</td>
+                    <td colspan="2"></td>
+                </tr>
+            `;
+            document.getElementById('hcStaffCount').textContent = `${totalStaff} staff`;
+        }
+
+        /* =========================================================
+           LIBRARY BAK TAB (NAMA PROJECT + FORM + LIST DATA)
+        ========================================================= */
+        let libFormMode = 'view';
+        let libEditingIdx = -1;
+        let libFormState = {
+            projectName: '[031102] Panasonic — Inhealth Tower',
+            customerLegalName: '',
+            customerAddress: '',
+            workDescription: '',
+            poNumber: '',
+            ppnPercent: '11',
+            custPrintName: '',
+            custTitle: '',
+            subPrintName: '',
+            subTitle: ''
+        };
+
+        let libSavedList = [
+            {
+                projectName: '[031102] Panasonic — Inhealth Tower',
+                customerLegalName: 'PT. Panasonic Gobel Indonesia',
+                customerAddress: 'Menara Inhealth Lt. 12, Jl. Prof. Dr. Satrio, Jakarta Selatan',
+                workDescription: 'Contact Center & Customer Care Operations',
+                poNumber: 'PO-PGI/2026/0912',
+                ppnPercent: '11',
+                custPrintName: 'Budi Santoso',
+                custTitle: 'Head of Customer Experience',
+                subPrintName: 'Ivan Rajendriya Ahmad',
+                subTitle: 'Operations Manager'
+            },
+            {
+                projectName: '[039301] Tiket.com — Customer Care',
+                customerLegalName: 'PT. Global Tiket Network',
+                customerAddress: 'Jl. K.S. Tubun No. 85A, Jakarta Barat',
+                workDescription: '24/7 Omnichannel Customer Support',
+                poNumber: 'PO-TKT/2026/1104',
+                ppnPercent: '11',
+                custPrintName: 'Siti Rahma',
+                custTitle: 'VP Customer Operations',
+                subPrintName: 'Ivan Rajendriya Ahmad',
+                subTitle: 'Operations Manager'
+            },
+            {
+                projectName: '[033106] Daikin Aircon Indonesia',
+                customerLegalName: 'PT. Daikin Airconditioning Indonesia',
+                customerAddress: 'Wisma Nusantara Lt. 19, Jl. M.H. Thamrin, Jakarta Pusat',
+                workDescription: 'Inbound Technical & Service Desk',
+                poNumber: 'PO-DKN/2026/0841',
+                ppnPercent: '11',
+                custPrintName: 'Hendra Wijaya',
+                custTitle: 'Service Division Manager',
+                subPrintName: 'Ivan Rajendriya Ahmad',
+                subTitle: 'Operations Manager'
+            }
+        ];
+
+        function setLibFormMode(mode) {
+            libFormMode = mode;
+            document.getElementById('libBtnViewMode').classList.toggle('active', mode === 'view');
+            document.getElementById('libBtnEditMode').classList.toggle('active', mode === 'edit');
+            document.getElementById('btnSaveLibEntry').style.display = mode === 'edit' ? 'inline-flex' : 'none';
+            renderLibFields();
+        }
+
+        function renderLibFields() {
+            const containers = document.querySelectorAll('.bak-lib-field-container');
+            containers.forEach(c => {
+                const key = c.getAttribute('data-lib-field');
+                const val = libFormState[key] || '';
+                if (libFormMode === 'view') {
+                    const display = val ? val : '—';
+                    c.innerHTML = `<div class="bak-field-value ${val ? '' : 'is-empty'}">${display}</div>`;
+                } else {
+                    const ph = key === 'projectName' ? 'Contoh: [031102] Panasonic — Inhealth Tower' : 'Masukkan...';
+                    c.innerHTML = `<input type="text" class="bak-field-input" value="${val.replace(/"/g, '&quot;')}" placeholder="${ph}" oninput="libFormState['${key}']=this.value">`;
+                }
+            });
+        }
+
+        function saveLibFormToList() {
+            if (!libFormState.projectName.trim() || !libFormState.customerLegalName.trim()) {
+                showToast('Nama Project dan Customer Legal Name wajib diisi');
+                return;
+            }
+            const copy = { ...libFormState };
+            if (libEditingIdx >= 0) {
+                libSavedList[libEditingIdx] = copy;
+                libEditingIdx = -1;
+                showToast('Data Library BAK berhasil diperbarui');
+            } else {
+                libSavedList.unshift(copy);
+                showToast('Data baru berhasil ditambahkan ke List Library BAK');
+            }
+            setLibFormMode('view');
+            renderLibraryTable();
+        }
+
+        function loadLibEntryToForm(idx, editAfter) {
+            libEditingIdx = editAfter ? idx : -1;
+            libFormState = { ...libSavedList[idx] };
+            setLibFormMode(editAfter ? 'edit' : 'view');
+            showToast(`Data "${libFormState.projectName}" dimuat ke form`);
+        }
+
+        function deleteLibEntry(idx) {
+            const name = libSavedList[idx].projectName;
+            libSavedList.splice(idx, 1);
+            renderLibraryTable();
+            showToast(`Data "${name}" dihapus dari list`);
+        }
+
+        function renderLibraryTable() {
+            document.getElementById('libListCountBadge').textContent = `${libSavedList.length} items`;
+            document.getElementById('libraryCountBadge').textContent = libSavedList.length;
+
+            document.getElementById('libraryTableBody').innerHTML = libSavedList.map((item, idx) => `
+                <tr>
+                    <td class="text-muted">${idx + 1}</td>
+                    <td class="fw-semibold text-dark">${item.projectName || '—'}</td>
+                    <td>${item.customerLegalName || '—'}</td>
+                    <td class="${item.customerAddress ? '' : 'td-muted'}">${item.customerAddress || '—'}</td>
+                    <td class="${item.workDescription ? '' : 'td-muted'}">${item.workDescription || '—'}</td>
+                    <td class="font-monospace ${item.poNumber ? '' : 'td-muted'}">${item.poNumber || '—'}</td>
+                    <td class="td-num">${item.ppnPercent || '11'}%</td>
+                    <td>
+                        <div class="fw-semibold text-dark">${item.custPrintName || '—'}</div>
+                        <small class="text-muted">${item.custTitle || ''}</small>
+                    </td>
+                    <td>
+                        <div class="fw-semibold text-dark">${item.subPrintName || '—'}</div>
+                        <small class="text-muted">${item.subTitle || ''}</small>
+                    </td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <button type="button" class="btn-preview" style="height: 28px; padding: 0 10px; font-size: 11px;" onclick="loadLibEntryToForm(${idx}, false)">
+                                <i class="bi bi-eye"></i> View
+                            </button>
+                            <button type="button" class="btn-history" style="height: 28px; padding: 0 10px; font-size: 11px;" onclick="loadLibEntryToForm(${idx}, true)">
+                                <i class="bi bi-pencil"></i> Edit
+                            </button>
+                            <button type="button" class="btn-preview text-danger" style="height: 28px; padding: 0 8px; font-size: 11px;" onclick="deleteLibEntry(${idx})" title="Hapus">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        /* =========================================================
+           ACTIONS & MODALS
+        ========================================================= */
+        function openProjectSelector() {
+            const group = document.getElementById('projectListGroup');
+            group.innerHTML = PROJECTS.map((p, i) => `
+                <button type="button" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-3 ${i === state.projectIndex ? 'active' : ''}" onclick="selectProject(${i})" data-bs-dismiss="modal">
+                    <div>
+                        <div class="fw-bold">[${p.code}] ${p.name}</div>
+                        <small class="${i === state.projectIndex ? 'text-white-50' : 'text-muted'}">Last Generated: ${p.generatedLabel}</small>
+                    </div>
+                    <span class="badge bg-light text-dark">${p.currency}</span>
+                </button>
+            `).join('');
+            new bootstrap.Modal(document.getElementById('projectModal')).show();
+        }
+
+        function selectProject(i) {
+            state.projectIndex = i;
+            const p = PROJECTS[i];
+            document.getElementById('activeProjectTitle').textContent = `[${p.code}] ${p.name}`;
+            document.getElementById('generatedLatestLabel').textContent = p.generatedLabel;
+            document.getElementById('historyCountNum').textContent = p.historyCount;
+            document.getElementById('linesCurrencyBadge').textContent = p.currency;
+            document.getElementById('inActiveProjectTitle').textContent = `[${p.code}] ${p.name}`;
+            document.getElementById('inGeneratedLatestLabel').textContent = p.generatedLabel;
+            document.getElementById('inHistoryCountNum').textContent = p.historyCount;
+            renderLinesTable();
+        }
+
+        function onPeriodChange() {
+            state.year = document.getElementById('revYearSelect').value;
+            state.month = document.getElementById('revMonthSelect').value;
+            document.getElementById('inYearSelect').value = state.year;
+            document.getElementById('inMonthSelect').value = state.month;
+            showToast(`Periode diubah ke ${state.month} ${state.year}`);
+        }
+
+        function generateBakNow() {
+            const p = PROJECTS[state.projectIndex];
+            p.historyCount += 1;
+            const seq = String(p.historyCount).padStart(3, '0');
+            const monthNum = String(document.getElementById('revMonthSelect').selectedIndex + 1).padStart(2, '0');
+            const bakNo = `BAK/TCI/${p.code}/${state.year}/${monthNum}-${seq}`;
+            const totalAmt = state.lines.reduce((acc, r) => acc + (r.unitPrice * r.qty), 0);
+
+            p.generatedLabel = `${state.month} ${state.year} (${p.historyCount})`;
+            document.getElementById('generatedLatestLabel').textContent = p.generatedLabel;
+            document.getElementById('historyCountNum').textContent = p.historyCount;
+            document.getElementById('inGeneratedLatestLabel').textContent = p.generatedLabel;
+            document.getElementById('inHistoryCountNum').textContent = p.historyCount;
+
+            state.library.unshift({
+                bakNo: bakNo,
+                code: p.code,
+                project: p.name,
+                period: `${state.month} ${state.year}`,
+                year: state.year,
+                amount: totalAmt,
+                ppn: (state.meta.ppnPercent || '11') + '%',
+                by: 'Ivan Rajendriya Ahmad',
+                date: '03 Dec 2026',
+                status: 'Generated'
+            });
+            document.getElementById('libraryCountBadge').textContent = state.library.length;
+            showToast(`BAK ${bakNo} berhasil di-generate & disimpan ke Library BAK!`);
+        }
+
+        function openHistoryModal() {
+            const p = PROJECTS[state.projectIndex];
+            document.getElementById('histModalProj').textContent = `[${p.code}] ${p.name}`;
+            const items = state.library.filter(x => x.code === p.code);
+            document.getElementById('historyModalBody').innerHTML = (items.length ? items : state.library.slice(0, 2)).map((h, i) => `
+                <tr>
+                    <td>v${p.historyCount - i}</td>
+                    <td>${h.period}</td>
+                    <td class="font-monospace fw-semibold">${h.bakNo}</td>
+                    <td class="td-actual">Rp ${fmtIdr(h.amount)}</td>
+                    <td>${h.date}</td>
+                    <td><button type="button" class="btn-preview" style="height:26px;font-size:11px;" onclick="openPreviewModal('${h.bakNo}')">Preview</button></td>
+                </tr>
+            `).join('');
+            new bootstrap.Modal(document.getElementById('historyModal')).show();
+        }
+
+        function openPreviewModal(bakNoOverride) {
+            const p = PROJECTS[state.projectIndex];
+            const subtotal = state.lines.reduce((acc, r) => acc + (r.unitPrice * r.qty), 0);
+            const ppnRate = Number(state.meta.ppnPercent || 11) / 100;
+            const ppnAmt = subtotal * ppnRate;
+            const grandTotal = subtotal + ppnAmt;
+            const docNo = bakNoOverride || `BAK/TCI/${p.code}/${state.year}/12-DRAFT`;
+
+            document.getElementById('previewModalBody').innerHTML = `
+                <div class="bg-white p-4 rounded-3 border">
+                    <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-3">
+                        <div>
+                            <div class="fw-bold fs-5 text-dark">BERITA ACARA KERJA (BAK)</div>
+                            <div class="text-muted small">PT. Transcosmos Indonesia · No: <strong>${docNo}</strong></div>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge bg-dark px-3 py-2">${state.month} ${state.year}</span>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3 small">
+                        <div class="col-md-6">
+                            <div><strong>Project:</strong> [${p.code}] ${p.name}</div>
+                            <div><strong>Customer Legal Name:</strong> ${state.meta.customerLegalName || '—'}</div>
+                            <div><strong>Customer Address:</strong> ${state.meta.customerAddress || '—'}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <div><strong>PO Number:</strong> ${state.meta.poNumber || '—'}</div>
+                            <div><strong>Work Description:</strong> ${state.meta.workDescription || 'Contact Center & Operations Services'}</div>
+                        </div>
+                    </div>
+                    <table class="lines-table border mb-3">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Item</th>
+                                <th class="th-num">Unit Price</th>
+                                <th class="th-num">Qty</th>
+                                <th>Unit</th>
+                                <th class="th-num">Actual Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${state.lines.filter(r => r.qty > 0 || r.unitPrice > 0).map(r => `
+                                <tr>
+                                    <td>${r.category}</td>
+                                    <td>${r.item}</td>
+                                    <td class="td-num">${fmtIdr(r.unitPrice)}</td>
+                                    <td class="td-num">${r.qty}</td>
+                                    <td>${r.unit}</td>
+                                    <td class="td-actual">${fmtIdr(r.unitPrice * r.qty)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="5" class="text-end">Subtotal (Excl. PPN)</td>
+                                <td class="td-actual">Rp ${fmtIdr(subtotal)}</td>
+                            </tr>
+                            <tr>
+                                <td colspan="5" class="text-end">PPN (${state.meta.ppnPercent || 11}%)</td>
+                                <td class="td-num">Rp ${fmtIdr(ppnAmt)}</td>
+                            </tr>
+                            <tr>
+                                <td colspan="5" class="text-end">GRAND TOTAL</td>
+                                <td class="td-actual text-dark">Rp ${fmtIdr(grandTotal)}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                    <div class="row pt-3 small text-muted">
+                        <div class="col-6">
+                            <div class="fw-bold text-dark mb-4">CUSTOMER ACCEPTANCE</div>
+                            <div>Name: ${state.meta.custPrintName || '___________________'}</div>
+                            <div>Title: ${state.meta.custTitle || '___________________'}</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="fw-bold text-dark mb-4">SUBMITTED BY (PT. TRANSCOSMOS INDONESIA)</div>
+                            <div>Name: ${state.meta.subPrintName || 'Ivan Rajendriya Ahmad'}</div>
+                            <div>Title: ${state.meta.subTitle || 'Operations / Admin'}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            new bootstrap.Modal(document.getElementById('previewModal')).show();
+        }
+
+        function openUploadModal() {
+            new bootstrap.Modal(document.getElementById('uploadModal')).show();
+        }
+
+        function handleModalAttendance(input) {
+            if (!input.files || !input.files[0]) return;
+            const fileName = input.files[0].name;
+            const statusHtml = `<span class="text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>${fileName}</span>`;
+            document.getElementById('attendanceFileStatus').innerHTML = statusHtml;
+            document.getElementById('inAttendanceFileStatus').innerHTML = statusHtml;
+            bootstrap.Modal.getInstance(document.getElementById('uploadModal')).hide();
+            showToast(`File "${fileName}" berhasil diunggah`);
+        }
+
+        /* =========================================================
+           INIT
+        ========================================================= */
+        renderMetaFields();
+        renderLinesTable();
+        renderHcTable();
+        renderLibFields();
+        renderLibraryTable();
+    </script>
+</body>
+</html>
