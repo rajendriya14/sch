@@ -1484,10 +1484,10 @@
             <div class="lib-layout">
                 <!-- Left Sidebar Menu (sesuai gambar) -->
                 <aside class="lib-sidebar">
-                    <div class="lib-sidebar-group">CORESPONDENT DATA</div>
+                    <div class="lib-sidebar-group">CORRESPONDENCE DATA</div>
                     <button type="button" class="lib-side-btn active" id="libSideBtnCorespondent" onclick="switchLibSubMenu('corespondent')">
                         <i class="bi bi-person-vcard"></i>
-                        <span>Coresspondent Data Master</span>
+                        <span>Correspondence Data Master</span>
                     </button>
                     <button type="button" class="lib-side-btn" id="libSideBtnSupport" onclick="switchLibSubMenu('support')">
                         <i class="bi bi-paperclip"></i>
