@@ -1366,22 +1366,9 @@
                 </div>
             </div>
 
-            <!-- Sub-Tab Input Data: Database HC | Telco | Traffic WABA -->
+            <!-- Sub-Tab Input Data (Dinamis dari Additional Support File Master) -->
             <div class="top-nav-card" style="margin-bottom: 14px; padding: 8px 14px;">
-                <div class="top-nav-left">
-                    <div class="breadcrumb-label" style="font-size: 11px;">
-                        INPUT DATA <i class="bi bi-chevron-right" style="font-size: 9px;"></i>
-                    </div>
-                    <button type="button" class="nav-pill-btn active" id="inSubTabHc" onclick="switchInputDataSubTab('hc')">
-                        Database HC
-                    </button>
-                    <button type="button" class="nav-pill-btn" id="inSubTabTelco" onclick="switchInputDataSubTab('telco')">
-                        Telco
-                    </button>
-                    <button type="button" class="nav-pill-btn" id="inSubTabWaba" onclick="switchInputDataSubTab('waba')">
-                        Traffic WABA
-                    </button>
-                </div>
+                <div class="top-nav-left" id="inputSubTabBar"></div>
             </div>
 
             <!-- SUB-TAB 1: DATABASE HC (Format Data HC Management.xlsx) -->
@@ -1507,6 +1494,31 @@
                             <tbody id="wabaTableBody"></tbody>
                             <tfoot id="wabaTableFoot"></tfoot>
                         </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-TAB DINAMIS: SUPPORT FILE LAINNYA -->
+            <div id="inputSubPanelCustom" style="display: none;">
+                <div class="lines-card">
+                    <div class="lines-card-header">
+                        <div class="lines-title-group">
+                            <span class="dot-green"></span>
+                            <span class="lines-title" id="customSubTitle">Support File</span>
+                            <span class="lines-divider">|</span>
+                            <span class="badge-items" id="customSubBadge">Additional File</span>
+                            <span class="badge-mode" id="customModeBadge">View Mode</span>
+                        </div>
+                        <span class="badge-currency">Support File</span>
+                    </div>
+                    <div class="p-4">
+                        <div class="drop-zone" onclick="document.getElementById('customSupportUpload').click()">
+                            <input type="file" id="customSupportUpload" accept=".xlsx,.xls,.csv,.pdf" style="display: none;" onchange="handleCustomSupportUpload(this)">
+                            <i class="bi bi-cloud-arrow-up text-success" style="font-size: 28px;"></i>
+                            <div class="fw-bold text-dark mt-2" id="customDropTitle">Upload Dokumen Support File</div>
+                            <div class="text-muted mt-1" style="font-size: 12px;">Format: .xlsx, .csv, atau .pdf untuk lampiran penagihan BAK</div>
+                        </div>
+                        <div id="customUploadResult" class="mt-3" style="display: none;"></div>
                     </div>
                 </div>
             </div>
@@ -1660,12 +1672,50 @@
 
                     <!-- Sub-Menu 2: Additional Support File Master -->
                     <div id="libSubPanelSupport" style="display: none;">
-                        <div class="bak-card text-center py-5">
-                            <div class="mx-auto mb-3" style="width: 44px; height: 44px; border-radius: 50%; background: #F1F5F9; display: grid; place-items: center; color: #94A3B8; font-size: 18px;">
-                                <i class="bi bi-file-earmark-text"></i>
+                        <div class="bak-card">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                                <div>
+                                    <span class="bak-micro-label">MODEL ADDITIONAL FILE · MASTER CHECKLIST</span>
+                                    <h5 class="fw-bold mb-1 text-dark">Additional Support File Master</h5>
+                                    <p class="text-muted mb-0" style="font-size: 12px;">Centang Support File yang dibutuhkan per Project. File yang tercentang otomatis muncul sebagai tab di menu <strong>Input Data</strong>.</p>
+                                </div>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div>
+                                        <label class="bak-micro-label">PILIH PROJECT</label>
+                                        <select class="ctrl-select" id="supProjectSelect" onchange="renderSupportMasterTable()" style="min-width: 280px;">
+                                            <option value="031102" selected>[031102] Panasonic — Inhealth Tower</option>
+                                            <option value="039301">[039301] Tiket.com — Customer Care</option>
+                                            <option value="033106">[033106] Daikin Aircon Indonesia</option>
+                                            <option value="022988">[022988] Akulaku AFI (Labour Supply)</option>
+                                        </select>
+                                    </div>
+                                </div>
                             </div>
-                            <h6 class="fw-bold text-dark mb-1">Additional Support File Master</h6>
-                            <p class="text-muted mb-0" style="font-size: 12.5px;">Belum ada data yang ditambahkan.</p>
+                        </div>
+
+                        <div class="lines-card">
+                            <div class="lines-card-header">
+                                <div class="lines-title-group">
+                                    <span class="dot-green"></span>
+                                    <span class="lines-title">Daftar Support File (Model Additional File)</span>
+                                    <span class="lines-divider">|</span>
+                                    <span class="badge-items" id="supSelectedCountBadge">3 aktif</span>
+                                </div>
+                                <span class="badge-currency" id="supActiveProjectBadge">[031102] Panasonic</span>
+                            </div>
+                            <div class="lines-table-wrap">
+                                <table class="lines-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 60px;">No.</th>
+                                            <th>Support File</th>
+                                            <th>Status di Tab Input Data</th>
+                                            <th class="text-center" style="width: 140px;">Tampilkan (Checklist)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="supportMasterBody"></tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -2176,18 +2226,108 @@
             { category: 'User Initiated (Service)', item: 'Inbound Customer Care Session', rate: 0, volume: 0, unit: 'SESSION', remarks: 'Free tier / Included' }
         ];
 
-        function switchInputDataSubTab(sub) {
-            inputSubTab = sub;
-            document.getElementById('inSubTabHc').classList.toggle('active', sub === 'hc');
-            document.getElementById('inSubTabTelco').classList.toggle('active', sub === 'telco');
-            document.getElementById('inSubTabWaba').classList.toggle('active', sub === 'waba');
+        const SUPPORT_FILE_MASTER = [
+            'Allowance',
+            'Approval',
+            'BAST',
+            'Database HC',
+            'Google Finance Exchange Rate',
+            'KPI Support File',
+            'Monthly Report',
+            'Notice Invoice Temu',
+            'Overtime',
+            'Penalty / Financial Lost',
+            'PKWT Compensation',
+            'Proforma Invoice',
+            'Purchase Order',
+            'Quotation',
+            'Reimbursement',
+            'Rooster',
+            'Schedule',
+            'Telco',
+            'Telco traffic Gaharu',
+            'Traffic WABA'
+        ];
 
-            document.getElementById('inputSubPanelHc').style.display = sub === 'hc' ? 'block' : 'none';
-            document.getElementById('inputSubPanelTelco').style.display = sub === 'telco' ? 'block' : 'none';
-            document.getElementById('inputSubPanelWaba').style.display = sub === 'waba' ? 'block' : 'none';
+        const projectSupportMap = {
+            '031102': ['Database HC', 'Telco', 'Traffic WABA'],
+            '039301': ['Database HC', 'Overtime', 'KPI Support File'],
+            '033106': ['Database HC', 'Telco'],
+            '022988': ['Database HC', 'Allowance', 'Overtime']
+        };
 
-            if (sub === 'telco') renderTelcoTable();
-            if (sub === 'waba') renderWabaTable();
+        let activeInputSupportName = 'Database HC';
+
+        function renderInputSubTabBar() {
+            const pCode = PROJECTS[state.projectIndex].code;
+            const list = projectSupportMap[pCode] || [];
+            if (list.length && !list.includes(activeInputSupportName)) {
+                activeInputSupportName = list[0];
+            }
+
+            const bar = document.getElementById('inputSubTabBar');
+            if (!bar) return;
+
+            const buttonsHtml = list.length
+                ? list.map(name => {
+                    const isActive = name === activeInputSupportName ? 'active' : '';
+                    const safeName = name.replace(/'/g, "\\'");
+                    return `<button type="button" class="nav-pill-btn ${isActive}" onclick="switchInputDataSubTab('${safeName}')">${name}</button>`;
+                }).join('')
+                : `<span class="text-muted small px-2">Belum ada Support File yang dicentang di Library BAK &rarr; Additional Support File Master</span>`;
+
+            bar.innerHTML = `
+                <div class="breadcrumb-label" style="font-size: 11px;">
+                    INPUT DATA <i class="bi bi-chevron-right" style="font-size: 9px;"></i>
+                </div>
+                ${buttonsHtml}
+            `;
+
+            showInputSupportPanel(activeInputSupportName, list.length > 0);
+        }
+
+        function switchInputDataSubTab(name) {
+            activeInputSupportName = name;
+            renderInputSubTabBar();
+        }
+
+        function showInputSupportPanel(name, hasAny) {
+            const hcEl = document.getElementById('inputSubPanelHc');
+            const telcoEl = document.getElementById('inputSubPanelTelco');
+            const wabaEl = document.getElementById('inputSubPanelWaba');
+            const customEl = document.getElementById('inputSubPanelCustom');
+
+            hcEl.style.display = 'none';
+            telcoEl.style.display = 'none';
+            wabaEl.style.display = 'none';
+            customEl.style.display = 'none';
+
+            if (!hasAny) return;
+
+            if (name === 'Database HC') {
+                hcEl.style.display = 'block';
+                renderHcTable();
+            } else if (name === 'Telco') {
+                telcoEl.style.display = 'block';
+                renderTelcoTable();
+            } else if (name === 'Traffic WABA') {
+                wabaEl.style.display = 'block';
+                renderWabaTable();
+            } else {
+                customEl.style.display = 'block';
+                document.getElementById('customSubTitle').textContent = name;
+                document.getElementById('customDropTitle').textContent = `Upload Dokumen ${name}`;
+                document.getElementById('customUploadResult').style.display = 'none';
+            }
+        }
+
+        function handleCustomSupportUpload(input) {
+            if (!input.files || !input.files[0]) return;
+            const fileName = input.files[0].name;
+            const res = document.getElementById('customUploadResult');
+            res.style.display = 'block';
+            res.innerHTML = `<div class="alert alert-success py-2 px-3 mb-0" style="font-size: 12.5px;"><i class="bi bi-check-circle-fill me-2"></i><strong>${fileName}</strong> berhasil diunggah untuk <strong>${activeInputSupportName}</strong>.</div>`;
+            showToast(`File "${fileName}" berhasil diunggah`);
         }
 
         function setInputHcMode(mode) {
@@ -2198,6 +2338,7 @@
             document.getElementById('hcModeBadge').textContent = label;
             document.getElementById('telcoModeBadge').textContent = label;
             document.getElementById('wabaModeBadge').textContent = label;
+            document.getElementById('customModeBadge').textContent = label;
             renderHcTable();
             renderTelcoTable();
             renderWabaTable();
@@ -2532,6 +2673,54 @@
             document.getElementById('libSideBtnSupport').classList.toggle('active', sub === 'support');
             document.getElementById('libSubPanelCorespondent').style.display = sub === 'corespondent' ? 'block' : 'none';
             document.getElementById('libSubPanelSupport').style.display = sub === 'support' ? 'block' : 'none';
+            if (sub === 'support') renderSupportMasterTable();
+        }
+
+        function renderSupportMasterTable() {
+            const sel = document.getElementById('supProjectSelect');
+            const tbody = document.getElementById('supportMasterBody');
+            if (!sel || !tbody) return;
+            const pCode = sel.value;
+            const pObj = PROJECTS.find(p => p.code === pCode) || PROJECTS[0];
+            const selectedList = projectSupportMap[pCode] || [];
+
+            document.getElementById('supSelectedCountBadge').textContent = `${selectedList.length} aktif`;
+            document.getElementById('supActiveProjectBadge').textContent = `[${pObj.code}] ${pObj.name}`;
+
+            tbody.innerHTML = SUPPORT_FILE_MASTER.map((name, idx) => {
+                const isChecked = selectedList.includes(name);
+                const statusBadge = isChecked
+                    ? `<span class="status-badge status-approved">Tampil di Input Data</span>`
+                    : `<span class="status-badge status-draft">Tidak Tampil</span>`;
+                const safeName = name.replace(/'/g, "\\'");
+
+                return `
+                    <tr>
+                        <td class="text-muted">${idx + 1}</td>
+                        <td class="fw-semibold text-dark">${name}</td>
+                        <td>${statusBadge}</td>
+                        <td class="text-center">
+                            <input type="checkbox" class="form-check-input" style="cursor: pointer; width: 17px; height: 17px; margin: 0;" ${isChecked ? 'checked' : ''} onchange="toggleProjectSupportFile('${pCode}', '${safeName}', this.checked)">
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function toggleProjectSupportFile(pCode, fileName, checked) {
+            if (!projectSupportMap[pCode]) projectSupportMap[pCode] = [];
+            const list = projectSupportMap[pCode];
+            if (checked && !list.includes(fileName)) {
+                list.push(fileName);
+            } else if (!checked) {
+                const idx = list.indexOf(fileName);
+                if (idx >= 0) list.splice(idx, 1);
+            }
+            renderSupportMasterTable();
+            if (PROJECTS[state.projectIndex].code === pCode) {
+                renderInputSubTabBar();
+            }
+            showToast(checked ? `"${fileName}" diaktifkan di Input Data` : `"${fileName}" dinonaktifkan dari Input Data`);
         }
 
         /* =========================================================
@@ -2561,7 +2750,11 @@
             document.getElementById('inActiveProjectTitle').textContent = `[${p.code}] ${p.name}`;
             document.getElementById('inGeneratedLatestLabel').textContent = p.generatedLabel;
             document.getElementById('inHistoryCountNum').textContent = p.historyCount;
+            const supSel = document.getElementById('supProjectSelect');
+            if (supSel) supSel.value = p.code;
             renderLinesTable();
+            renderInputSubTabBar();
+            renderSupportMasterTable();
         }
 
         function onPeriodChange() {
@@ -2723,11 +2916,13 @@
         ========================================================= */
         renderMetaFields();
         renderLinesTable();
+        renderInputSubTabBar();
         renderHcTable();
         renderTelcoTable();
         renderWabaTable();
         renderLibFields();
         renderLibraryTable();
+        renderSupportMasterTable();
     </script>
 </body>
 </html>
