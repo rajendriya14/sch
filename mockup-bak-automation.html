@@ -1033,14 +1033,14 @@
                 <div class="breadcrumb-label">
                     AUTOMATION BAK <i class="bi bi-chevron-right" style="font-size: 10px;"></i>
                 </div>
+                <button type="button" class="nav-pill-btn" id="tabBtnInput" onclick="switchBakTab('input')">
+                    <i class="bi bi-pencil-square"></i> Input Data
+                </button>
                 <button type="button" class="nav-pill-btn active" id="tabBtnRevenue" onclick="switchBakTab('revenue')">
                     <span class="icon-currency">$</span> Revenue
                 </button>
                 <button type="button" class="nav-pill-btn" id="tabBtnAccrual" onclick="switchBakTab('accrual')">
                     <i class="bi bi-link-45deg" style="font-size: 15px;"></i> Actual vs Accrual
-                </button>
-                <button type="button" class="nav-pill-btn" id="tabBtnInput" onclick="switchBakTab('input')">
-                    <i class="bi bi-pencil-square"></i> Input Data
                 </button>
                 <button type="button" class="nav-pill-btn" id="tabBtnLibrary" onclick="switchBakTab('library')">
                     <i class="bi bi-folder2-open"></i> Library BAK
