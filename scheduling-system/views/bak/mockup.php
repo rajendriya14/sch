@@ -1095,10 +1095,10 @@
                 <div class="breadcrumb-label">
                     AUTOMATION BAK <i class="bi bi-chevron-right" style="font-size: 10px;"></i>
                 </div>
-                <button type="button" class="nav-pill-btn" id="tabBtnInput" onclick="switchBakTab('input')">
+                <button type="button" class="nav-pill-btn active" id="tabBtnInput" onclick="switchBakTab('input')">
                     <i class="bi bi-pencil-square"></i> Input Data
                 </button>
-                <button type="button" class="nav-pill-btn active" id="tabBtnRevenue" onclick="switchBakTab('revenue')">
+                <button type="button" class="nav-pill-btn" id="tabBtnRevenue" onclick="switchBakTab('revenue')">
                     <span class="icon-currency">$</span> Revenue
                 </button>
                 <button type="button" class="nav-pill-btn" id="tabBtnAccrual" onclick="switchBakTab('accrual')">
@@ -2875,6 +2875,7 @@
         renderLibFields();
         renderLibraryTable();
         renderSupportMasterTable();
+        switchBakTab('input');
     </script>
 </body>
 </html>
