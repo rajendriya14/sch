@@ -1582,7 +1582,12 @@
                             <span class="lines-divider">|</span>
                             <span class="badge-items">Upload File</span>
                         </div>
-                        <span class="badge-currency">Excel / CSV</span>
+                        <div class="d-flex align-items-center gap-2">
+                            <button type="button" class="btn-preview text-danger" id="btnClearWabaFile" style="height: 28px; padding: 0 10px; font-size: 11.5px; display: none;" onclick="clearWabaFile()" title="Hapus file yang sudah di-attach">
+                                <i class="bi bi-arrow-counterclockwise"></i> Hapus File
+                            </button>
+                            <span class="badge-currency">Excel / CSV</span>
+                        </div>
                     </div>
                     <div class="p-4">
                         <div class="drop-zone" onclick="document.getElementById('wabaExcelInput').click()" ondragover="handleDropZoneDragOver(event, this)" ondragleave="handleDropZoneDragLeave(event, this)" ondrop="handleDropZoneDrop(event, this, handleWabaExcelUpload)">
@@ -1635,7 +1640,12 @@
                             <span class="badge-items" id="customSubBadge">Additional File</span>
                             <span class="badge-mode" id="customModeBadge">View Mode</span>
                         </div>
-                        <span class="badge-currency">Support File</span>
+                        <div class="d-flex align-items-center gap-2">
+                            <button type="button" class="btn-preview text-danger" id="btnClearCustomFile" style="height: 28px; padding: 0 10px; font-size: 11.5px; display: none;" onclick="clearCustomSupportFile()" title="Hapus file yang sudah di-attach">
+                                <i class="bi bi-arrow-counterclockwise"></i> Hapus File
+                            </button>
+                            <span class="badge-currency">Support File</span>
+                        </div>
                     </div>
                     <div class="p-4">
                         <div class="drop-zone" onclick="document.getElementById('customSupportUpload').click()" ondragover="handleDropZoneDragOver(event, this)" ondragleave="handleDropZoneDragLeave(event, this)" ondrop="handleDropZoneDrop(event, this, handleCustomSupportUpload)">
@@ -2500,7 +2510,10 @@
             const cntBadge = document.getElementById('customPreviewCountBadge');
             const fileBadge = document.getElementById('customPreviewFileBadge');
 
+            const clearBtn = document.getElementById('btnClearCustomFile');
+
             if (!data) {
+                if (clearBtn) clearBtn.style.display = 'none';
                 res.style.display = 'none';
                 cntBadge.textContent = '0 rows';
                 fileBadge.textContent = 'No File';
@@ -2508,6 +2521,8 @@
                 body.innerHTML = '<tr><td colspan="2" class="text-center text-muted py-4" style="font-size: 12px;">Belum ada data untuk di-preview. Unggah file Excel / CSV / PDF di atas untuk melihat preview.</td></tr>';
                 return;
             }
+
+            if (clearBtn) clearBtn.style.display = 'inline-flex';
 
             res.style.display = 'block';
             res.innerHTML = `<div class="alert alert-success py-2 px-3 mb-0" style="font-size: 12.5px;"><i class="bi bi-check-circle-fill me-2"></i><strong>${data.fileName}</strong> berhasil diunggah untuk <strong>${name}</strong>.</div>`;
@@ -2522,6 +2537,14 @@
 
             cntBadge.textContent = `${data.rows.length} rows`;
             renderExcelPreviewTable(head, body, data.headers, data.rows);
+        }
+
+        function clearCustomSupportFile() {
+            delete customSupportPreviewMap[activeInputSupportName];
+            const inp = document.getElementById('customSupportUpload');
+            if (inp) inp.value = '';
+            renderCustomSupportPreview(activeInputSupportName);
+            showToast(`File ${activeInputSupportName} berhasil dihapus`);
         }
 
         function handleCustomSupportUpload(input) {
@@ -2759,15 +2782,25 @@
 
         let wabaUploadedData = null;
 
+        function clearWabaFile() {
+            wabaUploadedData = null;
+            const inp = document.getElementById('wabaExcelInput');
+            if (inp) inp.value = '';
+            renderWabaTable();
+            showToast('File Traffic WABA berhasil dihapus');
+        }
+
         function renderWabaTable() {
             const head = document.getElementById('wabaPreviewHead');
             const body = document.getElementById('wabaPreviewBody');
             const cntBadge = document.getElementById('wabaPreviewCountBadge');
             const fileBadge = document.getElementById('wabaPreviewFileBadge');
             const res = document.getElementById('wabaUploadResult');
+            const clearBtn = document.getElementById('btnClearWabaFile');
             if (!body) return;
 
             if (!wabaUploadedData) {
+                if (clearBtn) clearBtn.style.display = 'none';
                 if (res) res.style.display = 'none';
                 if (cntBadge) cntBadge.textContent = '0 rows';
                 if (fileBadge) fileBadge.textContent = 'No File';
@@ -2775,6 +2808,8 @@
                 body.innerHTML = '<tr><td colspan="2" class="text-center text-muted py-4" style="font-size: 12px;">Belum ada file yang diunggah. Upload file Excel Traffic WABA di atas untuk melihat preview.</td></tr>';
                 return;
             }
+
+            if (clearBtn) clearBtn.style.display = 'inline-flex';
 
             if (res) {
                 res.style.display = 'block';
