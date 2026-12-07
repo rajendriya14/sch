@@ -1686,6 +1686,129 @@
                     </div>
                 </div>
             </div>
+
+            <!-- SUB-TAB KHUSUS: NOTICE INVOICE TEMU (FORMAT MODEL INVOICE TEMU.XLSX) -->
+            <div id="inputSubPanelTemu" style="display: none;">
+                <div class="lines-card mb-3">
+                    <div class="lines-card-header flex-wrap gap-2">
+                        <div class="lines-title-group">
+                            <span class="dot-green"></span>
+                            <span class="lines-title">Notice Invoice Temu</span>
+                            <span class="lines-divider">|</span>
+                            <span class="badge-items">Temu Invoice</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge-currency">USD</span>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <!-- Title & Subtitle -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-4">
+                                <label class="bak-micro-label">SETTLEMENT BILL TITLE</label>
+                                <input type="text" class="bak-field-input" id="temuBillTitle" value="Settlement bill for June" oninput="renderTemuInvoice()">
+                            </div>
+                            <div class="col-md-8">
+                                <label class="bak-micro-label">BUSINESS DESCRIPTION</label>
+                                <input type="text" class="bak-field-input" id="temuBusinessDesc" value="Transcosmos Product's Price Comparison Data Annotation Business- Price Per FTE" oninput="renderTemuInvoice()">
+                            </div>
+                        </div>
+
+                        <!-- 1. Business Metrics & KPI -->
+                        <div class="bak-sub-title mb-2">BUSINESS METRICS &amp; KPI</div>
+                        <div class="lines-table-wrap mb-4">
+                            <table class="excel-grid-table">
+                                <thead>
+                                    <tr>
+                                        <th>Position</th>
+                                        <th>Month</th>
+                                        <th>Business Metrics</th>
+                                        <th>Performance</th>
+                                        <th>KPI</th>
+                                        <th>All</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="temuMetricsBody"></tbody>
+                            </table>
+                        </div>
+
+                        <!-- 2. Annotator & TL Settlement Data -->
+                        <div class="row g-4 mb-4">
+                            <div class="col-md-6">
+                                <div class="bak-sub-title mb-2">ANNOTATOR SETTLEMENT DATA</div>
+                                <table class="excel-grid-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="text-align: left;">Komponen</th>
+                                            <th>Nilai</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="temuAnnotatorBody"></tbody>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="bak-sub-title mb-2">TL SETTLEMENT DATA (NON-STANDARD GROUP)</div>
+                                <table class="excel-grid-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="text-align: left;">Komponen</th>
+                                            <th>Nilai</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="temuTlBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- 3. Deduction -->
+                        <div class="bak-sub-title mb-2">DEDUCTION</div>
+                        <div class="lines-table-wrap mb-4">
+                            <table class="excel-grid-table">
+                                <thead>
+                                    <tr>
+                                        <th style="text-align: left;">Deduction</th>
+                                        <th>Quantity</th>
+                                        <th>Amount per case</th>
+                                        <th>Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="temuDeductionBody"></tbody>
+                                <tfoot id="temuDeductionFoot"></tfoot>
+                            </table>
+                        </div>
+
+                        <!-- 4. Summary & Bank Info -->
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <div class="bak-sub-title mb-2">SUMMARY AMOUNT (USD)</div>
+                                <table class="excel-grid-table">
+                                    <tbody id="temuSummaryBody"></tbody>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="bak-sub-title mb-2">PAYMENT &amp; BANK DETAILS</div>
+                                <table class="excel-grid-table">
+                                    <tbody id="temuBankBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Preview Data Notice Invoice Temu -->
+                <div class="lines-card">
+                    <div class="lines-card-header">
+                        <div class="lines-title-group">
+                            <span class="dot-green"></span>
+                            <span class="lines-title">Preview Data Notice Invoice Temu</span>
+                            <span class="lines-divider">|</span>
+                            <span class="badge-items" id="temuPreviewTitleBadge">Settlement bill for June</span>
+                        </div>
+                        <span class="badge-currency">USD</span>
+                    </div>
+                    <div class="p-4" id="temuPreviewBox"></div>
+                </div>
+            </div>
         </div>
 
         <!-- =========================================================
@@ -2459,11 +2582,13 @@
             const hcEl = document.getElementById('inputSubPanelHc');
             const telcoEl = document.getElementById('inputSubPanelTelco');
             const wabaEl = document.getElementById('inputSubPanelWaba');
+            const temuEl = document.getElementById('inputSubPanelTemu');
             const customEl = document.getElementById('inputSubPanelCustom');
 
             hcEl.style.display = 'none';
             telcoEl.style.display = 'none';
             wabaEl.style.display = 'none';
+            if (temuEl) temuEl.style.display = 'none';
             customEl.style.display = 'none';
 
             if (!hasAny) return;
@@ -2477,6 +2602,9 @@
             } else if (name === 'Traffic WABA') {
                 wabaEl.style.display = 'block';
                 renderWabaTable();
+            } else if (name === 'Notice Invoice Temu') {
+                if (temuEl) temuEl.style.display = 'block';
+                renderTemuInvoice();
             } else {
                 customEl.style.display = 'block';
                 document.getElementById('customSubTitle').textContent = name;
@@ -3349,6 +3477,186 @@
             if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
                 handlerFn({ files: e.dataTransfer.files, value: '' });
             }
+        }
+
+        /* =========================================================
+           NOTICE INVOICE TEMU (FORMAT MODEL INVOICE TEMU.XLSX)
+        ========================================================= */
+        let temuState = {
+            metrics: [
+                { position: 'Annotator(Non-Standard Group)', month: 'Aug-26', metric: 'Accuracy', performance: 0.873141, kpi: -0.153717, all: -0.153717 },
+                { position: '', month: 'Aug-26', metric: 'Productivity', performance: 2516.94, kpi: 0, all: '' }
+            ],
+            annotator: { kpiRatio: 0.846283, pricePerHour: 4.39, effectiveHours: 7853.10 },
+            tl: { kpiRatio: 0.846283, pricePerHour: 5.56, effectiveHours: 480 },
+            deductions: [
+                { name: 'Accuracy Deduction', qty: 0, amountPerCase: 0 },
+                { name: 'Productivity Deduction', qty: 0, amountPerCase: 0 },
+                { name: 'Attendance Deduction', qty: 0, amountPerCase: 0 },
+                { name: 'Risk control deduction', qty: 0, amountPerCase: 0 }
+            ],
+            bank: {
+                beneficiary: 'PT. Transcosmos Indonesia',
+                bankName: '',
+                accountNo: ''
+            }
+        };
+
+        function fmtUsd(num) {
+            return Number(num || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function renderTemuInvoice() {
+            const metricsBody = document.getElementById('temuMetricsBody');
+            if (!metricsBody) return;
+
+            metricsBody.innerHTML = temuState.metrics.map((m, i) => `
+                <tr>
+                    <td><input type="text" class="excel-cell-input fw-semibold" value="${m.position}" oninput="temuState.metrics[${i}].position=this.value; updateTemuPreviewOnly()"></td>
+                    <td><input type="text" class="excel-cell-input text-center" value="${m.month}" oninput="temuState.metrics[${i}].month=this.value; updateTemuPreviewOnly()"></td>
+                    <td><input type="text" class="excel-cell-input" value="${m.metric}" oninput="temuState.metrics[${i}].metric=this.value; updateTemuPreviewOnly()"></td>
+                    <td><input type="number" step="any" class="excel-cell-input num" value="${m.performance}" oninput="temuState.metrics[${i}].performance=Number(this.value)||0; updateTemuPreviewOnly()"></td>
+                    <td><input type="number" step="any" class="excel-cell-input num" value="${m.kpi}" oninput="temuState.metrics[${i}].kpi=Number(this.value)||0; updateTemuPreviewOnly()"></td>
+                    <td><input type="text" class="excel-cell-input num" value="${m.all}" oninput="temuState.metrics[${i}].all=this.value; updateTemuPreviewOnly()"></td>
+                </tr>
+            `).join('');
+
+            const annAmt = temuState.annotator.kpiRatio * temuState.annotator.pricePerHour * temuState.annotator.effectiveHours;
+            document.getElementById('temuAnnotatorBody').innerHTML = `
+                <tr><td class="px-2 fw-semibold">KPI ratio</td><td><input type="number" step="any" class="excel-cell-input num" value="${temuState.annotator.kpiRatio}" oninput="temuState.annotator.kpiRatio=Number(this.value)||0; recalcTemuTotals()"></td></tr>
+                <tr><td class="px-2 fw-semibold">Price Per FTE Per Hour</td><td><input type="number" step="any" class="excel-cell-input num" value="${temuState.annotator.pricePerHour}" oninput="temuState.annotator.pricePerHour=Number(this.value)||0; recalcTemuTotals()"></td></tr>
+                <tr><td class="px-2 fw-semibold">Effective FTE Hours</td><td><input type="number" step="any" class="excel-cell-input num" value="${temuState.annotator.effectiveHours}" oninput="temuState.annotator.effectiveHours=Number(this.value)||0; recalcTemuTotals()"></td></tr>
+                <tr style="background:#F0FDFA;"><td class="px-2 fw-bold text-dark">Amount (USD)</td><td class="text-end px-2 fw-bold" style="color:#0F766E;" id="temuAnnAmtCell">$${fmtUsd(annAmt)}</td></tr>
+            `;
+
+            const tlAmt = temuState.tl.kpiRatio * temuState.tl.pricePerHour * temuState.tl.effectiveHours;
+            document.getElementById('temuTlBody').innerHTML = `
+                <tr><td class="px-2 fw-semibold">KPI ratio</td><td><input type="number" step="any" class="excel-cell-input num" value="${temuState.tl.kpiRatio}" oninput="temuState.tl.kpiRatio=Number(this.value)||0; recalcTemuTotals()"></td></tr>
+                <tr><td class="px-2 fw-semibold">Price Per FTE Per Hour</td><td><input type="number" step="any" class="excel-cell-input num" value="${temuState.tl.pricePerHour}" oninput="temuState.tl.pricePerHour=Number(this.value)||0; recalcTemuTotals()"></td></tr>
+                <tr><td class="px-2 fw-semibold">Effective FTE Hours</td><td><input type="number" step="any" class="excel-cell-input num" value="${temuState.tl.effectiveHours}" oninput="temuState.tl.effectiveHours=Number(this.value)||0; recalcTemuTotals()"></td></tr>
+                <tr style="background:#F0FDFA;"><td class="px-2 fw-bold text-dark">Amount (USD)</td><td class="text-end px-2 fw-bold" style="color:#0F766E;" id="temuTlAmtCell">$${fmtUsd(tlAmt)}</td></tr>
+            `;
+
+            document.getElementById('temuDeductionBody').innerHTML = temuState.deductions.map((d, i) => {
+                const rowTotal = d.qty * d.amountPerCase;
+                return `
+                    <tr>
+                        <td class="px-2 fw-semibold">${d.name}</td>
+                        <td><input type="number" step="any" class="excel-cell-input num" value="${d.qty}" oninput="temuState.deductions[${i}].qty=Number(this.value)||0; recalcTemuTotals()"></td>
+                        <td><input type="number" step="any" class="excel-cell-input num" value="${d.amountPerCase}" oninput="temuState.deductions[${i}].amountPerCase=Number(this.value)||0; recalcTemuTotals()"></td>
+                        <td class="text-end px-2 fw-semibold" id="temuDedRow_${i}">$${fmtUsd(rowTotal)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('temuBankBody').innerHTML = `
+                <tr><td class="px-2 fw-semibold" style="width:160px;">收 款 单 位 (Beneficiary)</td><td><input type="text" class="excel-cell-input" value="${temuState.bank.beneficiary}" oninput="temuState.bank.beneficiary=this.value; updateTemuPreviewOnly()"></td></tr>
+                <tr><td class="px-2 fw-semibold">开 户 银 行 (Bank)</td><td><input type="text" class="excel-cell-input" value="${temuState.bank.bankName}" placeholder="Nama Bank..." oninput="temuState.bank.bankName=this.value; updateTemuPreviewOnly()"></td></tr>
+                <tr><td class="px-2 fw-semibold">帐 号 (Account No.)</td><td><input type="text" class="excel-cell-input font-monospace" value="${temuState.bank.accountNo}" placeholder="No. Rekening..." oninput="temuState.bank.accountNo=this.value; updateTemuPreviewOnly()"></td></tr>
+                <tr style="background:#F0FDFA;"><td class="px-2 fw-bold text-dark">付 款 金 额 (Total Payment)</td><td class="text-end px-2 fw-bold" style="color:#0F766E; font-size:13px;" id="temuGrandPayCell">$0.00</td></tr>
+            `;
+
+            recalcTemuTotals();
+        }
+
+        function recalcTemuTotals() {
+            const annAmt = temuState.annotator.kpiRatio * temuState.annotator.pricePerHour * temuState.annotator.effectiveHours;
+            const tlAmt = temuState.tl.kpiRatio * temuState.tl.pricePerHour * temuState.tl.effectiveHours;
+            let dedTotal = 0;
+            temuState.deductions.forEach((d, i) => {
+                const rt = d.qty * d.amountPerCase;
+                dedTotal += rt;
+                const el = document.getElementById(`temuDedRow_${i}`);
+                if (el) el.textContent = '$' + fmtUsd(rt);
+            });
+            const grandTotal = annAmt + tlAmt - dedTotal;
+
+            const annEl = document.getElementById('temuAnnAmtCell');
+            const tlEl = document.getElementById('temuTlAmtCell');
+            const dedFoot = document.getElementById('temuDeductionFoot');
+            const sumBody = document.getElementById('temuSummaryBody');
+            const payEl = document.getElementById('temuGrandPayCell');
+
+            if (annEl) annEl.textContent = '$' + fmtUsd(annAmt);
+            if (tlEl) tlEl.textContent = '$' + fmtUsd(tlAmt);
+            if (dedFoot) dedFoot.innerHTML = `<tr><td colspan="3" class="text-end text-muted" style="font-size:11px;">Deduction amount</td><td class="text-end fw-bold text-danger">$${fmtUsd(dedTotal)}</td></tr>`;
+            if (sumBody) {
+                sumBody.innerHTML = `
+                    <tr><td class="px-2 fw-semibold">Annotator amount</td><td class="text-end px-2 fw-bold text-dark">$${fmtUsd(annAmt)}</td></tr>
+                    <tr><td class="px-2 fw-semibold">TL amount</td><td class="text-end px-2 fw-bold text-dark">$${fmtUsd(tlAmt)}</td></tr>
+                    <tr><td class="px-2 fw-semibold">Deduction amount</td><td class="text-end px-2 fw-bold text-danger">$${fmtUsd(dedTotal)}</td></tr>
+                `;
+            }
+            if (payEl) payEl.textContent = '$' + fmtUsd(grandTotal);
+            updateTemuPreviewOnly();
+        }
+
+        function updateTemuPreviewOnly() {
+            const title = document.getElementById('temuBillTitle')?.value || 'Settlement bill';
+            const desc = document.getElementById('temuBusinessDesc')?.value || '';
+            const badge = document.getElementById('temuPreviewTitleBadge');
+            const box = document.getElementById('temuPreviewBox');
+            if (badge) badge.textContent = title;
+            if (!box) return;
+
+            const annAmt = temuState.annotator.kpiRatio * temuState.annotator.pricePerHour * temuState.annotator.effectiveHours;
+            const tlAmt = temuState.tl.kpiRatio * temuState.tl.pricePerHour * temuState.tl.effectiveHours;
+            const dedTotal = temuState.deductions.reduce((s, d) => s + (d.qty * d.amountPerCase), 0);
+            const grandTotal = annAmt + tlAmt - dedTotal;
+
+            box.innerHTML = `
+                <div class="mb-3">
+                    <div class="fw-bold text-dark" style="font-size: 14px;">${title}</div>
+                    <div class="text-muted" style="font-size: 12px;">${desc}</div>
+                </div>
+                <div class="lines-table-wrap mb-3">
+                    <table class="lines-table border">
+                        <thead>
+                            <tr>
+                                <th>Position</th>
+                                <th>Month</th>
+                                <th>Business Metrics</th>
+                                <th class="th-num">Performance</th>
+                                <th class="th-num">KPI</th>
+                                <th class="th-num">All</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${temuState.metrics.map(m => `
+                                <tr>
+                                    <td class="fw-semibold text-dark">${m.position || '—'}</td>
+                                    <td>${m.month}</td>
+                                    <td>${m.metric}</td>
+                                    <td class="td-num">${m.performance}</td>
+                                    <td class="td-num">${m.kpi}</td>
+                                    <td class="td-num">${m.all !== '' ? m.all : '—'}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <table class="lines-table border">
+                            <tbody>
+                                <tr><td class="fw-semibold">Annotator amount</td><td class="td-actual">$${fmtUsd(annAmt)}</td></tr>
+                                <tr><td class="fw-semibold">TL amount</td><td class="td-actual">$${fmtUsd(tlAmt)}</td></tr>
+                                <tr><td class="fw-semibold">Deduction amount</td><td class="td-gap-neg">$${fmtUsd(dedTotal)}</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="lines-table border">
+                            <tbody>
+                                <tr><td class="text-muted">收 款 单 位</td><td class="fw-semibold">${temuState.bank.beneficiary || '—'}</td></tr>
+                                <tr><td class="text-muted">开 户 银 行</td><td>${temuState.bank.bankName || '—'}</td></tr>
+                                <tr><td class="text-muted">帐 号</td><td class="font-monospace">${temuState.bank.accountNo || '—'}</td></tr>
+                                <tr style="background:#F0FDFA;"><td class="fw-bold text-dark">付 款 金 额 (Total USD)</td><td class="td-actual fs-6">$${fmtUsd(grandTotal)}</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
         }
 
         /* =========================================================
