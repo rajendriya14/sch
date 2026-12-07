@@ -921,7 +921,8 @@
             transition: all 0.15s;
         }
 
-        .drop-zone:hover {
+        .drop-zone:hover,
+        .drop-zone.dragover {
             border-color: var(--teal-border);
             background: #F0FDFA;
         }
@@ -1584,7 +1585,7 @@
                         <span class="badge-currency">Excel / CSV</span>
                     </div>
                     <div class="p-4">
-                        <div class="drop-zone" onclick="document.getElementById('wabaExcelInput').click()">
+                        <div class="drop-zone" onclick="document.getElementById('wabaExcelInput').click()" ondragover="handleDropZoneDragOver(event, this)" ondragleave="handleDropZoneDragLeave(event, this)" ondrop="handleDropZoneDrop(event, this, handleWabaExcelUpload)">
                             <input type="file" id="wabaExcelInput" accept=".xlsx,.xls,.csv" style="display: none;" onchange="handleWabaExcelUpload(this)">
                             <i class="bi bi-cloud-arrow-up text-success" style="font-size: 28px;"></i>
                             <div class="fw-bold text-dark mt-2">Upload File Excel Traffic WABA</div>
@@ -1637,7 +1638,7 @@
                         <span class="badge-currency">Support File</span>
                     </div>
                     <div class="p-4">
-                        <div class="drop-zone" onclick="document.getElementById('customSupportUpload').click()">
+                        <div class="drop-zone" onclick="document.getElementById('customSupportUpload').click()" ondragover="handleDropZoneDragOver(event, this)" ondragleave="handleDropZoneDragLeave(event, this)" ondrop="handleDropZoneDrop(event, this, handleCustomSupportUpload)">
                             <input type="file" id="customSupportUpload" accept=".xlsx,.xls,.csv,.pdf" style="display: none;" onchange="handleCustomSupportUpload(this)">
                             <i class="bi bi-cloud-arrow-up text-success" style="font-size: 28px;"></i>
                             <div class="fw-bold text-dark mt-2" id="customDropTitle">Upload Dokumen Support File</div>
@@ -1948,7 +1949,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body p-4">
-                    <div class="drop-zone" onclick="document.getElementById('modalAttFile').click()">
+                    <div class="drop-zone" onclick="document.getElementById('modalAttFile').click()" ondragover="handleDropZoneDragOver(event, this)" ondragleave="handleDropZoneDragLeave(event, this)" ondrop="handleDropZoneDrop(event, this, handleModalAttendance)">
                         <input type="file" id="modalAttFile" accept=".xlsx,.xls,.csv" style="display: none;" onchange="handleModalAttendance(this)">
                         <i class="bi bi-file-earmark-excel text-success" style="font-size: 32px;"></i>
                         <div class="fw-bold mt-2">Pilih File Excel / CSV Konfirmasi Attendance</div>
@@ -3284,6 +3285,27 @@
             document.getElementById('inAttendanceFileStatus').innerHTML = statusHtml;
             bootstrap.Modal.getInstance(document.getElementById('uploadModal')).hide();
             showToast(`File "${fileName}" berhasil diunggah`);
+        }
+
+        function handleDropZoneDragOver(e, el) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (el) el.classList.add('dragover');
+        }
+
+        function handleDropZoneDragLeave(e, el) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (el) el.classList.remove('dragover');
+        }
+
+        function handleDropZoneDrop(e, el, handlerFn) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (el) el.classList.remove('dragover');
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+                handlerFn({ files: e.dataTransfer.files, value: '' });
+            }
         }
 
         /* =========================================================
