@@ -1809,6 +1809,52 @@
                     <div class="p-4" id="temuPreviewBox"></div>
                 </div>
             </div>
+
+            <!-- SUB-TAB KHUSUS: GOOGLE FINANCE EXCHANGE RATE (MODEL GOOGLE FINANCE.XLSX) -->
+            <div id="inputSubPanelGoogleFinance" style="display: none;">
+                <div class="lines-card mb-3">
+                    <div class="lines-card-header flex-wrap gap-2">
+                        <div class="lines-title-group">
+                            <span class="dot-green"></span>
+                            <span class="lines-title">Google Finance Exchange Rate</span>
+                            <span class="lines-divider">|</span>
+                            <span class="badge-items">Exchanges Google Rate 2026</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <input type="file" id="gfExcelInput" accept=".xlsx,.xls,.csv" style="display: none;" onchange="importGfExcel(this)">
+                            <button type="button" class="btn-upload-att" style="height: 32px; font-size: 12px;" onclick="document.getElementById('gfExcelInput').click()">
+                                <i class="bi bi-file-earmark-excel"></i> Import Excel
+                            </button>
+                            <span class="badge-currency">1 USD &rarr; IDR</span>
+                        </div>
+                    </div>
+                    <div class="lines-table-wrap">
+                        <table class="excel-grid-table" id="gfGridTable">
+                            <thead id="gfGridHead"></thead>
+                            <tbody id="gfGridBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Preview Data Google Finance Exchange Rate -->
+                <div class="lines-card">
+                    <div class="lines-card-header">
+                        <div class="lines-title-group">
+                            <span class="dot-green"></span>
+                            <span class="lines-title">Preview Data Google Finance Exchange Rate</span>
+                            <span class="lines-divider">|</span>
+                            <span class="badge-items">Monthly Average (1 USD to IDR)</span>
+                        </div>
+                        <span class="badge-currency">IDR</span>
+                    </div>
+                    <div class="lines-table-wrap">
+                        <table class="lines-table">
+                            <thead id="gfPreviewHead"></thead>
+                            <tbody id="gfPreviewBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- =========================================================
@@ -2583,12 +2629,14 @@
             const telcoEl = document.getElementById('inputSubPanelTelco');
             const wabaEl = document.getElementById('inputSubPanelWaba');
             const temuEl = document.getElementById('inputSubPanelTemu');
+            const gfEl = document.getElementById('inputSubPanelGoogleFinance');
             const customEl = document.getElementById('inputSubPanelCustom');
 
             hcEl.style.display = 'none';
             telcoEl.style.display = 'none';
             wabaEl.style.display = 'none';
             if (temuEl) temuEl.style.display = 'none';
+            if (gfEl) gfEl.style.display = 'none';
             customEl.style.display = 'none';
 
             if (!hasAny) return;
@@ -2605,6 +2653,9 @@
             } else if (name === 'Notice Invoice Temu') {
                 if (temuEl) temuEl.style.display = 'block';
                 renderTemuInvoice();
+            } else if (name === 'Google Finance Exchange Rate') {
+                if (gfEl) gfEl.style.display = 'block';
+                renderGoogleFinance();
             } else {
                 customEl.style.display = 'block';
                 document.getElementById('customSubTitle').textContent = name;
@@ -3657,6 +3708,166 @@
                     </div>
                 </div>
             `;
+        }
+
+        /* =========================================================
+           GOOGLE FINANCE EXCHANGE RATE (MODEL GOOGLE FINANCE.XLSX)
+        ========================================================= */
+        const GF_MONTHS = ['Jan 2026', 'Feb 2026', 'Mar 2026', 'Apr 2026', 'May 2026', 'Jun 2026', 'Jul 2026', 'Aug 2026', 'Sep 2026', 'Oct 2026', 'Nov 2026', 'Dec 2026'];
+        let gfRows = [
+            [16668, 16758.4, 16795, 16924.1, 17288.5, 17864, 17998, 18022, 17697.2, 17922.8, 18113.9, null],
+            [16683, 16758.4, 16863, 16959, 17288.5, 17858, 17787.9, 18030, 17723, 17860.4, 17472.2, null],
+            [16683, 16759, 16898.1, 16974.8, 17288.5, 18004.2, 17987.3, 17963.3, 17618.1, 17860.4, 17536.1, null],
+            [16683, 16800, 16865, 16974.8, 17346.2, 17955.5, 17987.3, 17963, 17623.5, 17909, 17509.2, null],
+            [16727.2, 16879.9, 16913.1, 16988, 17389.8, 18088.9, 17998, 17873, 17623.5, 17887.9, 17479.2, null],
+            [16742, 16843.5, 16923.7, 17015.3, 17296.9, 18088.9, 18046, 17912, 17638, 17829, 18095.4, null],
+            [16753, 16843.5, 16923.7, 17027.4, 17294.9, 18029, 17979, 17794, 17664, 17877.5, 18095.4, null],
+            [16805.7, 16843.5, 16923.7, 17005.5, 17339.3, 18190.3, 18125, 17794, 17588, 17807.5, 18095.4, null],
+            [16826.7, 16796, 16886, 17059, 17339.3, 18031, 18125, 17794, 17501, 17863.6, 18058.3, null],
+            [16826.7, 16778, 16852, 17076.3, 17358, 17875.9, 18074, 17791, 17588.1, 17863.6, 17378.1, null],
+            [16826.7, 16793.9, 16884, 17076.3, 17413, 17921, 18074, 17822, 17600, 17910, 17489.5, null],
+            [16859.4, 16809, 16908, 17083, 17549, 17759.3, 18065, 17853, 17600, 17913, 17633.1, null],
+            [16840.8, 16826.1, 16952.1, 17079.2, 17500, 17759.3, 18111, 17863, 17630, 17866.5, 18222.4, null],
+            [16845.1, 16826.1, 16952.1, 17129, 17530.6, 17772, 18157, 17821.1, 17636, 17823.7, 18222.4, null],
+            [16878.9, 16826.1, 16952.1, 17146.1, 17587, 17716, 18068.8, 17821.1, 17665, 18020.1, 18222.4, null],
+            [16876.6, 16806.6, 16953.1, 17123, 17587, 17730, 17985, 17830, 17718, 18046, 17595.4, null],
+            [16876.6, 16840, 16971.3, 17101.9, 17586, 17891, 17937.9, 17824, 17757, 18046, 17660, null],
+            [16876.6, 16915.3, 17041.7, 17133, 17701, 17794.4, 17937.9, 17768.5, 17805.1, 18056, 17637.2, null],
+            [16939, 16887.2, 16915.9, 17133, 17777, 17820.9, 17934, 17807, 17805.1, 18041, 18254, null],
+            [16960.1, 16843.4, 16959.3, 17123.8, 17658.4, 17820.9, 17931, 17755, 17806, 17985.4, 18286, null],
+            [16897, 16843.4, 16959.3, 17133.1, 17692, 17788, 17911, 17644.5, 17846, 18008, 18286, null],
+            [16820, 16843.4, 16959.3, 17199.5, 17678.7, 17862, 17917, 17644.5, 17805, 18053, 18286, null],
+            [16770, 16804.3, 16865.1, 17329, 17678.7, 17916, 17967, 17655, 17837.3, 18081, 18182, null],
+            [16770, 16816.8, 16797.3, 17200.8, 17692, 17990, 17915, 17714.6, 17559.5, 18081, 18214, null],
+            [16770, 16749.8, 16749.6, 17200.8, 17762, 17995, 17915, 17695, 17886.4, 18081, 18242.8, null],
+            [16734, 16749, 16925, 17246, 17699.7, 17832.1, 17958, 17778, 17886.4, 18144, 17708, null],
+            [16674.7, 16795, 16971.5, 17216, 17804, 17832.1, 18053, 17749, 17950, 18139.5, 18349.9, null],
+            [16722.8, 16795, 16971.5, 17244, 17840, 17830, 18053, 17749, 17980.3, 18065.4, 18349.9, null],
+            [16778.3, null, 16958, 17334.2, 17816, 17925, 18079, 17749, 17736.4, 18070.4, 18349.9, null],
+            [16758.4, null, 16975.4, 17311, 17816, 17935, 18040.1, 17749, 17884.8, 18107.5, 18249, null],
+            [16758.4, null, 16949.3, null, 17817, null, 18022, 17689.9, null, 18127.15, null, null]
+        ];
+
+        function getGfMonthAvg(mIdx) {
+            let sum = 0, cnt = 0;
+            gfRows.forEach(row => {
+                const v = row[mIdx];
+                if (v !== null && v !== '' && !isNaN(Number(v))) {
+                    sum += Number(v);
+                    cnt++;
+                }
+            });
+            return cnt > 0 ? (sum / cnt) : null;
+        }
+
+        function renderGoogleFinance() {
+            const gHead = document.getElementById('gfGridHead');
+            const gBody = document.getElementById('gfGridBody');
+            const pHead = document.getElementById('gfPreviewHead');
+            const pBody = document.getElementById('gfPreviewBody');
+            if (!gHead || !gBody) return;
+
+            gHead.innerHTML = `
+                <tr>
+                    <th style="background:#EFF6FF;">Bulan</th>
+                    ${GF_MONTHS.map(m => `<th style="background:#EFF6FF; color:#0369A1;">${m}</th>`).join('')}
+                </tr>
+                <tr style="background:#F0FDFA;">
+                    <th style="color:#0F766E;">AVERAGE</th>
+                    ${GF_MONTHS.map((_, mi) => {
+                        const avg = getGfMonthAvg(mi);
+                        return `<th id="gfAvg_${mi}" style="text-align:right; color:#0F766E; background:#F0FDFA;">${avg !== null ? avg.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}</th>`;
+                    }).join('')}
+                </tr>
+                <tr>
+                    <th>Date</th>
+                    ${GF_MONTHS.map(() => `<th>Rate 1 USD to IDR</th>`).join('')}
+                </tr>
+            `;
+
+            gBody.innerHTML = gfRows.map((row, rIdx) => `
+                <tr>
+                    <td class="excel-rownum">${rIdx + 1}</td>
+                    ${row.map((val, mIdx) => `
+                        <td>
+                            <input type="number" step="any" class="excel-cell-input num" style="min-width: 96px;"
+                                value="${val !== null ? val : ''}" placeholder="—"
+                                oninput="gfRows[${rIdx}][${mIdx}] = this.value === '' ? null : Number(this.value); recalcGfAverages();"
+                                onpaste="handleGfPaste(event, ${rIdx}, ${mIdx})">
+                        </td>
+                    `).join('')}
+                </tr>
+            `).join('');
+
+            if (pHead && pBody) {
+                pHead.innerHTML = `<tr><th>Bulan</th>${GF_MONTHS.map(m => `<th class="th-num">${m}</th>`).join('')}</tr>`;
+                recalcGfAverages();
+            }
+        }
+
+        function recalcGfAverages() {
+            const pBody = document.getElementById('gfPreviewBody');
+            const avgs = GF_MONTHS.map((_, mi) => {
+                const avg = getGfMonthAvg(mi);
+                const el = document.getElementById(`gfAvg_${mi}`);
+                if (el) el.textContent = avg !== null ? avg.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—';
+                return avg;
+            });
+            if (pBody) {
+                pBody.innerHTML = `
+                    <tr>
+                        <td class="fw-bold text-dark">AVERAGE (1 USD &rarr; IDR)</td>
+                        ${avgs.map(a => `<td class="td-actual">${a !== null ? a.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}</td>`).join('')}
+                    </tr>
+                `;
+            }
+        }
+
+        function handleGfPaste(e, startRow, startCol) {
+            const text = (e.clipboardData || window.clipboardData).getData('text');
+            if (!text || (!text.includes('\t') && !text.includes('\n'))) return;
+            e.preventDefault();
+            const lines = text.replace(/\r/g, '').split('\n').filter(l => l.trim() !== '');
+            lines.forEach((line, rOff) => {
+                const tr = startRow + rOff;
+                if (tr >= gfRows.length) return;
+                line.split('\t').forEach((val, cOff) => {
+                    const tc = startCol + cOff;
+                    if (tc < 12) {
+                        const num = Number(val.trim().replace(/[^0-9.-]/g, ''));
+                        gfRows[tr][tc] = val.trim() === '' || isNaN(num) ? null : num;
+                    }
+                });
+            });
+            renderGoogleFinance();
+            showToast('Data Google Finance berhasil di-paste dari Excel');
+        }
+
+        function importGfExcel(input) {
+            if (!input.files || !input.files[0]) return;
+            const file = input.files[0];
+            if (typeof XLSX === 'undefined') return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+                const ws = wb.Sheets[wb.SheetNames[0]];
+                const rawRows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null });
+                // Cari baris yang dimulai dengan Date = 1 (row index 3 di Model Google Finance.xlsx)
+                let startIdx = rawRows.findIndex(r => r && String(r[0]).trim() === '1');
+                if (startIdx < 0) startIdx = 0;
+                for (let d = 0; d < 31; d++) {
+                    const src = rawRows[startIdx + d];
+                    if (!src) continue;
+                    for (let m = 0; m < 12; m++) {
+                        const v = src[m + 1];
+                        gfRows[d][m] = (v !== null && v !== undefined && v !== '' && !isNaN(Number(v))) ? Number(v) : null;
+                    }
+                }
+                renderGoogleFinance();
+                showToast(`File "${file.name}" berhasil di-import ke Google Finance Exchange Rate`);
+                input.value = '';
+            };
+            reader.readAsArrayBuffer(file);
         }
 
         /* =========================================================
