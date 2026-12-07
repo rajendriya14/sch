@@ -2648,7 +2648,7 @@
             renderInputSubTabBar();
         }
 
-        const SYNC_TRANSFORCE_TABS = ['Database HC', 'Schedule', 'Rooster'];
+        const SYNC_TRANSFORCE_TABS = ['Schedule', 'Rooster'];
 
         function showInputSupportPanel(name, hasAny) {
             const hcEl = document.getElementById('inputSubPanelHc');
@@ -2669,7 +2669,10 @@
 
             if (!hasAny) return;
 
-            if (SYNC_TRANSFORCE_TABS.includes(name)) {
+            if (name === 'Database HC') {
+                hcEl.style.display = 'block';
+                renderHcTable();
+            } else if (SYNC_TRANSFORCE_TABS.includes(name)) {
                 if (syncEl) {
                     syncEl.style.display = 'block';
                     document.getElementById('syncPanelTitle').textContent = name;
