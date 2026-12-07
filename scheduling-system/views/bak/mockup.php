@@ -11,6 +11,8 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
     <style>
         :root {
             --brand-wine: #8B1528;
@@ -1629,7 +1631,18 @@
                 </div>
             </div>
 
-            <!-- SUB-TAB DINAMIS: SUPPORT FILE LAINNYA (+ PREVIEW) -->
+            <!-- SUB-TAB SYNC FROM TRANSFORCE (Database HC, Schedule, Rooster) -->
+            <div id="inputSubPanelSync" style="display: none;">
+                <div class="bak-card text-center py-5">
+                    <div class="mx-auto mb-3" style="width: 48px; height: 48px; border-radius: 50%; background: #EEF2FF; display: grid; place-items: center; color: #4F46E5; font-size: 20px;">
+                        <i class="bi bi-arrow-repeat"></i>
+                    </div>
+                    <h6 class="fw-bold text-dark mb-1" id="syncPanelTitle">Database HC</h6>
+                    <p class="text-muted mb-0" style="font-size: 13px;">Sync From TransForce (Workforce Modul)</p>
+                </div>
+            </div>
+
+            <!-- SUB-TAB DINAMIS: ATTACH GAMBAR & FILE (EXCEL / PDF / PPT) + PREVIEW PER HALAMAN -->
             <div id="inputSubPanelCustom" style="display: none;">
                 <div class="lines-card mb-3">
                     <div class="lines-card-header">
@@ -1637,39 +1650,50 @@
                             <span class="dot-green"></span>
                             <span class="lines-title" id="customSubTitle">Support File</span>
                             <span class="lines-divider">|</span>
-                            <span class="badge-items" id="customSubBadge">Additional File</span>
-                            <span class="badge-mode" id="customModeBadge">View Mode</span>
+                            <span class="badge-items" id="customSubBadge">Attach Gambar &amp; File</span>
                         </div>
                         <div class="d-flex align-items-center gap-2">
                             <button type="button" class="btn-preview text-danger" id="btnClearCustomFile" style="height: 28px; padding: 0 10px; font-size: 11.5px; display: none;" onclick="clearCustomSupportFile()" title="Hapus file yang sudah di-attach">
                                 <i class="bi bi-arrow-counterclockwise"></i> Hapus File
                             </button>
-                            <span class="badge-currency">Support File</span>
+                            <span class="badge-currency">Excel / PDF / PPT / Gambar</span>
                         </div>
                     </div>
                     <div class="p-4">
                         <div class="drop-zone" onclick="document.getElementById('customSupportUpload').click()" ondragover="handleDropZoneDragOver(event, this)" ondragleave="handleDropZoneDragLeave(event, this)" ondrop="handleDropZoneDrop(event, this, handleCustomSupportUpload)">
-                            <input type="file" id="customSupportUpload" accept=".xlsx,.xls,.csv,.pdf" style="display: none;" onchange="handleCustomSupportUpload(this)">
+                            <input type="file" id="customSupportUpload" accept=".xlsx,.xls,.csv,.pdf,.ppt,.pptx,.png,.jpg,.jpeg,.webp,.gif" style="display: none;" onchange="handleCustomSupportUpload(this)">
                             <i class="bi bi-cloud-arrow-up text-success" style="font-size: 28px;"></i>
-                            <div class="fw-bold text-dark mt-2" id="customDropTitle">Upload Dokumen Support File</div>
-                            <div class="text-muted mt-1" style="font-size: 12px;">Format: .xlsx, .csv, atau .pdf untuk lampiran penagihan BAK</div>
+                            <div class="fw-bold text-dark mt-2" id="customDropTitle">Attach Gambar &amp; File (Excel / PDF / PPT)</div>
+                            <div class="text-muted mt-1" style="font-size: 12px;">Drag &amp; drop atau klik untuk memilih file (.xlsx, .xls, .csv, .pdf, .ppt, .pptx, .png, .jpg)</div>
                         </div>
                         <div id="customUploadResult" class="mt-3" style="display: none;"></div>
                     </div>
                 </div>
 
-                <!-- Preview Data Support File Dinamis -->
+                <!-- Preview Data Support File Dinamis (Per Halaman / Slide / Sheet) -->
                 <div class="lines-card">
-                    <div class="lines-card-header">
+                    <div class="lines-card-header flex-wrap gap-2">
                         <div class="lines-title-group">
                             <span class="dot-green"></span>
                             <span class="lines-title" id="customPreviewTitle">Preview Data Support File</span>
                             <span class="lines-divider">|</span>
-                            <span class="badge-items" id="customPreviewCountBadge">0 rows</span>
+                            <span class="badge-items" id="customPreviewCountBadge">0 halaman</span>
                         </div>
-                        <span class="badge-currency" id="customPreviewFileBadge">No File</span>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <div id="customPreviewPager" style="display: none; align-items: center; gap: 6px;">
+                                <button type="button" class="btn-preview" style="height: 28px; padding: 0 10px; font-size: 11.5px;" onclick="changeCustomPreviewPage(-1)">
+                                    <i class="bi bi-chevron-left"></i> Prev
+                                </button>
+                                <span class="badge-mode" id="customPageIndicator">Halaman 1 / 1</span>
+                                <button type="button" class="btn-preview" style="height: 28px; padding: 0 10px; font-size: 11.5px;" onclick="changeCustomPreviewPage(1)">
+                                    Next <i class="bi bi-chevron-right"></i>
+                                </button>
+                            </div>
+                            <span class="badge-currency" id="customPreviewFileBadge">No File</span>
+                        </div>
                     </div>
-                    <div class="lines-table-wrap">
+                    <div id="customPreviewSheetTabs" class="px-3 pt-2 d-flex gap-2 flex-wrap" style="display: none !important;"></div>
+                    <div class="lines-table-wrap" id="customPreviewContentWrap">
                         <table class="lines-table">
                             <thead id="customPreviewHead">
                                 <tr>
@@ -1679,7 +1703,7 @@
                             </thead>
                             <tbody id="customPreviewBody">
                                 <tr>
-                                    <td colspan="2" class="text-center text-muted py-4" style="font-size: 12px;">Belum ada data untuk di-preview. Unggah file Excel / CSV / PDF di atas untuk melihat preview.</td>
+                                    <td colspan="2" class="text-center text-muted py-4" style="font-size: 12px;">Belum ada file yang di-attach untuk di-preview.</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -2624,8 +2648,11 @@
             renderInputSubTabBar();
         }
 
+        const SYNC_TRANSFORCE_TABS = ['Database HC', 'Schedule', 'Rooster'];
+
         function showInputSupportPanel(name, hasAny) {
             const hcEl = document.getElementById('inputSubPanelHc');
+            const syncEl = document.getElementById('inputSubPanelSync');
             const telcoEl = document.getElementById('inputSubPanelTelco');
             const wabaEl = document.getElementById('inputSubPanelWaba');
             const temuEl = document.getElementById('inputSubPanelTemu');
@@ -2633,6 +2660,7 @@
             const customEl = document.getElementById('inputSubPanelCustom');
 
             hcEl.style.display = 'none';
+            if (syncEl) syncEl.style.display = 'none';
             telcoEl.style.display = 'none';
             wabaEl.style.display = 'none';
             if (temuEl) temuEl.style.display = 'none';
@@ -2641,15 +2669,14 @@
 
             if (!hasAny) return;
 
-            if (name === 'Database HC') {
-                hcEl.style.display = 'block';
-                renderHcTable();
+            if (SYNC_TRANSFORCE_TABS.includes(name)) {
+                if (syncEl) {
+                    syncEl.style.display = 'block';
+                    document.getElementById('syncPanelTitle').textContent = name;
+                }
             } else if (name === 'Telco') {
                 telcoEl.style.display = 'block';
                 renderTelcoTable();
-            } else if (name === 'Traffic WABA') {
-                wabaEl.style.display = 'block';
-                renderWabaTable();
             } else if (name === 'Notice Invoice Temu') {
                 if (temuEl) temuEl.style.display = 'block';
                 renderTemuInvoice();
@@ -2659,63 +2686,151 @@
             } else {
                 customEl.style.display = 'block';
                 document.getElementById('customSubTitle').textContent = name;
-                document.getElementById('customDropTitle').textContent = `Upload Dokumen ${name}`;
+                document.getElementById('customDropTitle').textContent = `Attach Gambar & File — ${name}`;
                 document.getElementById('customPreviewTitle').textContent = `Preview Data ${name}`;
                 renderCustomSupportPreview(name);
             }
         }
 
         const customSupportPreviewMap = {};
+        const EXCEL_PAGE_SIZE = 25;
 
-        function renderExcelPreviewTable(headEl, bodyEl, headers, rows) {
+        function renderExcelPreviewTable(headEl, bodyEl, headers, rows, startNo) {
             const hasNoCol = headers.length > 0 && /^(no\.?|#)$/i.test(String(headers[0] || '').trim());
             const noTh = hasNoCol ? '' : '<th style="width: 50px;">No.</th>';
             const colCount = headers.length + (hasNoCol ? 0 : 1);
+            const offset = startNo || 0;
 
             headEl.innerHTML = `<tr>${noTh}${headers.map(h => `<th>${h || 'Kolom'}</th>`).join('')}</tr>`;
             bodyEl.innerHTML = rows.length
                 ? rows.map((r, i) => {
-                    const noTd = hasNoCol ? '' : `<td class="text-muted">${i + 1}</td>`;
+                    const noTd = hasNoCol ? '' : `<td class="text-muted">${offset + i + 1}</td>`;
                     return `<tr>${noTd}${headers.map((_, ci) => `<td>${r[ci] !== undefined && r[ci] !== '' ? r[ci] : '—'}</td>`).join('')}</tr>`;
                 }).join('')
                 : `<tr><td colspan="${colCount}" class="text-center text-muted py-4">File kosong.</td></tr>`;
         }
 
+        function changeCustomPreviewPage(delta) {
+            const data = customSupportPreviewMap[activeInputSupportName];
+            if (!data) return;
+            const next = (data.page || 1) + delta;
+            if (next < 1 || next > (data.totalPages || 1)) return;
+            data.page = next;
+            renderCustomSupportPreview(activeInputSupportName);
+        }
+
+        function switchCustomExcelSheet(sheetIdx) {
+            const data = customSupportPreviewMap[activeInputSupportName];
+            if (!data || data.kind !== 'excel') return;
+            data.sheetIdx = sheetIdx;
+            data.page = 1;
+            const sh = data.sheets[sheetIdx];
+            data.totalPages = Math.max(1, Math.ceil(sh.rows.length / EXCEL_PAGE_SIZE));
+            renderCustomSupportPreview(activeInputSupportName);
+        }
+
         function renderCustomSupportPreview(name) {
             const data = customSupportPreviewMap[name];
             const res = document.getElementById('customUploadResult');
-            const head = document.getElementById('customPreviewHead');
-            const body = document.getElementById('customPreviewBody');
+            const wrap = document.getElementById('customPreviewContentWrap');
             const cntBadge = document.getElementById('customPreviewCountBadge');
             const fileBadge = document.getElementById('customPreviewFileBadge');
-
             const clearBtn = document.getElementById('btnClearCustomFile');
+            const pager = document.getElementById('customPreviewPager');
+            const pageInd = document.getElementById('customPageIndicator');
+            const sheetTabs = document.getElementById('customPreviewSheetTabs');
 
             if (!data) {
                 if (clearBtn) clearBtn.style.display = 'none';
+                if (pager) pager.style.display = 'none';
+                if (sheetTabs) sheetTabs.style.setProperty('display', 'none', 'important');
                 res.style.display = 'none';
-                cntBadge.textContent = '0 rows';
+                cntBadge.textContent = '0 halaman';
                 fileBadge.textContent = 'No File';
-                head.innerHTML = '<tr><th style="width: 50px;">No.</th><th>Kolom Data</th></tr>';
-                body.innerHTML = '<tr><td colspan="2" class="text-center text-muted py-4" style="font-size: 12px;">Belum ada data untuk di-preview. Unggah file Excel / CSV / PDF di atas untuk melihat preview.</td></tr>';
+                wrap.innerHTML = `
+                    <table class="lines-table">
+                        <thead><tr><th style="width: 50px;">No.</th><th>Kolom Data</th></tr></thead>
+                        <tbody><tr><td colspan="2" class="text-center text-muted py-4" style="font-size: 12px;">Belum ada file yang di-attach untuk di-preview.</td></tr></tbody>
+                    </table>`;
                 return;
             }
 
             if (clearBtn) clearBtn.style.display = 'inline-flex';
-
             res.style.display = 'block';
-            res.innerHTML = `<div class="alert alert-success py-2 px-3 mb-0" style="font-size: 12.5px;"><i class="bi bi-check-circle-fill me-2"></i><strong>${data.fileName}</strong> berhasil diunggah untuk <strong>${name}</strong>.</div>`;
+            res.innerHTML = `<div class="alert alert-success py-2 px-3 mb-0" style="font-size: 12.5px;"><i class="bi bi-check-circle-fill me-2"></i><strong>${data.fileName}</strong> berhasil di-attach untuk <strong>${name}</strong>.</div>`;
             fileBadge.textContent = data.fileName;
 
-            if (data.isPdf) {
-                cntBadge.textContent = '1 file';
-                head.innerHTML = '<tr><th>Nama File</th><th>Tipe</th><th>Ukuran</th><th>Status</th></tr>';
-                body.innerHTML = `<tr><td class="fw-semibold text-dark">${data.fileName}</td><td>PDF Document</td><td>${data.sizeKb} KB</td><td><span class="status-badge status-approved">Siap Dilampirkan</span></td></tr>`;
+            if (sheetTabs) sheetTabs.style.setProperty('display', 'none', 'important');
+
+            if (data.kind === 'image') {
+                if (pager) pager.style.display = 'none';
+                cntBadge.textContent = '1 gambar';
+                wrap.innerHTML = `
+                    <div class="p-4 text-center bg-light">
+                        <img src="${data.dataUrl}" alt="${data.fileName}" style="max-width: 100%; max-height: 520px; border-radius: 10px; border: 1px solid #E2E8F0; box-shadow: 0 2px 8px rgba(15,23,42,0.08);">
+                    </div>`;
                 return;
             }
 
-            cntBadge.textContent = `${data.rows.length} rows`;
-            renderExcelPreviewTable(head, body, data.headers, data.rows);
+            if (data.kind === 'pdf') {
+                cntBadge.textContent = `${data.totalPages} halaman`;
+                if (pager) pager.style.display = data.totalPages > 1 ? 'inline-flex' : 'none';
+                if (pageInd) pageInd.textContent = `Halaman ${data.page} / ${data.totalPages}`;
+
+                if (data.pdfDoc) {
+                    wrap.innerHTML = `<div class="p-3 text-center bg-light"><canvas id="customPdfCanvas" style="max-width:100%; border:1px solid #CBD5E1; border-radius:8px; background:#fff;"></canvas></div>`;
+                    data.pdfDoc.getPage(data.page).then(page => {
+                        const viewport = page.getViewport({ scale: 1.35 });
+                        const canvas = document.getElementById('customPdfCanvas');
+                        if (!canvas) return;
+                        canvas.height = viewport.height;
+                        canvas.width = viewport.width;
+                        page.render({ canvasContext: canvas.getContext('2d'), viewport });
+                    });
+                } else {
+                    wrap.innerHTML = `<div class="p-3"><iframe src="${data.blobUrl}#page=${data.page}" style="width:100%; height:520px; border:1px solid #E2E8F0; border-radius:8px;"></iframe></div>`;
+                }
+                return;
+            }
+
+            if (data.kind === 'ppt') {
+                cntBadge.textContent = `${data.totalPages} slide`;
+                if (pager) pager.style.display = data.totalPages > 1 ? 'inline-flex' : 'none';
+                if (pageInd) pageInd.textContent = `Slide ${data.page} / ${data.totalPages}`;
+                const slide = data.slides[data.page - 1] || { title: `Slide ${data.page}`, lines: [] };
+                wrap.innerHTML = `
+                    <div class="p-4 bg-light">
+                        <div class="bg-white border rounded-3 p-4 mx-auto shadow-sm" style="max-width: 820px; min-height: 300px;">
+                            <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+                                <span class="badge bg-dark">Slide ${data.page} dari ${data.totalPages}</span>
+                                <span class="text-muted small">${data.fileName}</span>
+                            </div>
+                            <h6 class="fw-bold text-dark mb-3">${slide.title || 'Slide ' + data.page}</h6>
+                            ${slide.lines.length
+                                ? `<ul class="mb-0 text-dark" style="font-size: 13px; line-height: 1.7;">${slide.lines.map(l => `<li>${l}</li>`).join('')}</ul>`
+                                : `<p class="text-muted mb-0" style="font-size: 12.5px;">Slide berisi elemen visual / tanpa teks.</p>`}
+                        </div>
+                    </div>`;
+                return;
+            }
+
+            // Excel / CSV (per-sheet + per-halaman)
+            const sh = data.sheets[data.sheetIdx || 0];
+            const start = ((data.page || 1) - 1) * EXCEL_PAGE_SIZE;
+            const pageRows = sh.rows.slice(start, start + EXCEL_PAGE_SIZE);
+            cntBadge.textContent = `${sh.rows.length} rows · ${data.totalPages} hal`;
+            if (pager) pager.style.display = data.totalPages > 1 ? 'inline-flex' : 'none';
+            if (pageInd) pageInd.textContent = `Halaman ${data.page} / ${data.totalPages}`;
+
+            if (sheetTabs && data.sheets.length > 1) {
+                sheetTabs.style.removeProperty('display');
+                sheetTabs.innerHTML = data.sheets.map((s, idx) =>
+                    `<button type="button" class="nav-pill-btn ${idx === (data.sheetIdx || 0) ? 'active' : ''}" style="padding: 4px 12px; font-size: 11.5px;" onclick="switchCustomExcelSheet(${idx})">${s.sheetName}</button>`
+                ).join('');
+            }
+
+            wrap.innerHTML = `<table class="lines-table"><thead id="dynExHead"></thead><tbody id="dynExBody"></tbody></table>`;
+            renderExcelPreviewTable(document.getElementById('dynExHead'), document.getElementById('dynExBody'), sh.headers, pageRows, start);
         }
 
         function clearCustomSupportFile() {
@@ -2730,31 +2845,108 @@
             if (!input.files || !input.files[0]) return;
             const file = input.files[0];
             const fileName = file.name;
+            const ext = fileName.split('.').pop().toLowerCase();
             const targetName = activeInputSupportName;
 
-            if (fileName.toLowerCase().endsWith('.pdf') || typeof XLSX === 'undefined') {
-                customSupportPreviewMap[targetName] = {
-                    fileName,
-                    isPdf: true,
-                    sizeKb: Math.max(1, Math.round(file.size / 1024))
+            // 1. Gambar
+            if (['png', 'jpg', 'jpeg', 'webp', 'gif'].includes(ext)) {
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    customSupportPreviewMap[targetName] = { fileName, kind: 'image', dataUrl: ev.target.result, page: 1, totalPages: 1 };
+                    renderCustomSupportPreview(targetName);
+                    showToast(`Gambar "${fileName}" berhasil di-attach`);
                 };
-                renderCustomSupportPreview(targetName);
-                showToast(`File "${fileName}" berhasil diunggah`);
+                reader.readAsDataURL(file);
                 input.value = '';
                 return;
             }
 
+            // 2. PDF (per halaman via PDF.js)
+            if (ext === 'pdf') {
+                const blobUrl = URL.createObjectURL(file);
+                if (typeof pdfjsLib !== 'undefined') {
+                    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+                    const reader = new FileReader();
+                    reader.onload = ev => {
+                        pdfjsLib.getDocument({ data: new Uint8Array(ev.target.result) }).promise.then(pdfDoc => {
+                            customSupportPreviewMap[targetName] = { fileName, kind: 'pdf', pdfDoc, blobUrl, page: 1, totalPages: pdfDoc.numPages };
+                            renderCustomSupportPreview(targetName);
+                            showToast(`PDF "${fileName}" berhasil di-attach (${pdfDoc.numPages} halaman)`);
+                        }).catch(() => {
+                            customSupportPreviewMap[targetName] = { fileName, kind: 'pdf', pdfDoc: null, blobUrl, page: 1, totalPages: 1 };
+                            renderCustomSupportPreview(targetName);
+                        });
+                    };
+                    reader.readAsArrayBuffer(file);
+                } else {
+                    customSupportPreviewMap[targetName] = { fileName, kind: 'pdf', pdfDoc: null, blobUrl, page: 1, totalPages: 1 };
+                    renderCustomSupportPreview(targetName);
+                }
+                input.value = '';
+                return;
+            }
+
+            // 3. PPT / PPTX (per slide via JSZip)
+            if (ext === 'pptx' || ext === 'ppt') {
+                if (ext === 'pptx' && typeof JSZip !== 'undefined') {
+                    const reader = new FileReader();
+                    reader.onload = ev => {
+                        JSZip.loadAsync(ev.target.result).then(async zip => {
+                            const slideKeys = Object.keys(zip.files)
+                                .filter(k => /^ppt\/slides\/slide\d+\.xml$/i.test(k))
+                                .sort((a, b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0]));
+                            const slides = [];
+                            for (const key of slideKeys) {
+                                const xmlText = await zip.files[key].async('text');
+                                const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+                                const texts = Array.from(doc.getElementsByTagName('a:t')).map(n => n.textContent.trim()).filter(Boolean);
+                                slides.push({ title: texts[0] || `Slide ${slides.length + 1}`, lines: texts.slice(1) });
+                            }
+                            if (!slides.length) slides.push({ title: fileName, lines: ['Presentasi PowerPoint siap dilampirkan.'] });
+                            customSupportPreviewMap[targetName] = { fileName, kind: 'ppt', slides, page: 1, totalPages: slides.length };
+                            renderCustomSupportPreview(targetName);
+                            showToast(`PPT "${fileName}" berhasil di-attach (${slides.length} slide)`);
+                        });
+                    };
+                    reader.readAsArrayBuffer(file);
+                } else {
+                    customSupportPreviewMap[targetName] = {
+                        fileName,
+                        kind: 'ppt',
+                        slides: [{ title: fileName, lines: ['Format .ppt biner terlampir (gunakan .pptx untuk preview teks per slide).'] }],
+                        page: 1,
+                        totalPages: 1
+                    };
+                    renderCustomSupportPreview(targetName);
+                }
+                input.value = '';
+                return;
+            }
+
+            // 4. Excel / CSV (per sheet + per halaman)
+            if (typeof XLSX === 'undefined') return;
             const reader = new FileReader();
-            reader.onload = function(ev) {
+            reader.onload = ev => {
                 const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
-                const ws = wb.Sheets[wb.SheetNames[0]];
-                const rawRows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' })
-                    .filter(r => r && r.some(c => String(c).trim() !== ''));
-                const headers = rawRows.length ? rawRows[0].map(h => String(h).trim()) : ['Data'];
-                const rows = rawRows.slice(1, 51);
-                customSupportPreviewMap[targetName] = { fileName, isPdf: false, headers, rows };
+                const sheets = wb.SheetNames.map(sheetName => {
+                    const ws = wb.Sheets[sheetName];
+                    const rawRows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' })
+                        .filter(r => r && r.some(c => String(c).trim() !== ''));
+                    const headers = rawRows.length ? rawRows[0].map(h => String(h).trim()) : ['Data'];
+                    const rows = rawRows.slice(1);
+                    return { sheetName, headers, rows };
+                });
+                const firstRows = sheets[0] ? sheets[0].rows.length : 0;
+                customSupportPreviewMap[targetName] = {
+                    fileName,
+                    kind: 'excel',
+                    sheets,
+                    sheetIdx: 0,
+                    page: 1,
+                    totalPages: Math.max(1, Math.ceil(firstRows / EXCEL_PAGE_SIZE))
+                };
                 renderCustomSupportPreview(targetName);
-                showToast(`File "${fileName}" berhasil diunggah (${rows.length} baris di-preview)`);
+                showToast(`Excel "${fileName}" berhasil di-attach (${sheets.length} sheet)`);
                 input.value = '';
             };
             reader.readAsArrayBuffer(file);
