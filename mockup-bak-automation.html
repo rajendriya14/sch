@@ -10,6 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <style>
         :root {
             --brand-wine: #8B1528;
@@ -1429,14 +1430,54 @@
                 </div>
             </div>
 
-            <!-- SUB-TAB 2: TELCO (KOSONG) -->
+            <!-- SUB-TAB 2: TELCO (MANUAL INPUT, PASTE EXCEL & IMPORT EXCEL) -->
             <div id="inputSubPanelTelco" style="display: none;">
-                <div class="bak-card text-center py-5">
-                    <div class="mx-auto mb-3" style="width: 44px; height: 44px; border-radius: 50%; background: #F1F5F9; display: grid; place-items: center; color: #94A3B8; font-size: 18px;">
-                        <i class="bi bi-telephone"></i>
+                <div class="lines-card">
+                    <div class="lines-card-header flex-wrap gap-2">
+                        <div class="lines-title-group">
+                            <span class="dot-green"></span>
+                            <span class="lines-title">Telco</span>
+                            <span class="lines-divider">|</span>
+                            <span class="badge-items" id="telcoRowCountBadge">1 rows</span>
+                            <span class="badge-mode">Manual &amp; Excel</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <input type="file" id="telcoExcelInput" accept=".xlsx,.xls,.csv" style="display: none;" onchange="importTelcoExcel(this)">
+                            <button type="button" class="btn-upload-att" style="height: 32px; font-size: 12px;" onclick="document.getElementById('telcoExcelInput').click()">
+                                <i class="bi bi-file-earmark-excel"></i> Import Excel
+                            </button>
+                            <button type="button" class="btn-preview" style="height: 32px; font-size: 12px;" onclick="openTelcoPasteModal()">
+                                <i class="bi bi-clipboard-plus"></i> Paste dari Excel
+                            </button>
+                            <button type="button" class="btn-generate-bak" style="height: 32px; font-size: 12px;" onclick="addTelcoRow()">
+                                <i class="bi bi-plus-lg"></i> Tambah Baris
+                            </button>
+                        </div>
                     </div>
-                    <h6 class="fw-bold text-dark mb-1">Telco</h6>
-                    <p class="text-muted mb-0" style="font-size: 12.5px;">Belum ada data yang ditambahkan.</p>
+                    <div class="px-3 py-2 border-bottom bg-light text-muted" style="font-size: 11.5px;">
+                        <i class="bi bi-info-circle text-primary me-1"></i>
+                        Tip: Anda bisa langsung mengetik di kolom tabel atau <strong>Copy dari Excel lalu Paste (Ctrl+V)</strong> langsung ke dalam sel tabel.
+                    </div>
+                    <div class="lines-table-wrap">
+                        <table class="lines-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 50px;">No.</th>
+                                    <th>ACCOUNT</th>
+                                    <th>DATE</th>
+                                    <th>TIME</th>
+                                    <th>ANI</th>
+                                    <th>EXT</th>
+                                    <th>DESTINATION</th>
+                                    <th class="th-num">DURATION</th>
+                                    <th class="th-num">AMOUNT</th>
+                                    <th style="width: 60px; text-align: center;">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="telcoTableBody"></tbody>
+                            <tfoot id="telcoTableFoot"></tfoot>
+                        </table>
+                    </div>
                 </div>
             </div>
 
@@ -1754,6 +1795,30 @@
                         <div class="fw-bold mt-2">Pilih File Excel / CSV Konfirmasi Attendance</div>
                         <div class="text-muted mt-1" style="font-size: 12px;">Opsional: digunakan untuk memperbarui Qty Aktual pada tabel Lines.</div>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Telco Paste Modal -->
+    <div class="modal fade" id="telcoPasteModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
+                <div class="modal-header border-bottom">
+                    <h6 class="modal-title fw-bold"><i class="bi bi-clipboard-plus text-primary me-2"></i>Paste Data Telco dari Excel</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p class="text-muted mb-2" style="font-size: 12px;">
+                        Copy baris dari Excel dengan urutan kolom: <strong>ACCOUNT | DATE | TIME | ANI | EXT | DESTINATION | DURATION | AMOUNT</strong>, lalu paste di bawah ini:
+                    </p>
+                    <textarea id="telcoPasteArea" class="form-control font-monospace" rows="7" style="font-size: 12px;" placeholder="TCID-IN&#9;2026-09-01&#9;13:20:58&#9;628041300300&#9;460034&#9;085267513636&#9;143&#9;2376"></textarea>
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="btn-preview" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn-generate-bak" onclick="applyTelcoPaste()">
+                        <i class="bi bi-check-lg"></i> Terapkan ke Tabel
+                    </button>
                 </div>
             </div>
         </div>
@@ -2296,45 +2361,185 @@
             renderWabaTable();
         }
 
+        const TELCO_COLS = ['account', 'date', 'time', 'ani', 'ext', 'destination', 'duration', 'amount'];
+        let telcoRows = [
+            { account: 'TCID-IN', date: '2026-09-01', time: '13:20:58', ani: '628041300300', ext: '460034', destination: '085267513636', duration: 143, amount: 2376 }
+        ];
+
         function renderTelcoTable() {
             const tbody = document.getElementById('telcoTableBody');
             const tfoot = document.getElementById('telcoTableFoot');
             if (!tbody) return;
-            let total = 0;
-            tbody.innerHTML = TELCO_DATA.map((r, i) => {
-                const amt = r.unitPrice * r.qty;
-                total += amt;
-                const priceCell = hcMode === 'edit'
-                    ? `<input type="number" class="tbl-inline-input" value="${r.unitPrice}" onchange="TELCO_DATA[${i}].unitPrice=Number(this.value);renderTelcoTable();">`
-                    : fmtIdr(r.unitPrice);
-                const qtyCell = hcMode === 'edit'
-                    ? `<input type="number" class="tbl-inline-input" style="width:62px" value="${r.qty}" onchange="TELCO_DATA[${i}].qty=Number(this.value);renderTelcoTable();">`
-                    : r.qty;
-                const remCell = hcMode === 'edit'
-                    ? `<input type="text" class="tbl-inline-text" value="${r.remarks}" placeholder="Remarks..." onchange="TELCO_DATA[${i}].remarks=this.value;">`
-                    : (r.remarks || '—');
+            let totalDur = 0;
+            let totalAmt = 0;
+
+            tbody.innerHTML = telcoRows.map((r, i) => {
+                totalDur += Number(r.duration) || 0;
+                totalAmt += Number(r.amount) || 0;
                 return `
                     <tr>
                         <td class="text-muted">${i + 1}</td>
-                        <td>${r.category}</td>
-                        <td class="fw-semibold text-dark">${r.item}</td>
-                        <td class="font-monospace text-muted">${r.identifier}</td>
-                        <td class="td-num">${priceCell}</td>
-                        <td class="td-num">${qtyCell}</td>
-                        <td>${r.unit}</td>
-                        <td class="td-actual">${fmtIdr(amt)}</td>
-                        <td class="${r.remarks ? '' : 'td-muted'}">${remCell}</td>
+                        <td><input type="text" class="tbl-inline-text" style="width: 95px;" value="${String(r.account ?? '').replace(/"/g, '&quot;')}" oninput="telcoRows[${i}].account=this.value" onpaste="handleTelcoCellPaste(event, ${i}, 0)"></td>
+                        <td><input type="text" class="tbl-inline-text" style="width: 105px;" value="${String(r.date ?? '').replace(/"/g, '&quot;')}" placeholder="YYYY-MM-DD" oninput="telcoRows[${i}].date=this.value" onpaste="handleTelcoCellPaste(event, ${i}, 1)"></td>
+                        <td><input type="text" class="tbl-inline-text" style="width: 85px;" value="${String(r.time ?? '').replace(/"/g, '&quot;')}" placeholder="HH:MM:SS" oninput="telcoRows[${i}].time=this.value" onpaste="handleTelcoCellPaste(event, ${i}, 2)"></td>
+                        <td><input type="text" class="tbl-inline-text font-monospace" style="width: 125px;" value="${String(r.ani ?? '').replace(/"/g, '&quot;')}" oninput="telcoRows[${i}].ani=this.value" onpaste="handleTelcoCellPaste(event, ${i}, 3)"></td>
+                        <td><input type="text" class="tbl-inline-text font-monospace" style="width: 85px;" value="${String(r.ext ?? '').replace(/"/g, '&quot;')}" oninput="telcoRows[${i}].ext=this.value" onpaste="handleTelcoCellPaste(event, ${i}, 4)"></td>
+                        <td><input type="text" class="tbl-inline-text font-monospace" style="width: 125px;" value="${String(r.destination ?? '').replace(/"/g, '&quot;')}" oninput="telcoRows[${i}].destination=this.value" onpaste="handleTelcoCellPaste(event, ${i}, 5)"></td>
+                        <td class="td-num"><input type="number" class="tbl-inline-input" style="width: 85px;" value="${r.duration}" oninput="telcoRows[${i}].duration=Number(this.value)||0; updateTelcoTotals()" onpaste="handleTelcoCellPaste(event, ${i}, 6)"></td>
+                        <td class="td-num"><input type="number" class="tbl-inline-input" style="width: 105px;" value="${r.amount}" oninput="telcoRows[${i}].amount=Number(this.value)||0; updateTelcoTotals()" onpaste="handleTelcoCellPaste(event, ${i}, 7)"></td>
+                        <td class="text-center">
+                            <button type="button" class="btn-preview text-danger" style="height: 26px; padding: 0 8px; font-size: 11px;" onclick="deleteTelcoRow(${i})" title="Hapus baris">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
                     </tr>
                 `;
             }).join('');
-            document.getElementById('telcoItemCount').textContent = `${TELCO_DATA.length} items`;
+
+            document.getElementById('telcoRowCountBadge').textContent = `${telcoRows.length} rows`;
             tfoot.innerHTML = `
                 <tr>
                     <td colspan="7" class="text-end text-muted" style="font-size: 11px; letter-spacing: 0.5px;">TOTAL TELCO</td>
-                    <td class="td-actual">${fmtIdr(total)}</td>
+                    <td class="td-num fw-bold text-dark" id="telcoTotalDurCell">${fmtIdr(totalDur)}</td>
+                    <td class="td-actual" id="telcoTotalAmtCell">${fmtIdr(totalAmt)}</td>
                     <td></td>
                 </tr>
             `;
+        }
+
+        function updateTelcoTotals() {
+            let totalDur = 0, totalAmt = 0;
+            telcoRows.forEach(r => {
+                totalDur += Number(r.duration) || 0;
+                totalAmt += Number(r.amount) || 0;
+            });
+            const durEl = document.getElementById('telcoTotalDurCell');
+            const amtEl = document.getElementById('telcoTotalAmtCell');
+            if (durEl) durEl.textContent = fmtIdr(totalDur);
+            if (amtEl) amtEl.textContent = fmtIdr(totalAmt);
+        }
+
+        function addTelcoRow() {
+            telcoRows.push({ account: '', date: '', time: '', ani: '', ext: '', destination: '', duration: 0, amount: 0 });
+            renderTelcoTable();
+        }
+
+        function deleteTelcoRow(idx) {
+            telcoRows.splice(idx, 1);
+            if (telcoRows.length === 0) {
+                telcoRows.push({ account: '', date: '', time: '', ani: '', ext: '', destination: '', duration: 0, amount: 0 });
+            }
+            renderTelcoTable();
+        }
+
+        function handleTelcoCellPaste(e, startRow, startCol) {
+            const text = (e.clipboardData || window.clipboardData).getData('text');
+            if (!text || (!text.includes('\t') && !text.includes('\n'))) return;
+            e.preventDefault();
+
+            const lines = text.replace(/\r/g, '').split('\n').filter(l => l.trim() !== '');
+            if (!lines.length) return;
+
+            // Lewati baris header jika user ikut meng-copy header ACCOUNT / DATE
+            const firstCells = lines[0].split('\t').map(s => s.trim().toUpperCase());
+            const startIdx = (firstCells[0] === 'ACCOUNT' && firstCells[1] === 'DATE') ? 1 : 0;
+
+            let added = 0;
+            for (let i = startIdx; i < lines.length; i++) {
+                const targetRow = startRow + (i - startIdx);
+                while (telcoRows.length <= targetRow) {
+                    telcoRows.push({ account: '', date: '', time: '', ani: '', ext: '', destination: '', duration: 0, amount: 0 });
+                }
+                const cells = lines[i].split('\t');
+                cells.forEach((val, cOffset) => {
+                    const colIdx = startCol + cOffset;
+                    if (colIdx < TELCO_COLS.length) {
+                        const key = TELCO_COLS[colIdx];
+                        const clean = val.trim();
+                        telcoRows[targetRow][key] = (key === 'duration' || key === 'amount')
+                            ? (Number(clean.replace(/[^0-9.-]/g, '')) || 0)
+                            : clean;
+                    }
+                });
+                added++;
+            }
+            renderTelcoTable();
+            showToast(`${added} baris dari Excel berhasil di-paste ke tabel Telco`);
+        }
+
+        function openTelcoPasteModal() {
+            document.getElementById('telcoPasteArea').value = '';
+            new bootstrap.Modal(document.getElementById('telcoPasteModal')).show();
+        }
+
+        function applyTelcoPaste() {
+            const raw = document.getElementById('telcoPasteArea').value || '';
+            const lines = raw.replace(/\r/g, '').split('\n').filter(l => l.trim() !== '');
+            if (!lines.length) {
+                showToast('Tidak ada data yang di-paste');
+                return;
+            }
+            const parsed = [];
+            lines.forEach((line, idx) => {
+                const cols = line.split('\t').map(s => s.trim());
+                if (idx === 0 && (cols[0] || '').toUpperCase() === 'ACCOUNT' && (cols[1] || '').toUpperCase() === 'DATE') return;
+                parsed.push({
+                    account: cols[0] || '',
+                    date: cols[1] || '',
+                    time: cols[2] || '',
+                    ani: cols[3] || '',
+                    ext: cols[4] || '',
+                    destination: cols[5] || '',
+                    duration: Number((cols[6] || '0').replace(/[^0-9.-]/g, '')) || 0,
+                    amount: Number((cols[7] || '0').replace(/[^0-9.-]/g, '')) || 0
+                });
+            });
+            if (parsed.length) {
+                telcoRows = parsed;
+                renderTelcoTable();
+                bootstrap.Modal.getInstance(document.getElementById('telcoPasteModal')).hide();
+                showToast(`${parsed.length} baris Telco berhasil diterapkan`);
+            }
+        }
+
+        function importTelcoExcel(input) {
+            if (!input.files || !input.files[0]) return;
+            const file = input.files[0];
+            if (typeof XLSX === 'undefined') {
+                showToast('Library Excel belum termuat, coba gunakan Paste dari Excel');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+                const ws = wb.Sheets[wb.SheetNames[0]];
+                const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
+                const parsed = [];
+                rows.forEach(cols => {
+                    if (!cols || cols.every(c => String(c).trim() === '')) return;
+                    const c0 = String(cols[0] || '').trim().toUpperCase();
+                    if (c0 === 'ACCOUNT') return;
+                    parsed.push({
+                        account: String(cols[0] || '').trim(),
+                        date: String(cols[1] || '').trim(),
+                        time: String(cols[2] || '').trim(),
+                        ani: String(cols[3] || '').trim(),
+                        ext: String(cols[4] || '').trim(),
+                        destination: String(cols[5] || '').trim(),
+                        duration: Number(String(cols[6] || '0').replace(/[^0-9.-]/g, '')) || 0,
+                        amount: Number(String(cols[7] || '0').replace(/[^0-9.-]/g, '')) || 0
+                    });
+                });
+                if (parsed.length) {
+                    telcoRows = parsed;
+                    renderTelcoTable();
+                    showToast(`${parsed.length} baris dari "${file.name}" berhasil di-import`);
+                } else {
+                    showToast('Tidak ditemukan baris data yang valid pada file Excel');
+                }
+                input.value = '';
+            };
+            reader.readAsArrayBuffer(file);
         }
 
         function renderWabaTable() {
