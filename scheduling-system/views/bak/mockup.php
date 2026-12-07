@@ -1571,17 +1571,30 @@
                 </div>
             </div>
 
-            <!-- SUB-TAB 3: TRAFFIC WABA (KOSONG + PREVIEW) -->
+            <!-- SUB-TAB 3: TRAFFIC WABA (UPLOAD FILE + PREVIEW SESUAI FORMAT EXCEL) -->
             <div id="inputSubPanelWaba" style="display: none;">
-                <div class="bak-card text-center py-5 mb-3">
-                    <div class="mx-auto mb-3" style="width: 44px; height: 44px; border-radius: 50%; background: #F1F5F9; display: grid; place-items: center; color: #94A3B8; font-size: 18px;">
-                        <i class="bi bi-whatsapp"></i>
+                <div class="lines-card mb-3">
+                    <div class="lines-card-header">
+                        <div class="lines-title-group">
+                            <span class="dot-green"></span>
+                            <span class="lines-title">Traffic WABA</span>
+                            <span class="lines-divider">|</span>
+                            <span class="badge-items">Upload File</span>
+                        </div>
+                        <span class="badge-currency">Excel / CSV</span>
                     </div>
-                    <h6 class="fw-bold text-dark mb-1">Traffic WABA</h6>
-                    <p class="text-muted mb-0" style="font-size: 12.5px;">Belum ada data yang ditambahkan.</p>
+                    <div class="p-4">
+                        <div class="drop-zone" onclick="document.getElementById('wabaExcelInput').click()">
+                            <input type="file" id="wabaExcelInput" accept=".xlsx,.xls,.csv" style="display: none;" onchange="handleWabaExcelUpload(this)">
+                            <i class="bi bi-cloud-arrow-up text-success" style="font-size: 28px;"></i>
+                            <div class="fw-bold text-dark mt-2">Upload File Excel Traffic WABA</div>
+                            <div class="text-muted mt-1" style="font-size: 12px;">Format kolom pada Preview akan otomatis mengikuti urutan data di dalam file Excel (.xlsx, .xls, .csv)</div>
+                        </div>
+                        <div id="wabaUploadResult" class="mt-3" style="display: none;"></div>
+                    </div>
                 </div>
 
-                <!-- Preview Data Traffic WABA -->
+                <!-- Preview Data Traffic WABA (Kolom Dinamis sesuai Excel) -->
                 <div class="lines-card">
                     <div class="lines-card-header">
                         <div class="lines-title-group">
@@ -1590,23 +1603,19 @@
                             <span class="lines-divider">|</span>
                             <span class="badge-items" id="wabaPreviewCountBadge">0 rows</span>
                         </div>
-                        <span class="badge-currency">IDR</span>
+                        <span class="badge-currency" id="wabaPreviewFileBadge">No File</span>
                     </div>
                     <div class="lines-table-wrap">
                         <table class="lines-table">
-                            <thead>
+                            <thead id="wabaPreviewHead">
                                 <tr>
                                     <th style="width: 50px;">No.</th>
-                                    <th>Conversation Category</th>
-                                    <th>WABA Item</th>
-                                    <th class="th-num">Rate / Traffic</th>
-                                    <th class="th-num">Traffic Volume</th>
-                                    <th class="th-num">Total Amount</th>
+                                    <th>Kolom Data (Mengikuti Excel)</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody id="wabaPreviewBody">
                                 <tr>
-                                    <td colspan="6" class="text-center text-muted py-4" style="font-size: 12px;">Belum ada data untuk di-preview.</td>
+                                    <td colspan="2" class="text-center text-muted py-4" style="font-size: 12px;">Belum ada file yang diunggah. Upload file Excel Traffic WABA di atas untuk melihat preview.</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -2736,44 +2745,59 @@
             reader.readAsArrayBuffer(file);
         }
 
+        let wabaUploadedData = null;
+
         function renderWabaTable() {
-            const tbody = document.getElementById('wabaTableBody');
-            const tfoot = document.getElementById('wabaTableFoot');
-            if (!tbody) return;
-            let total = 0;
-            tbody.innerHTML = WABA_DATA.map((r, i) => {
-                const amt = r.rate * r.volume;
-                total += amt;
-                const rateCell = hcMode === 'edit'
-                    ? `<input type="number" class="tbl-inline-input" value="${r.rate}" onchange="WABA_DATA[${i}].rate=Number(this.value);renderWabaTable();">`
-                    : fmtIdr(r.rate);
-                const volCell = hcMode === 'edit'
-                    ? `<input type="number" class="tbl-inline-input" style="width:78px" value="${r.volume}" onchange="WABA_DATA[${i}].volume=Number(this.value);renderWabaTable();">`
-                    : fmtIdr(r.volume);
-                const remCell = hcMode === 'edit'
-                    ? `<input type="text" class="tbl-inline-text" value="${r.remarks}" placeholder="Remarks..." onchange="WABA_DATA[${i}].remarks=this.value;">`
-                    : (r.remarks || '—');
-                return `
-                    <tr>
-                        <td class="text-muted">${i + 1}</td>
-                        <td>${r.category}</td>
-                        <td class="fw-semibold text-dark">${r.item}</td>
-                        <td class="td-num">${rateCell}</td>
-                        <td class="td-num">${volCell}</td>
-                        <td>${r.unit}</td>
-                        <td class="td-actual">${fmtIdr(amt)}</td>
-                        <td class="${r.remarks ? '' : 'td-muted'}">${remCell}</td>
-                    </tr>
-                `;
-            }).join('');
-            document.getElementById('wabaItemCount').textContent = `${WABA_DATA.length} items`;
-            tfoot.innerHTML = `
-                <tr>
-                    <td colspan="6" class="text-end text-muted" style="font-size: 11px; letter-spacing: 0.5px;">TOTAL TRAFFIC WABA</td>
-                    <td class="td-actual">${fmtIdr(total)}</td>
-                    <td></td>
-                </tr>
-            `;
+            const head = document.getElementById('wabaPreviewHead');
+            const body = document.getElementById('wabaPreviewBody');
+            const cntBadge = document.getElementById('wabaPreviewCountBadge');
+            const fileBadge = document.getElementById('wabaPreviewFileBadge');
+            const res = document.getElementById('wabaUploadResult');
+            if (!body) return;
+
+            if (!wabaUploadedData) {
+                if (res) res.style.display = 'none';
+                if (cntBadge) cntBadge.textContent = '0 rows';
+                if (fileBadge) fileBadge.textContent = 'No File';
+                head.innerHTML = '<tr><th style="width: 50px;">No.</th><th>Kolom Data (Mengikuti Excel)</th></tr>';
+                body.innerHTML = '<tr><td colspan="2" class="text-center text-muted py-4" style="font-size: 12px;">Belum ada file yang diunggah. Upload file Excel Traffic WABA di atas untuk melihat preview.</td></tr>';
+                return;
+            }
+
+            if (res) {
+                res.style.display = 'block';
+                res.innerHTML = `<div class="alert alert-success py-2 px-3 mb-0" style="font-size: 12.5px;"><i class="bi bi-check-circle-fill me-2"></i><strong>${wabaUploadedData.fileName}</strong> berhasil diunggah (${wabaUploadedData.rows.length} baris).</div>`;
+            }
+            if (cntBadge) cntBadge.textContent = `${wabaUploadedData.rows.length} rows`;
+            if (fileBadge) fileBadge.textContent = wabaUploadedData.fileName;
+
+            head.innerHTML = `<tr><th style="width: 50px;">No.</th>${wabaUploadedData.headers.map(h => `<th>${h || 'Kolom'}</th>`).join('')}</tr>`;
+            body.innerHTML = wabaUploadedData.rows.length
+                ? wabaUploadedData.rows.map((r, i) => `<tr><td class="text-muted">${i + 1}</td>${wabaUploadedData.headers.map((_, ci) => `<td>${r[ci] !== undefined && r[ci] !== '' ? r[ci] : '—'}</td>`).join('')}</tr>`).join('')
+                : `<tr><td colspan="${wabaUploadedData.headers.length + 1}" class="text-center text-muted py-4">File kosong.</td></tr>`;
+        }
+
+        function handleWabaExcelUpload(input) {
+            if (!input.files || !input.files[0]) return;
+            const file = input.files[0];
+            if (typeof XLSX === 'undefined') {
+                showToast('Library Excel belum termuat');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+                const ws = wb.Sheets[wb.SheetNames[0]];
+                const rawRows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' })
+                    .filter(r => r && r.some(c => String(c).trim() !== ''));
+                const headers = rawRows.length ? rawRows[0].map(h => String(h).trim()) : ['Data'];
+                const rows = rawRows.slice(1);
+                wabaUploadedData = { fileName: file.name, headers, rows };
+                renderWabaTable();
+                showToast(`File "${file.name}" berhasil diunggah (${rows.length} baris)`);
+                input.value = '';
+            };
+            reader.readAsArrayBuffer(file);
         }
 
         function syncPeriodFromInput() {
