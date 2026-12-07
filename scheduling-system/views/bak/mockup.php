@@ -2478,6 +2478,20 @@
 
         const customSupportPreviewMap = {};
 
+        function renderExcelPreviewTable(headEl, bodyEl, headers, rows) {
+            const hasNoCol = headers.length > 0 && /^(no\.?|#)$/i.test(String(headers[0] || '').trim());
+            const noTh = hasNoCol ? '' : '<th style="width: 50px;">No.</th>';
+            const colCount = headers.length + (hasNoCol ? 0 : 1);
+
+            headEl.innerHTML = `<tr>${noTh}${headers.map(h => `<th>${h || 'Kolom'}</th>`).join('')}</tr>`;
+            bodyEl.innerHTML = rows.length
+                ? rows.map((r, i) => {
+                    const noTd = hasNoCol ? '' : `<td class="text-muted">${i + 1}</td>`;
+                    return `<tr>${noTd}${headers.map((_, ci) => `<td>${r[ci] !== undefined && r[ci] !== '' ? r[ci] : '—'}</td>`).join('')}</tr>`;
+                }).join('')
+                : `<tr><td colspan="${colCount}" class="text-center text-muted py-4">File kosong.</td></tr>`;
+        }
+
         function renderCustomSupportPreview(name) {
             const data = customSupportPreviewMap[name];
             const res = document.getElementById('customUploadResult');
@@ -2507,10 +2521,7 @@
             }
 
             cntBadge.textContent = `${data.rows.length} rows`;
-            head.innerHTML = `<tr><th style="width: 50px;">No.</th>${data.headers.map(h => `<th>${h || 'Kolom'}</th>`).join('')}</tr>`;
-            body.innerHTML = data.rows.length
-                ? data.rows.map((r, i) => `<tr><td class="text-muted">${i + 1}</td>${data.headers.map((_, ci) => `<td>${r[ci] !== undefined && r[ci] !== '' ? r[ci] : '—'}</td>`).join('')}</tr>`).join('')
-                : `<tr><td colspan="${data.headers.length + 1}" class="text-center text-muted py-4">File kosong.</td></tr>`;
+            renderExcelPreviewTable(head, body, data.headers, data.rows);
         }
 
         function handleCustomSupportUpload(input) {
@@ -2772,10 +2783,7 @@
             if (cntBadge) cntBadge.textContent = `${wabaUploadedData.rows.length} rows`;
             if (fileBadge) fileBadge.textContent = wabaUploadedData.fileName;
 
-            head.innerHTML = `<tr><th style="width: 50px;">No.</th>${wabaUploadedData.headers.map(h => `<th>${h || 'Kolom'}</th>`).join('')}</tr>`;
-            body.innerHTML = wabaUploadedData.rows.length
-                ? wabaUploadedData.rows.map((r, i) => `<tr><td class="text-muted">${i + 1}</td>${wabaUploadedData.headers.map((_, ci) => `<td>${r[ci] !== undefined && r[ci] !== '' ? r[ci] : '—'}</td>`).join('')}</tr>`).join('')
-                : `<tr><td colspan="${wabaUploadedData.headers.length + 1}" class="text-center text-muted py-4">File kosong.</td></tr>`;
+            renderExcelPreviewTable(head, body, wabaUploadedData.headers, wabaUploadedData.rows);
         }
 
         function handleWabaExcelUpload(input) {
