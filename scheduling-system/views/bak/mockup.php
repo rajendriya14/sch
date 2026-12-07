@@ -1502,10 +1502,9 @@
                     <div class="lines-card-header flex-wrap gap-2">
                         <div class="lines-title-group">
                             <span class="dot-green"></span>
-                            <span class="lines-title">Telco — Input Data (Format Excel)</span>
+                            <span class="lines-title">Telco</span>
                             <span class="lines-divider">|</span>
                             <span class="badge-items" id="telcoRowCountBadge">1 rows</span>
-                            <span class="badge-mode">Copy dari Excel &rarr; Ctrl+V di sel</span>
                         </div>
                         <div class="d-flex align-items-center gap-2 flex-wrap">
                             <input type="file" id="telcoExcelInput" accept=".xlsx,.xls,.csv" style="display: none;" onchange="importTelcoExcel(this)">
