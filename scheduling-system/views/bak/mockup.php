@@ -1571,20 +1571,52 @@
                 </div>
             </div>
 
-            <!-- SUB-TAB 3: TRAFFIC WABA (KOSONG) -->
+            <!-- SUB-TAB 3: TRAFFIC WABA (KOSONG + PREVIEW) -->
             <div id="inputSubPanelWaba" style="display: none;">
-                <div class="bak-card text-center py-5">
+                <div class="bak-card text-center py-5 mb-3">
                     <div class="mx-auto mb-3" style="width: 44px; height: 44px; border-radius: 50%; background: #F1F5F9; display: grid; place-items: center; color: #94A3B8; font-size: 18px;">
                         <i class="bi bi-whatsapp"></i>
                     </div>
                     <h6 class="fw-bold text-dark mb-1">Traffic WABA</h6>
                     <p class="text-muted mb-0" style="font-size: 12.5px;">Belum ada data yang ditambahkan.</p>
                 </div>
+
+                <!-- Preview Data Traffic WABA -->
+                <div class="lines-card">
+                    <div class="lines-card-header">
+                        <div class="lines-title-group">
+                            <span class="dot-green"></span>
+                            <span class="lines-title">Preview Data Traffic WABA</span>
+                            <span class="lines-divider">|</span>
+                            <span class="badge-items" id="wabaPreviewCountBadge">0 rows</span>
+                        </div>
+                        <span class="badge-currency">IDR</span>
+                    </div>
+                    <div class="lines-table-wrap">
+                        <table class="lines-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 50px;">No.</th>
+                                    <th>Conversation Category</th>
+                                    <th>WABA Item</th>
+                                    <th class="th-num">Rate / Traffic</th>
+                                    <th class="th-num">Traffic Volume</th>
+                                    <th class="th-num">Total Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted py-4" style="font-size: 12px;">Belum ada data untuk di-preview.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
 
-            <!-- SUB-TAB DINAMIS: SUPPORT FILE LAINNYA -->
+            <!-- SUB-TAB DINAMIS: SUPPORT FILE LAINNYA (+ PREVIEW) -->
             <div id="inputSubPanelCustom" style="display: none;">
-                <div class="lines-card">
+                <div class="lines-card mb-3">
                     <div class="lines-card-header">
                         <div class="lines-title-group">
                             <span class="dot-green"></span>
@@ -1603,6 +1635,34 @@
                             <div class="text-muted mt-1" style="font-size: 12px;">Format: .xlsx, .csv, atau .pdf untuk lampiran penagihan BAK</div>
                         </div>
                         <div id="customUploadResult" class="mt-3" style="display: none;"></div>
+                    </div>
+                </div>
+
+                <!-- Preview Data Support File Dinamis -->
+                <div class="lines-card">
+                    <div class="lines-card-header">
+                        <div class="lines-title-group">
+                            <span class="dot-green"></span>
+                            <span class="lines-title" id="customPreviewTitle">Preview Data Support File</span>
+                            <span class="lines-divider">|</span>
+                            <span class="badge-items" id="customPreviewCountBadge">0 rows</span>
+                        </div>
+                        <span class="badge-currency" id="customPreviewFileBadge">No File</span>
+                    </div>
+                    <div class="lines-table-wrap">
+                        <table class="lines-table">
+                            <thead id="customPreviewHead">
+                                <tr>
+                                    <th style="width: 50px;">No.</th>
+                                    <th>Kolom Data</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customPreviewBody">
+                                <tr>
+                                    <td colspan="2" class="text-center text-muted py-4" style="font-size: 12px;">Belum ada data untuk di-preview. Unggah file Excel / CSV / PDF di atas untuk melihat preview.</td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
@@ -2401,17 +2461,80 @@
                 customEl.style.display = 'block';
                 document.getElementById('customSubTitle').textContent = name;
                 document.getElementById('customDropTitle').textContent = `Upload Dokumen ${name}`;
-                document.getElementById('customUploadResult').style.display = 'none';
+                document.getElementById('customPreviewTitle').textContent = `Preview Data ${name}`;
+                renderCustomSupportPreview(name);
             }
+        }
+
+        const customSupportPreviewMap = {};
+
+        function renderCustomSupportPreview(name) {
+            const data = customSupportPreviewMap[name];
+            const res = document.getElementById('customUploadResult');
+            const head = document.getElementById('customPreviewHead');
+            const body = document.getElementById('customPreviewBody');
+            const cntBadge = document.getElementById('customPreviewCountBadge');
+            const fileBadge = document.getElementById('customPreviewFileBadge');
+
+            if (!data) {
+                res.style.display = 'none';
+                cntBadge.textContent = '0 rows';
+                fileBadge.textContent = 'No File';
+                head.innerHTML = '<tr><th style="width: 50px;">No.</th><th>Kolom Data</th></tr>';
+                body.innerHTML = '<tr><td colspan="2" class="text-center text-muted py-4" style="font-size: 12px;">Belum ada data untuk di-preview. Unggah file Excel / CSV / PDF di atas untuk melihat preview.</td></tr>';
+                return;
+            }
+
+            res.style.display = 'block';
+            res.innerHTML = `<div class="alert alert-success py-2 px-3 mb-0" style="font-size: 12.5px;"><i class="bi bi-check-circle-fill me-2"></i><strong>${data.fileName}</strong> berhasil diunggah untuk <strong>${name}</strong>.</div>`;
+            fileBadge.textContent = data.fileName;
+
+            if (data.isPdf) {
+                cntBadge.textContent = '1 file';
+                head.innerHTML = '<tr><th>Nama File</th><th>Tipe</th><th>Ukuran</th><th>Status</th></tr>';
+                body.innerHTML = `<tr><td class="fw-semibold text-dark">${data.fileName}</td><td>PDF Document</td><td>${data.sizeKb} KB</td><td><span class="status-badge status-approved">Siap Dilampirkan</span></td></tr>`;
+                return;
+            }
+
+            cntBadge.textContent = `${data.rows.length} rows`;
+            head.innerHTML = `<tr><th style="width: 50px;">No.</th>${data.headers.map(h => `<th>${h || 'Kolom'}</th>`).join('')}</tr>`;
+            body.innerHTML = data.rows.length
+                ? data.rows.map((r, i) => `<tr><td class="text-muted">${i + 1}</td>${data.headers.map((_, ci) => `<td>${r[ci] !== undefined && r[ci] !== '' ? r[ci] : '—'}</td>`).join('')}</tr>`).join('')
+                : `<tr><td colspan="${data.headers.length + 1}" class="text-center text-muted py-4">File kosong.</td></tr>`;
         }
 
         function handleCustomSupportUpload(input) {
             if (!input.files || !input.files[0]) return;
-            const fileName = input.files[0].name;
-            const res = document.getElementById('customUploadResult');
-            res.style.display = 'block';
-            res.innerHTML = `<div class="alert alert-success py-2 px-3 mb-0" style="font-size: 12.5px;"><i class="bi bi-check-circle-fill me-2"></i><strong>${fileName}</strong> berhasil diunggah untuk <strong>${activeInputSupportName}</strong>.</div>`;
-            showToast(`File "${fileName}" berhasil diunggah`);
+            const file = input.files[0];
+            const fileName = file.name;
+            const targetName = activeInputSupportName;
+
+            if (fileName.toLowerCase().endsWith('.pdf') || typeof XLSX === 'undefined') {
+                customSupportPreviewMap[targetName] = {
+                    fileName,
+                    isPdf: true,
+                    sizeKb: Math.max(1, Math.round(file.size / 1024))
+                };
+                renderCustomSupportPreview(targetName);
+                showToast(`File "${fileName}" berhasil diunggah`);
+                input.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+                const ws = wb.Sheets[wb.SheetNames[0]];
+                const rawRows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' })
+                    .filter(r => r && r.some(c => String(c).trim() !== ''));
+                const headers = rawRows.length ? rawRows[0].map(h => String(h).trim()) : ['Data'];
+                const rows = rawRows.slice(1, 51);
+                customSupportPreviewMap[targetName] = { fileName, isPdf: false, headers, rows };
+                renderCustomSupportPreview(targetName);
+                showToast(`File "${fileName}" berhasil diunggah (${rows.length} baris di-preview)`);
+                input.value = '';
+            };
+            reader.readAsArrayBuffer(file);
         }
 
         function setInputHcMode(mode) {
