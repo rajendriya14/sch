@@ -2357,8 +2357,9 @@
                 document.getElementById(map[k][1]).style.display = (k === tab) ? 'block' : 'none';
             });
 
+            if (tab === 'revenue') renderLinesTable();
             if (tab === 'accrual') renderAccrualTab();
-            if (tab === 'input') renderHcTable();
+            if (tab === 'input') renderInputSubTabBar();
             if (tab === 'library') { renderLibFields(); renderLibraryTable(); }
         }
 
@@ -2389,9 +2390,205 @@
         }
 
         /* =========================================================
-           LINES TABLE ($ REVENUE)
+           LINES TABLE ($ REVENUE) — TERINTEGRASI DARI TAB INPUT DATA
         ========================================================= */
         const VARIANCE_OPTIONS = ['Deduction', 'Penalty', 'Shortage HC', 'Shortage Hour', 'Volume Shortage'];
+        const revenueLineOverrides = {};
+
+        function buildIntegratedRevenueLines() {
+            const pCode = PROJECTS[state.projectIndex].code;
+            const activeTabs = projectSupportMap[pCode] || [];
+            const rows = [];
+
+            const HC_MAPPING = {
+                'Total Agent Bahasa':  { item: 'Agent Bahasa - JKT (Production)', forecast: 5 * 6659045 },
+                'Total Agent English': { item: 'Agent English - JKT (Production)', forecast: 5 * 6948392 },
+                'Total Supervisor':    { item: 'SPV (Production)', forecast: 9393893 },
+                'Trainer':             { item: 'Trainer (Production)', forecast: 2 * 6985566 },
+                'Report Analyist':     { item: 'Report Analyst / MIS (Production)', forecast: 6487526 },
+                'WFM':                 { item: 'WFM (Production)', forecast: 8953127 },
+                'Manager':             { item: 'OM / Manager (Production)', forecast: 24144230 }
+            };
+
+            // 1. URUTAN PERTAMA: DATABASE HC (jika dicentang di project)
+            if (activeTabs.includes('Database HC')) {
+                HC_GROUPS.forEach(grp => {
+                    const mapInfo = HC_MAPPING[grp.subtotalLabel] || { item: grp.subtotalLabel, forecast: 0 };
+                    let sumQty = 0;
+                    let sumActual = 0;
+                    let resignNotes = [];
+                    const basePrice = grp.rows[0] ? grp.rows[0].unitPrice : 0;
+
+                    grp.rows.forEach(r => {
+                        if (r.billable) {
+                            const rate = Math.round((r.workingDays / 30) * 100) / 100;
+                            sumQty = Math.round((sumQty + rate) * 100) / 100;
+                            sumActual += rate * r.unitPrice;
+                            if (r.lastDay) resignNotes.push(`${r.name} (${r.remarks || r.lastDay})`);
+                        }
+                    });
+
+                    const key = `hc::${grp.subtotalLabel}`;
+                    const ov = revenueLineOverrides[key] || {};
+                    const qty = ov.qty !== undefined ? ov.qty : sumQty;
+                    const unitPrice = ov.unitPrice !== undefined ? ov.unitPrice : basePrice;
+                    const forecastAmount = ov.forecastAmount !== undefined ? ov.forecastAmount : mapInfo.forecast;
+                    const actualOverride = ov.qty !== undefined || ov.unitPrice !== undefined ? (qty * unitPrice) : sumActual;
+
+                    rows.push({
+                        key,
+                        category: 'Manpower (Database HC)',
+                        item: mapInfo.item,
+                        unitPrice,
+                        forecastAmount,
+                        qty,
+                        unit: 'HC',
+                        actualOverride,
+                        reason: resignNotes.length ? `Resign tengah bulan: ${resignNotes.join(', ')}` : '',
+                        varianceType: ov.varianceType || '',
+                        notes: ov.notes || ''
+                    });
+                });
+            }
+
+            // 2. TAB LAINNYA SESUAI URUTAN DI INPUT DATA
+            activeTabs.forEach(tabName => {
+                if (tabName === 'Database HC') return;
+
+                if (tabName === 'Telco') {
+                    let sumAmt = 0;
+                    telcoRows.forEach(r => { sumAmt += Number(r.amount) || 0; });
+                    const key = 'input::Telco';
+                    const ov = revenueLineOverrides[key] || {};
+                    const qty = ov.qty !== undefined ? ov.qty : telcoRows.length;
+                    const unitPrice = ov.unitPrice !== undefined ? ov.unitPrice : (qty > 0 ? Math.round(sumAmt / qty) : 0);
+                    const actualOverride = (ov.qty !== undefined || ov.unitPrice !== undefined) ? (qty * unitPrice) : sumAmt;
+                    rows.push({
+                        key,
+                        category: 'Telco',
+                        item: 'Telco CDR Usage (Input Telco)',
+                        unitPrice,
+                        forecastAmount: ov.forecastAmount !== undefined ? ov.forecastAmount : 500000,
+                        qty,
+                        unit: 'CDR',
+                        actualOverride,
+                        reason: actualOverride < 500000 ? 'Volume traffic Telco aktual di bawah PL Forecast' : '',
+                        varianceType: ov.varianceType || '',
+                        notes: ov.notes || ''
+                    });
+                } else if (tabName === 'Overtime') {
+                    let otHrs = 0, otAmt = 0;
+                    if (overtimeMode === 'attach') {
+                        otAmt = Number(document.getElementById('otCustomRekapNominal')?.value || 0);
+                        otHrs = otAmt > 0 ? 1 : 0;
+                    } else {
+                        overtimeRows.forEach(r => {
+                            if (r.status === 'Implemented') {
+                                otHrs += Number(r.hours) || 0;
+                                otAmt += Number(r.nominal) || 0;
+                            }
+                        });
+                    }
+                    const key = 'input::Overtime';
+                    const ov = revenueLineOverrides[key] || {};
+                    const qty = ov.qty !== undefined ? ov.qty : otHrs;
+                    const unitPrice = ov.unitPrice !== undefined ? ov.unitPrice : (qty > 0 ? Math.round(otAmt / qty) : 0);
+                    const actualOverride = (ov.qty !== undefined || ov.unitPrice !== undefined) ? (qty * unitPrice) : otAmt;
+                    rows.push({
+                        key,
+                        category: 'Overtime',
+                        item: 'Overtime Implemented (Input Overtime)',
+                        unitPrice,
+                        forecastAmount: ov.forecastAmount !== undefined ? ov.forecastAmount : 200000,
+                        qty,
+                        unit: 'HOURS',
+                        actualOverride,
+                        reason: actualOverride < 200000 ? 'Realisasi jam lembur lebih rendah dari PL Forecast' : '',
+                        varianceType: ov.varianceType || '',
+                        notes: ov.notes || ''
+                    });
+                } else if (tabName === 'Notice Invoice Temu') {
+                    const annAmt = temuState.annotator.kpiRatio * temuState.annotator.pricePerHour * temuState.annotator.effectiveHours;
+                    const tlAmt = temuState.tl.kpiRatio * temuState.tl.pricePerHour * temuState.tl.effectiveHours;
+                    const dedTotal = temuState.deductions.reduce((s, d) => s + (d.qty * d.amountPerCase), 0);
+                    const usdTotal = annAmt + tlAmt - dedTotal;
+                    const idrRate = getGfMonthAvg(10) || 17975.77;
+                    const idrTotal = Math.round(usdTotal * idrRate);
+                    const key = 'input::Notice Invoice Temu';
+                    const ov = revenueLineOverrides[key] || {};
+                    rows.push({
+                        key,
+                        category: 'Settlement',
+                        item: `Notice Invoice Temu ($${fmtUsd(usdTotal)})`,
+                        unitPrice: ov.unitPrice !== undefined ? ov.unitPrice : idrTotal,
+                        forecastAmount: ov.forecastAmount !== undefined ? ov.forecastAmount : Math.round(idrTotal * 1.05),
+                        qty: ov.qty !== undefined ? ov.qty : 1,
+                        unit: 'LS',
+                        reason: 'Selisih kurs & KPI ratio settlement bill',
+                        varianceType: ov.varianceType || '',
+                        notes: ov.notes || ''
+                    });
+                } else if (tabName === 'Google Finance Exchange Rate') {
+                    const avgNov = Math.round(getGfMonthAvg(10) || 17976);
+                    const key = 'input::Google Finance Exchange Rate';
+                    const ov = revenueLineOverrides[key] || {};
+                    rows.push({
+                        key,
+                        category: 'Reference Rate',
+                        item: 'Google Finance Exchange Rate (1 USD to IDR)',
+                        unitPrice: ov.unitPrice !== undefined ? ov.unitPrice : avgNov,
+                        forecastAmount: ov.forecastAmount !== undefined ? ov.forecastAmount : avgNov,
+                        qty: ov.qty !== undefined ? ov.qty : 1,
+                        unit: 'USD/IDR',
+                        reason: '',
+                        varianceType: ov.varianceType || '',
+                        notes: ov.notes || 'Kurs acuan rata-rata bulanan'
+                    });
+                } else if (SYNC_TRANSFORCE_TABS.includes(tabName)) {
+                    const key = `input::${tabName}`;
+                    const ov = revenueLineOverrides[key] || {};
+                    rows.push({
+                        key,
+                        category: 'Workforce Sync',
+                        item: `${tabName} (Sync From TransForce)`,
+                        unitPrice: ov.unitPrice !== undefined ? ov.unitPrice : 0,
+                        forecastAmount: ov.forecastAmount !== undefined ? ov.forecastAmount : 0,
+                        qty: ov.qty !== undefined ? ov.qty : 0,
+                        unit: 'UNIT',
+                        reason: '',
+                        varianceType: ov.varianceType || '',
+                        notes: ov.notes || 'Sync From TransForce (Workforce Modul)'
+                    });
+                } else {
+                    // Traffic WABA & semua Support File lainnya (Reimbursement, Allowance, BAST, dll.)
+                    const attached = customSupportPreviewMap[tabName];
+                    const rowCount = attached && attached.kind === 'excel'
+                        ? (attached.sheets[attached.sheetIdx || 0]?.rows.length || 0)
+                        : (attached ? 1 : 0);
+                    const defaultForecast = tabName === 'Traffic WABA' ? 1200000 : 0;
+                    const defaultUnitPrice = tabName === 'Traffic WABA' && rowCount > 0 ? 800 : 0;
+                    const key = `input::${tabName}`;
+                    const ov = revenueLineOverrides[key] || {};
+                    const qty = ov.qty !== undefined ? ov.qty : rowCount;
+                    const unitPrice = ov.unitPrice !== undefined ? ov.unitPrice : defaultUnitPrice;
+                    rows.push({
+                        key,
+                        category: tabName === 'Traffic WABA' ? 'Traffic WABA' : 'Additional Support',
+                        item: `${tabName}${attached ? ` (${attached.fileName})` : ''}`,
+                        unitPrice,
+                        forecastAmount: ov.forecastAmount !== undefined ? ov.forecastAmount : defaultForecast,
+                        qty,
+                        unit: tabName === 'Traffic WABA' ? 'MSG' : 'FILE',
+                        reason: (!attached && defaultForecast > 0) ? 'File Traffic WABA belum di-attach / volume aktual 0' : '',
+                        varianceType: ov.varianceType || '',
+                        notes: ov.notes || (attached ? `Attached: ${attached.fileName}` : 'Belum ada file di-attach')
+                    });
+                }
+            });
+
+            state.lines = rows;
+            return rows;
+        }
 
         function getAutoVarianceReason(row, gap) {
             if (gap === 0) return '';
@@ -2401,13 +2598,14 @@
         }
 
         function renderLinesTable() {
+            const lines = buildIntegratedRevenueLines();
             const tbody = document.getElementById('linesTableBody');
             const tfoot = document.getElementById('linesTableFoot');
             let sumForecast = 0;
             let sumActual = 0;
 
-            tbody.innerHTML = state.lines.map((row, idx) => {
-                const actual = row.unitPrice * row.qty;
+            tbody.innerHTML = lines.map((row, idx) => {
+                const actual = row.actualOverride !== undefined ? row.actualOverride : (row.unitPrice * row.qty);
                 const gap = actual - row.forecastAmount;
                 sumForecast += row.forecastAmount;
                 sumActual += actual;
@@ -2425,7 +2623,7 @@
                     : fmtIdr(row.unitPrice);
 
                 const qtyCell = state.formMode === 'edit'
-                    ? `<input type="number" step="0.5" class="tbl-inline-input" style="width:64px" value="${row.qty}" onchange="updateLine(${idx}, 'qty', Number(this.value))">`
+                    ? `<input type="number" step="0.1" class="tbl-inline-input" style="width:64px" value="${row.qty}" onchange="updateLine(${idx}, 'qty', Number(this.value))">`
                     : row.qty;
 
                 const dropdownCell = gap !== 0
@@ -2471,7 +2669,7 @@
                 </tr>
             `;
 
-            document.getElementById('linesItemCount').textContent = `${state.lines.length} items`;
+            document.getElementById('linesItemCount').textContent = `${lines.length} items`;
 
             const ppnPct = Number(state.meta.ppnPercent || 11);
             const ppnAmt = Math.round(sumActual * (ppnPct / 100));
@@ -2511,7 +2709,10 @@
         }
 
         function updateLine(idx, field, val) {
-            state.lines[idx][field] = val;
+            const row = state.lines[idx];
+            if (!row) return;
+            if (!revenueLineOverrides[row.key]) revenueLineOverrides[row.key] = {};
+            revenueLineOverrides[row.key][field] = val;
             renderLinesTable();
         }
 
@@ -2519,13 +2720,14 @@
            ACTUAL VS ACCRUAL TAB
         ========================================================= */
         function renderAccrualTab() {
+            buildIntegratedRevenueLines();
             const p = PROJECTS[state.projectIndex];
             document.getElementById('accrualProjectHeader').textContent = `[${p.code}] ${p.name} · ${state.month} ${state.year}`;
             document.getElementById('accrualCountBadge').textContent = `${state.lines.length} items`;
 
             let totalAccrual = 0, totalActual = 0, matchedCount = 0;
             const rowsHtml = state.lines.map(r => {
-                const actual = r.unitPrice * r.qty;
+                const actual = r.actualOverride !== undefined ? r.actualOverride : (r.unitPrice * r.qty);
                 const accrual = r.forecastAmount;
                 const diff = actual - accrual;
                 totalAccrual += accrual;
@@ -2603,52 +2805,52 @@
             {
                 subtotalLabel: 'Total Agent Bahasa',
                 rows: [
-                    { no: 1, nik: '2251816', name: 'Aris Vangki Arsandi', position: 'Agent', language: 'Bahasa', channel: 'Email', status: 'Active', joinDate: '05-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 6659045, billable: 0, nonBillable: 0 },
-                    { no: 2, nik: '2251827', name: 'Belinda Merlansyah Suendi', position: 'Agent', language: 'Bahasa', channel: 'Email', status: 'Active', joinDate: '05-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 6659045, billable: 0, nonBillable: 0 },
-                    { no: 3, nik: '2251809', name: 'Retno Utami', position: 'Agent', language: 'Bahasa', channel: 'Email', status: 'Active', joinDate: '05-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 6659045, billable: 0, nonBillable: 0 },
-                    { no: 4, nik: '2251805', name: 'Hanum Fausianisa', position: 'Agent', language: 'Bahasa', channel: 'Email', status: 'Active', joinDate: '05-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 6659045, billable: 0, nonBillable: 0 },
-                    { no: 5, nik: '2251812', name: 'Muhamad Fahmi Sufyanto', position: 'Agent', language: 'Bahasa', channel: 'Email', status: 'Active', joinDate: '05-Jan-26', lastDay: '27-Sep-26', remarks: 'Last Day 27-Sep-26', workingDays: 27, unitPrice: 6659045, billable: 0, nonBillable: 0 }
+                    { no: 1, nik: '2251816', name: 'Aris Vangki Arsandi', position: 'Agent', language: 'Bahasa', channel: 'Email', status: 'Active', joinDate: '05-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 6659045, billable: 1, nonBillable: 0 },
+                    { no: 2, nik: '2251827', name: 'Belinda Merlansyah Suendi', position: 'Agent', language: 'Bahasa', channel: 'Email', status: 'Active', joinDate: '05-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 6659045, billable: 1, nonBillable: 0 },
+                    { no: 3, nik: '2251809', name: 'Retno Utami', position: 'Agent', language: 'Bahasa', channel: 'Email', status: 'Active', joinDate: '05-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 6659045, billable: 1, nonBillable: 0 },
+                    { no: 4, nik: '2251805', name: 'Hanum Fausianisa', position: 'Agent', language: 'Bahasa', channel: 'Email', status: 'Active', joinDate: '05-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 6659045, billable: 1, nonBillable: 0 },
+                    { no: 5, nik: '2251812', name: 'Muhamad Fahmi Sufyanto', position: 'Agent', language: 'Bahasa', channel: 'Email', status: 'Active', joinDate: '05-Jan-26', lastDay: '27-Sep-26', remarks: 'Last Day 27-Sep-26', workingDays: 27, unitPrice: 6659045, billable: 1, nonBillable: 0 }
                 ]
             },
             {
                 subtotalLabel: 'Total Agent English',
                 rows: [
-                    { no: 1, nik: '2260084', name: 'Annisa Nur Fitriani', position: 'Agent', language: 'English', channel: 'Whatsapp', status: 'Active', joinDate: '12-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 6948392, billable: 0, nonBillable: 0 },
-                    { no: 2, nik: '2260091', name: 'Muhammad Reynaldi Hernanda', position: 'Agent', language: 'English', channel: 'Whatsapp', status: 'Active', joinDate: '12-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 6948392, billable: 0, nonBillable: 0 },
-                    { no: 3, nik: '2260082', name: 'Meilina', position: 'Agent', language: 'English', channel: 'Whatsapp', status: 'Active', joinDate: '12-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 6948392, billable: 0, nonBillable: 0 },
-                    { no: 4, nik: '2260104', name: 'Ros Anjelita Wau', position: 'Agent', language: 'English', channel: 'Whatsapp', status: 'Active', joinDate: '12-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 6948392, billable: 0, nonBillable: 0 },
-                    { no: 5, nik: '2260080', name: 'Lathifah Budi Wirastuti', position: 'Agent', language: 'English', channel: 'Whatsapp', status: 'Active', joinDate: '12-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 6948392, billable: 0, nonBillable: 0 }
+                    { no: 1, nik: '2260084', name: 'Annisa Nur Fitriani', position: 'Agent', language: 'English', channel: 'Whatsapp', status: 'Active', joinDate: '12-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 6948392, billable: 1, nonBillable: 0 },
+                    { no: 2, nik: '2260091', name: 'Muhammad Reynaldi Hernanda', position: 'Agent', language: 'English', channel: 'Whatsapp', status: 'Active', joinDate: '12-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 6948392, billable: 1, nonBillable: 0 },
+                    { no: 3, nik: '2260082', name: 'Meilina', position: 'Agent', language: 'English', channel: 'Whatsapp', status: 'Active', joinDate: '12-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 6948392, billable: 1, nonBillable: 0 },
+                    { no: 4, nik: '2260104', name: 'Ros Anjelita Wau', position: 'Agent', language: 'English', channel: 'Whatsapp', status: 'Active', joinDate: '12-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 6948392, billable: 1, nonBillable: 0 },
+                    { no: 5, nik: '2260080', name: 'Lathifah Budi Wirastuti', position: 'Agent', language: 'English', channel: 'Whatsapp', status: 'Active', joinDate: '12-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 6948392, billable: 1, nonBillable: 0 }
                 ]
             },
             {
                 subtotalLabel: 'Total Supervisor',
                 rows: [
-                    { no: 1, nik: '2200293', name: 'Chyntia Ayoe Islam Susila', position: 'Supervisor', language: 'English', channel: 'All', status: 'Active', joinDate: '01-Feb-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 9393893, billable: 0, nonBillable: 0 }
+                    { no: 1, nik: '2200293', name: 'Chyntia Ayoe Islam Susila', position: 'Supervisor', language: 'English', channel: 'All', status: 'Active', joinDate: '01-Feb-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 9393893, billable: 1, nonBillable: 0 }
                 ]
             },
             {
                 subtotalLabel: 'Trainer',
                 rows: [
-                    { no: 1, nik: '2260108', name: 'Dinda Ayu Zalshadilla', position: 'Trainer', language: 'Bahasa', channel: 'All', status: 'Active', joinDate: '12-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 6985566, billable: 0, nonBillable: 0 },
-                    { no: 1, nik: '2241980', name: 'Odystia Zuliantina', position: 'Trainer', language: 'English', channel: 'All', status: 'Active', joinDate: '12-Jan-26', lastDay: '15-Sep-26', remarks: 'Last Day 15-Sep-26', workingDays: 15, unitPrice: 6985566, billable: 0, nonBillable: 0 }
+                    { no: 1, nik: '2260108', name: 'Dinda Ayu Zalshadilla', position: 'Trainer', language: 'Bahasa', channel: 'All', status: 'Active', joinDate: '12-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 6985566, billable: 1, nonBillable: 0 },
+                    { no: 1, nik: '2241980', name: 'Odystia Zuliantina', position: 'Trainer', language: 'English', channel: 'All', status: 'Active', joinDate: '12-Jan-26', lastDay: '15-Sep-26', remarks: 'Last Day 15-Sep-26', workingDays: 15, unitPrice: 6985566, billable: 1, nonBillable: 0 }
                 ]
             },
             {
                 subtotalLabel: 'Report Analyist',
                 rows: [
-                    { no: 1, nik: '2260039', name: 'Dewi Fauziani', position: 'Report Analyist', language: 'Bahasa', channel: 'All', status: 'Active', joinDate: '05-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 6487526, billable: 0, nonBillable: 0 }
+                    { no: 1, nik: '2260039', name: 'Dewi Fauziani', position: 'Report Analyist', language: 'Bahasa', channel: 'All', status: 'Active', joinDate: '05-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 6487526, billable: 1, nonBillable: 0 }
                 ]
             },
             {
                 subtotalLabel: 'WFM',
                 rows: [
-                    { no: 1, nik: '2242796', name: 'Novi Aryani', position: 'WFM', language: 'English', channel: 'All', status: 'Active', joinDate: '05-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 8953127, billable: 0, nonBillable: 0 }
+                    { no: 1, nik: '2242796', name: 'Novi Aryani', position: 'WFM', language: 'English', channel: 'All', status: 'Active', joinDate: '05-Jan-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 8953127, billable: 1, nonBillable: 0 }
                 ]
             },
             {
                 subtotalLabel: 'Manager',
                 rows: [
-                    { no: 1, nik: '2260857', name: 'Mokhamad Munawar', position: 'Manager', language: 'English', channel: 'All', status: 'Active', joinDate: '01-Apr-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 24144230, billable: 0, nonBillable: 0 }
+                    { no: 1, nik: '2260857', name: 'Mokhamad Munawar', position: 'Manager', language: 'English', channel: 'All', status: 'Active', joinDate: '01-Apr-26', lastDay: '', remarks: '', workingDays: 30, unitPrice: 24144230, billable: 1, nonBillable: 0 }
                 ]
             }
         ];
