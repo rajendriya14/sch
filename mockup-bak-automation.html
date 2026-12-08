@@ -1642,6 +1642,100 @@
                 </div>
             </div>
 
+            <!-- SUB-TAB KHUSUS: OVERTIME (INPUT MANUAL + ATTACH FILE + PREVIEW) -->
+            <div id="inputSubPanelOvertime" style="display: none;">
+                <div class="lines-card mb-3">
+                    <div class="lines-card-header flex-wrap gap-2">
+                        <div class="lines-title-group">
+                            <span class="dot-green"></span>
+                            <span class="lines-title">Overtime</span>
+                            <span class="lines-divider">|</span>
+                            <span class="badge-items" id="otRowCountBadge">2 rows</span>
+                            <span class="badge-mode" id="otModeBadge">Input Manual</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <div class="mode-segmented">
+                                <button type="button" class="mode-seg-btn active" id="otBtnManual" onclick="setOvertimeMode('manual')">
+                                    <i class="bi bi-table"></i> Input Manual
+                                </button>
+                                <button type="button" class="mode-seg-btn" id="otBtnAttach" onclick="setOvertimeMode('attach')">
+                                    <i class="bi bi-paperclip"></i> Attach File
+                                </button>
+                            </div>
+                            <input type="file" id="otExcelInput" accept=".xlsx,.xls,.csv" style="display: none;" onchange="importOvertimeExcel(this)">
+                            <button type="button" class="btn-upload-att" id="otBtnImportExcel" style="height: 30px; font-size: 12px;" onclick="document.getElementById('otExcelInput').click()">
+                                <i class="bi bi-file-earmark-excel"></i> Import Excel
+                            </button>
+                            <button type="button" class="btn-generate-bak" id="otBtnAddRow" style="height: 30px; font-size: 12px;" onclick="addOvertimeRow()">
+                                <i class="bi bi-plus-lg"></i> Tambah Baris
+                            </button>
+                            <button type="button" class="btn-preview text-danger" id="otBtnClearFile" style="height: 30px; padding: 0 10px; font-size: 11.5px; display: none;" onclick="clearOvertimeFile()">
+                                <i class="bi bi-arrow-counterclockwise"></i> Hapus File
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Mode 1: Input Manual (Format Overtime Excel) -->
+                    <div id="otManualBox">
+                        <div class="lines-table-wrap">
+                            <table class="excel-grid-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 42px;">NO</th>
+                                        <th>NAME</th>
+                                        <th>Position</th>
+                                        <th>Channel</th>
+                                        <th>Schedule</th>
+                                        <th>Date</th>
+                                        <th>Estimate Overtime</th>
+                                        <th>Duty</th>
+                                        <th>Break</th>
+                                        <th>Total (Hours)</th>
+                                        <th>Nominal</th>
+                                        <th>Status OT</th>
+                                        <th>Remarks</th>
+                                        <th style="width: 46px;">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="otTableBody"></tbody>
+                                <tfoot id="otTableFoot"></tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Mode 2: Attach File (Untuk Project dengan Konsep OT Berbeda) -->
+                    <div id="otAttachBox" class="p-4" style="display: none;">
+                        <div class="row g-3 align-items-end mb-3">
+                            <div class="col-md-5">
+                                <label class="bak-micro-label">REKAP TOTAL NOMINAL OVERTIME (IDR) — OPSIONAL</label>
+                                <input type="number" class="bak-field-input" id="otCustomRekapNominal" placeholder="Contoh: 138000" oninput="renderOvertimePreview()">
+                            </div>
+                        </div>
+                        <div class="drop-zone" onclick="document.getElementById('otAttachInput').click()" ondragover="handleDropZoneDragOver(event, this)" ondragleave="handleDropZoneDragLeave(event, this)" ondrop="handleDropZoneDrop(event, this, handleOvertimeFileUpload)">
+                            <input type="file" id="otAttachInput" accept=".xlsx,.xls,.csv,.pdf,.ppt,.pptx,.png,.jpg,.jpeg,.webp,.gif" style="display: none;" onchange="handleOvertimeFileUpload(this)">
+                            <i class="bi bi-cloud-arrow-up text-success" style="font-size: 28px;"></i>
+                            <div class="fw-bold text-dark mt-2">Attach File Overtime (Format Custom Klien)</div>
+                            <div class="text-muted mt-1" style="font-size: 12px;">Drag &amp; drop atau klik untuk memilih file (.xlsx, .xls, .csv, .pdf, .ppt, .pptx, .png, .jpg)</div>
+                        </div>
+                        <div id="otUploadResult" class="mt-3" style="display: none;"></div>
+                    </div>
+                </div>
+
+                <!-- Preview Data Overtime -->
+                <div class="lines-card">
+                    <div class="lines-card-header">
+                        <div class="lines-title-group">
+                            <span class="dot-green"></span>
+                            <span class="lines-title">Preview Data Overtime</span>
+                            <span class="lines-divider">|</span>
+                            <span class="badge-items" id="otPreviewCountBadge">2 rows</span>
+                        </div>
+                        <span class="badge-currency" id="otPreviewBadge">IDR</span>
+                    </div>
+                    <div class="lines-table-wrap" id="otPreviewWrap"></div>
+                </div>
+            </div>
+
             <!-- SUB-TAB DINAMIS: ATTACH GAMBAR & FILE (EXCEL / PDF / PPT) + PREVIEW PER HALAMAN -->
             <div id="inputSubPanelCustom" style="display: none;">
                 <div class="lines-card mb-3">
@@ -2657,6 +2751,7 @@
             const wabaEl = document.getElementById('inputSubPanelWaba');
             const temuEl = document.getElementById('inputSubPanelTemu');
             const gfEl = document.getElementById('inputSubPanelGoogleFinance');
+            const otEl = document.getElementById('inputSubPanelOvertime');
             const customEl = document.getElementById('inputSubPanelCustom');
 
             hcEl.style.display = 'none';
@@ -2665,6 +2760,7 @@
             wabaEl.style.display = 'none';
             if (temuEl) temuEl.style.display = 'none';
             if (gfEl) gfEl.style.display = 'none';
+            if (otEl) otEl.style.display = 'none';
             customEl.style.display = 'none';
 
             if (!hasAny) return;
@@ -2680,6 +2776,9 @@
             } else if (name === 'Telco') {
                 telcoEl.style.display = 'block';
                 renderTelcoTable();
+            } else if (name === 'Overtime') {
+                if (otEl) otEl.style.display = 'block';
+                setOvertimeMode(overtimeMode);
             } else if (name === 'Notice Invoice Temu') {
                 if (temuEl) temuEl.style.display = 'block';
                 renderTemuInvoice();
@@ -4063,6 +4162,318 @@
                 input.value = '';
             };
             reader.readAsArrayBuffer(file);
+        }
+
+        /* =========================================================
+           OVERTIME (INPUT MANUAL + ATTACH FILE + PREVIEW)
+        ========================================================= */
+        let overtimeMode = 'manual';
+        let overtimeUploadedFile = null;
+        const OT_COLS = ['name', 'position', 'channel', 'schedule', 'date', 'estimate', 'duty', 'breakTime', 'hours', 'nominal', 'status', 'remarks'];
+        let overtimeRows = [
+            { name: 'Aprilia Safitri', position: 'Agent', channel: 'DAIKIN', schedule: 'P2', date: '13-Oct-26', estimate: '17:00-18:00 (Workday)', duty: '01:00', breakTime: '00:00', hours: 1, nominal: 69000, status: 'Implemented', remarks: 'OT for WA due to increase (due to less compotition)' },
+            { name: 'Elsa Bella Awalina', position: 'Agent', channel: 'DAIKIN', schedule: 'P3', date: '13-Oct-26', estimate: '17:00-19:00 (Workday)', duty: '01:00', breakTime: '00:00', hours: 1, nominal: 69000, status: 'Implemented', remarks: 'OT for Call due to increase (due to less compotition)' }
+        ];
+
+        function setOvertimeMode(mode) {
+            overtimeMode = mode;
+            const isManual = mode === 'manual';
+            document.getElementById('otBtnManual').classList.toggle('active', isManual);
+            document.getElementById('otBtnAttach').classList.toggle('active', !isManual);
+            document.getElementById('otModeBadge').textContent = isManual ? 'Input Manual' : 'Attach File';
+            document.getElementById('otManualBox').style.display = isManual ? 'block' : 'none';
+            document.getElementById('otAttachBox').style.display = isManual ? 'none' : 'block';
+            document.getElementById('otBtnImportExcel').style.display = isManual ? 'inline-flex' : 'none';
+            document.getElementById('otBtnAddRow').style.display = isManual ? 'inline-flex' : 'none';
+            document.getElementById('otBtnClearFile').style.display = (!isManual && overtimeUploadedFile) ? 'inline-flex' : 'none';
+
+            if (isManual) {
+                renderOvertimeTable();
+            } else {
+                renderOvertimePreview();
+            }
+        }
+
+        function renderOvertimeTable() {
+            const tbody = document.getElementById('otTableBody');
+            const tfoot = document.getElementById('otTableFoot');
+            if (!tbody) return;
+
+            let totalHours = 0;
+            let totalNominal = 0;
+            tbody.innerHTML = overtimeRows.map((r, i) => {
+                if (r.status === 'Implemented') {
+                    totalHours += Number(r.hours) || 0;
+                    totalNominal += Number(r.nominal) || 0;
+                }
+                return `
+                    <tr>
+                        <td class="excel-rownum">${i + 1}</td>
+                        <td><input type="text" class="excel-cell-input fw-semibold" style="min-width:140px;" value="${String(r.name || '').replace(/"/g, '&quot;')}" oninput="overtimeRows[${i}].name=this.value; renderOvertimePreview()" onpaste="handleOvertimePaste(event, ${i}, 0)"></td>
+                        <td><input type="text" class="excel-cell-input" style="width:78px;" value="${String(r.position || '').replace(/"/g, '&quot;')}" oninput="overtimeRows[${i}].position=this.value; renderOvertimePreview()" onpaste="handleOvertimePaste(event, ${i}, 1)"></td>
+                        <td><input type="text" class="excel-cell-input" style="width:82px;" value="${String(r.channel || '').replace(/"/g, '&quot;')}" oninput="overtimeRows[${i}].channel=this.value; renderOvertimePreview()" onpaste="handleOvertimePaste(event, ${i}, 2)"></td>
+                        <td><input type="text" class="excel-cell-input text-center" style="width:64px;" value="${String(r.schedule || '').replace(/"/g, '&quot;')}" oninput="overtimeRows[${i}].schedule=this.value; renderOvertimePreview()" onpaste="handleOvertimePaste(event, ${i}, 3)"></td>
+                        <td><input type="text" class="excel-cell-input text-center" style="width:92px;" value="${String(r.date || '').replace(/"/g, '&quot;')}" oninput="overtimeRows[${i}].date=this.value; renderOvertimePreview()" onpaste="handleOvertimePaste(event, ${i}, 4)"></td>
+                        <td><input type="text" class="excel-cell-input" style="min-width:155px;" value="${String(r.estimate || '').replace(/"/g, '&quot;')}" oninput="overtimeRows[${i}].estimate=this.value; renderOvertimePreview()" onpaste="handleOvertimePaste(event, ${i}, 5)"></td>
+                        <td><input type="text" class="excel-cell-input text-center" style="width:65px;" value="${String(r.duty || '').replace(/"/g, '&quot;')}" oninput="overtimeRows[${i}].duty=this.value; renderOvertimePreview()" onpaste="handleOvertimePaste(event, ${i}, 6)"></td>
+                        <td><input type="text" class="excel-cell-input text-center" style="width:65px;" value="${String(r.breakTime || '').replace(/"/g, '&quot;')}" oninput="overtimeRows[${i}].breakTime=this.value; renderOvertimePreview()" onpaste="handleOvertimePaste(event, ${i}, 7)"></td>
+                        <td><input type="number" step="any" class="excel-cell-input num" style="width:72px;" value="${r.hours}" oninput="overtimeRows[${i}].hours=Number(this.value)||0; updateOvertimeTotals(); renderOvertimePreview()" onpaste="handleOvertimePaste(event, ${i}, 8)"></td>
+                        <td><input type="number" step="any" class="excel-cell-input num" style="width:98px;" value="${r.nominal}" oninput="overtimeRows[${i}].nominal=Number(this.value)||0; updateOvertimeTotals(); renderOvertimePreview()" onpaste="handleOvertimePaste(event, ${i}, 9)"></td>
+                        <td>
+                            <select class="excel-cell-input" style="width:110px; cursor:pointer;" onchange="overtimeRows[${i}].status=this.value; updateOvertimeTotals(); renderOvertimePreview()">
+                                <option value="Implemented" ${r.status === 'Implemented' ? 'selected' : ''}>Implemented</option>
+                                <option value="Pending" ${r.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                                <option value="Cancelled" ${r.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+                            </select>
+                        </td>
+                        <td><input type="text" class="excel-cell-input" style="min-width:210px;" value="${String(r.remarks || '').replace(/"/g, '&quot;')}" oninput="overtimeRows[${i}].remarks=this.value; renderOvertimePreview()" onpaste="handleOvertimePaste(event, ${i}, 11)"></td>
+                        <td class="text-center">
+                            <button type="button" class="btn-preview text-danger border-0" style="height:26px; padding:0 6px; font-size:11px; background:transparent;" onclick="deleteOvertimeRow(${i})" title="Hapus baris">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('otRowCountBadge').textContent = `${overtimeRows.length} rows`;
+            tfoot.innerHTML = `
+                <tr>
+                    <td colspan="9" class="text-end text-muted" style="font-size:11px;">TOTAL (Implemented)</td>
+                    <td class="text-end fw-bold text-dark" id="otTotalHoursCell">${totalHours}</td>
+                    <td class="text-end fw-bold" style="color:#0F766E;" id="otTotalNomCell">Rp ${fmtIdr(totalNominal)}</td>
+                    <td colspan="3"></td>
+                </tr>
+            `;
+            renderOvertimePreview();
+        }
+
+        function updateOvertimeTotals() {
+            let th = 0, tn = 0;
+            overtimeRows.forEach(r => {
+                if (r.status === 'Implemented') {
+                    th += Number(r.hours) || 0;
+                    tn += Number(r.nominal) || 0;
+                }
+            });
+            const hEl = document.getElementById('otTotalHoursCell');
+            const nEl = document.getElementById('otTotalNomCell');
+            if (hEl) hEl.textContent = th;
+            if (nEl) nEl.textContent = 'Rp ' + fmtIdr(tn);
+        }
+
+        function renderOvertimePreview() {
+            const wrap = document.getElementById('otPreviewWrap');
+            const cntBadge = document.getElementById('otPreviewCountBadge');
+            const badge = document.getElementById('otPreviewBadge');
+            if (!wrap) return;
+
+            if (overtimeMode === 'attach') {
+                const rekap = Number(document.getElementById('otCustomRekapNominal')?.value || 0);
+                if (!overtimeUploadedFile) {
+                    cntBadge.textContent = '0 rows';
+                    badge.textContent = rekap > 0 ? `Rekap: Rp ${fmtIdr(rekap)}` : 'No File';
+                    wrap.innerHTML = `<div class="p-4 text-center text-muted" style="font-size:12px;">Belum ada file Overtime custom yang di-attach.</div>`;
+                    return;
+                }
+                badge.textContent = overtimeUploadedFile.fileName;
+                if (overtimeUploadedFile.kind === 'image') {
+                    cntBadge.textContent = '1 gambar';
+                    wrap.innerHTML = `<div class="p-4 text-center bg-light"><img src="${overtimeUploadedFile.dataUrl}" style="max-width:100%; max-height:480px; border-radius:10px; border:1px solid #E2E8F0;"></div>`;
+                } else if (overtimeUploadedFile.kind === 'excel') {
+                    cntBadge.textContent = `${overtimeUploadedFile.rows.length} rows`;
+                    wrap.innerHTML = `<table class="lines-table"><thead id="otDynHead"></thead><tbody id="otDynBody"></tbody></table>`;
+                    renderExcelPreviewTable(document.getElementById('otDynHead'), document.getElementById('otDynBody'), overtimeUploadedFile.headers, overtimeUploadedFile.rows.slice(0, 50), 0);
+                } else {
+                    cntBadge.textContent = '1 file';
+                    wrap.innerHTML = `<div class="p-4 text-center text-dark small"><strong>${overtimeUploadedFile.fileName}</strong> siap dilampirkan.${rekap > 0 ? ` Rekap Nominal: <strong>Rp ${fmtIdr(rekap)}</strong>` : ''}</div>`;
+                }
+                return;
+            }
+
+            let th = 0, tn = 0;
+            const bodyRows = overtimeRows.map((r, i) => {
+                if (r.status === 'Implemented') {
+                    th += Number(r.hours) || 0;
+                    tn += Number(r.nominal) || 0;
+                }
+                const stCls = r.status === 'Implemented' ? 'status-approved' : (r.status === 'Pending' ? 'status-review' : 'status-draft');
+                return `
+                    <tr>
+                        <td class="text-muted">${i + 1}</td>
+                        <td class="fw-semibold text-dark">${r.name || '—'}</td>
+                        <td>${r.position || '—'}</td>
+                        <td>${r.channel || '—'}</td>
+                        <td>${r.schedule || '—'}</td>
+                        <td>${r.date || '—'}</td>
+                        <td>${r.estimate || '—'}</td>
+                        <td>${r.duty || '—'}</td>
+                        <td>${r.breakTime || '—'}</td>
+                        <td class="td-num">${r.hours}</td>
+                        <td class="td-actual">Rp ${fmtIdr(r.nominal)}</td>
+                        <td><span class="status-badge ${stCls}">${r.status}</span></td>
+                        <td>${r.remarks || '—'}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            cntBadge.textContent = `${overtimeRows.length} rows`;
+            badge.textContent = `Total Implemented: Rp ${fmtIdr(tn)}`;
+            wrap.innerHTML = `
+                <table class="lines-table">
+                    <thead>
+                        <tr>
+                            <th>NO</th>
+                            <th>NAME</th>
+                            <th>Position</th>
+                            <th>Channel</th>
+                            <th>Schedule</th>
+                            <th>Date</th>
+                            <th>Estimate Overtime</th>
+                            <th>Duty</th>
+                            <th>Break</th>
+                            <th class="th-num">Total (Hours)</th>
+                            <th class="th-num">Nominal</th>
+                            <th>Status OT</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody>${bodyRows}</tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="9" class="text-end text-muted" style="font-size:11px;">TOTAL (Implemented)</td>
+                            <td class="td-num">${th}</td>
+                            <td class="td-actual">Rp ${fmtIdr(tn)}</td>
+                            <td colspan="2"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            `;
+        }
+
+        function addOvertimeRow() {
+            overtimeRows.push({ name: '', position: 'Agent', channel: '', schedule: '', date: '', estimate: '', duty: '01:00', breakTime: '00:00', hours: 1, nominal: 0, status: 'Implemented', remarks: '' });
+            renderOvertimeTable();
+        }
+
+        function deleteOvertimeRow(idx) {
+            overtimeRows.splice(idx, 1);
+            if (!overtimeRows.length) addOvertimeRow();
+            else renderOvertimeTable();
+        }
+
+        function handleOvertimePaste(e, startRow, startCol) {
+            const text = (e.clipboardData || window.clipboardData).getData('text');
+            if (!text || (!text.includes('\t') && !text.includes('\n'))) return;
+            e.preventDefault();
+            const lines = text.replace(/\r/g, '').split('\n').filter(l => l.trim() !== '');
+            if (!lines.length) return;
+            const first = lines[0].split('\t').map(s => s.trim().toUpperCase());
+            const hasNoCol = first[0] === 'NO' || first[0] === 'NO.';
+            const isHeader = hasNoCol || first[0] === 'NAME';
+            const startIdx = isHeader ? 1 : 0;
+
+            for (let i = startIdx; i < lines.length; i++) {
+                const tr = startRow + (i - startIdx);
+                while (overtimeRows.length <= tr) {
+                    overtimeRows.push({ name: '', position: '', channel: '', schedule: '', date: '', estimate: '', duty: '', breakTime: '', hours: 0, nominal: 0, status: 'Implemented', remarks: '' });
+                }
+                let cells = lines[i].split('\t');
+                if (hasNoCol) cells = cells.slice(1);
+                cells.forEach((val, cOff) => {
+                    const tc = startCol + cOff;
+                    if (tc < OT_COLS.length) {
+                        const key = OT_COLS[tc];
+                        const clean = val.trim();
+                        overtimeRows[tr][key] = (key === 'hours' || key === 'nominal') ? (Number(clean.replace(/[^0-9.-]/g, '')) || 0) : clean;
+                    }
+                });
+            }
+            renderOvertimeTable();
+            showToast('Data Overtime berhasil di-paste dari Excel');
+        }
+
+        function importOvertimeExcel(input) {
+            if (!input.files || !input.files[0]) return;
+            const file = input.files[0];
+            if (typeof XLSX === 'undefined') return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+                const ws = wb.Sheets[wb.SheetNames[0]];
+                const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' })
+                    .filter(r => r && r.some(c => String(c).trim() !== ''));
+                const parsed = [];
+                rows.forEach((cols, idx) => {
+                    const c0 = String(cols[0] || '').trim().toUpperCase();
+                    if (idx === 0 && (c0 === 'NO' || c0 === 'NO.' || c0 === 'NAME')) return;
+                    const offset = (String(cols[1] || '').trim() && /^\d+$/.test(String(cols[0] || '').trim())) ? 1 : 0;
+                    parsed.push({
+                        name: String(cols[offset] || '').trim(),
+                        position: String(cols[offset + 1] || '').trim(),
+                        channel: String(cols[offset + 2] || '').trim(),
+                        schedule: String(cols[offset + 3] || '').trim(),
+                        date: String(cols[offset + 4] || '').trim(),
+                        estimate: String(cols[offset + 5] || '').trim(),
+                        duty: String(cols[offset + 6] || '').trim(),
+                        breakTime: String(cols[offset + 7] || '').trim(),
+                        hours: Number(String(cols[offset + 8] || '0').replace(/[^0-9.-]/g, '')) || 0,
+                        nominal: Number(String(cols[offset + 9] || '0').replace(/[^0-9.-]/g, '')) || 0,
+                        status: String(cols[offset + 10] || 'Implemented').trim() || 'Implemented',
+                        remarks: String(cols[offset + 11] || '').trim()
+                    });
+                });
+                if (parsed.length) {
+                    overtimeRows = parsed;
+                    renderOvertimeTable();
+                    showToast(`${parsed.length} baris Overtime berhasil di-import`);
+                }
+                input.value = '';
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function clearOvertimeFile() {
+            overtimeUploadedFile = null;
+            const inp = document.getElementById('otAttachInput');
+            if (inp) inp.value = '';
+            document.getElementById('otUploadResult').style.display = 'none';
+            document.getElementById('otBtnClearFile').style.display = 'none';
+            renderOvertimePreview();
+            showToast('File Overtime berhasil dihapus');
+        }
+
+        function handleOvertimeFileUpload(input) {
+            if (!input.files || !input.files[0]) return;
+            const file = input.files[0];
+            const ext = file.name.split('.').pop().toLowerCase();
+            const res = document.getElementById('otUploadResult');
+            res.style.display = 'block';
+            res.innerHTML = `<div class="alert alert-success py-2 px-3 mb-0" style="font-size:12.5px;"><i class="bi bi-check-circle-fill me-2"></i><strong>${file.name}</strong> berhasil di-attach.</div>`;
+            document.getElementById('otBtnClearFile').style.display = 'inline-flex';
+
+            if (['png', 'jpg', 'jpeg', 'webp', 'gif'].includes(ext)) {
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    overtimeUploadedFile = { fileName: file.name, kind: 'image', dataUrl: ev.target.result };
+                    renderOvertimePreview();
+                };
+                reader.readAsDataURL(file);
+            } else if (['xlsx', 'xls', 'csv'].includes(ext) && typeof XLSX !== 'undefined') {
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+                    const ws = wb.Sheets[wb.SheetNames[0]];
+                    const raw = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' }).filter(r => r && r.some(c => String(c).trim() !== ''));
+                    overtimeUploadedFile = { fileName: file.name, kind: 'excel', headers: raw[0] || ['Data'], rows: raw.slice(1) };
+                    renderOvertimePreview();
+                };
+                reader.readAsArrayBuffer(file);
+            } else {
+                overtimeUploadedFile = { fileName: file.name, kind: 'file' };
+                renderOvertimePreview();
+            }
+            input.value = '';
         }
 
         /* =========================================================
