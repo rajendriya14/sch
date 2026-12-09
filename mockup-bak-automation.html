@@ -1439,6 +1439,9 @@
             <!-- Sub-Tab Input Data (Dinamis dari Additional Support File Master) -->
             <div class="top-nav-card" style="margin-bottom: 14px; padding: 8px 14px;">
                 <div class="top-nav-left" id="inputSubTabBar"></div>
+                <button type="button" class="btn-generate-bak" style="height: 32px; font-size: 12px;" onclick="submitInputDataToRevenue()" title="Submit perubahan Input Data agar terefleksi ke tab $ Revenue">
+                    <i class="bi bi-check2-circle"></i> Submit
+                </button>
             </div>
 
             <!-- SUB-TAB 1: DATABASE HC (Format Data HC Management.xlsx) -->
@@ -2937,6 +2940,12 @@
             `;
 
             showInputSupportPanel(activeInputSupportName, list.length > 0);
+        }
+
+        function submitInputDataToRevenue() {
+            renderLinesTable();
+            switchBakTab('revenue');
+            showToast('Perubahan Input Data berhasil di-submit dan di-reflect ke tab $ Revenue');
         }
 
         function switchInputDataSubTab(name) {
