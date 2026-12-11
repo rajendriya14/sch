@@ -2008,6 +2008,10 @@
                         <i class="bi bi-paperclip"></i>
                         <span>Additional Support File Master</span>
                     </button>
+                    <button type="button" class="lib-side-btn" id="libSideBtnLogic" onclick="switchLibSubMenu('logic')">
+                        <i class="bi bi-cpu"></i>
+                        <span>Logic Additional Support File Master</span>
+                    </button>
                 </aside>
 
                 <!-- Right Content -->
@@ -2182,6 +2186,52 @@
                                         </tr>
                                     </thead>
                                     <tbody id="supportMasterBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sub-Menu 3: Logic Additional Support File Master -->
+                    <div id="libSubPanelLogic" style="display: none;">
+                        <div class="bak-card">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                                <div>
+                                    <span class="bak-micro-label">QUOTATION &amp; RULE ENGINE · BACKEND CORRELATION</span>
+                                    <h5 class="fw-bold mb-1 text-dark">Logic Additional Support File Master</h5>
+                                    <p class="text-muted mb-0" style="font-size: 12px;">Upload gambar/PDF Quotation per Project untuk menyusun <strong>Uraian Logic</strong> lengkap. Klik <strong>YES</strong> pada Validasi untuk menjalankan logic langsung ke Backend &amp; tab <strong>Input Data</strong>.</p>
+                                </div>
+                                <span class="badge-items" id="logicActiveCountBadge">1 aktif di Backend</span>
+                            </div>
+                        </div>
+
+                        <div class="lines-card">
+                            <div class="lines-card-header">
+                                <div class="lines-title-group">
+                                    <span class="dot-green"></span>
+                                    <span class="lines-title">Master Logic Quotation per Project</span>
+                                    <span class="lines-divider">|</span>
+                                    <span class="badge-items" id="logicRowCountBadge">4 projects</span>
+                                </div>
+                                <span class="badge-currency">IF YES RUN TO BACKEND</span>
+                            </div>
+                            <div class="lines-table-wrap">
+                                <table class="excel-grid-table" style="min-width: 1050px;">
+                                    <thead>
+                                        <tr>
+                                            <th rowspan="2" style="width: 210px; vertical-align: middle;">Project</th>
+                                            <th style="width: 185px; background: #14532D; color: #FFFFFF; text-align: center; font-size: 11px;">Tombol</th>
+                                            <th style="background: #F1F5F9; color: #334155; text-align: center; font-size: 11px;">Uraian</th>
+                                            <th style="width: 155px; background: #14532D; color: #FFFFFF; text-align: center; font-size: 11px;">Tombol</th>
+                                            <th style="width: 220px; background: #FEF08A; color: #713F12; text-align: center; font-size: 11px;">Process</th>
+                                        </tr>
+                                        <tr>
+                                            <th style="background: #166534; color: #FFFFFF; text-align: center;">Upload</th>
+                                            <th style="background: #F8FAFC; color: #0F172A; text-align: left;">"Uraian Logic" (Detail Spesifikasi Backend)</th>
+                                            <th style="background: #166534; color: #FFFFFF; text-align: center;">Validasi YES/NO</th>
+                                            <th style="background: #FDE047; color: #713F12; text-align: center;">IF YES RUN TO BACKEND</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="logicMasterBody"></tbody>
                                 </table>
                             </div>
                         </div>
@@ -4128,9 +4178,200 @@
         function switchLibSubMenu(sub) {
             document.getElementById('libSideBtnCorespondent').classList.toggle('active', sub === 'corespondent');
             document.getElementById('libSideBtnSupport').classList.toggle('active', sub === 'support');
+            document.getElementById('libSideBtnLogic').classList.toggle('active', sub === 'logic');
             document.getElementById('libSubPanelCorespondent').style.display = sub === 'corespondent' ? 'block' : 'none';
             document.getElementById('libSubPanelSupport').style.display = sub === 'support' ? 'block' : 'none';
+            document.getElementById('libSubPanelLogic').style.display = sub === 'logic' ? 'block' : 'none';
             if (sub === 'support') renderSupportMasterTable();
+            if (sub === 'logic') renderLogicMasterTable();
+        }
+
+        const projectLogicMaster = {
+            '031102': {
+                fileName: 'Quotation_WABA_Panasonic_2026_Rev1.jpg',
+                fileUrl: '',
+                uraian: [
+                    '[RULE WABA QUOTATION — PANASONIC 2026]',
+                    '1. Setup & Integration WABA TransCXP (OTC) | Category: Manual | Unit Price: Rp 7.500.000 | Qty: 1 | Amount: Qty * Unit Price',
+                    '2. Discount (OTC) | Category: Manual | Unit Price: -Rp 1.000.000 | Qty: 1 | Amount: -Rp 1.000.000',
+                    '3. Monthly Dedicated Server cost | Category: Manual | Unit Price: Rp 1.750.000 | Qty: 1 | Amount: Qty * Unit Price',
+                    '4. WhatsApp - Marketing / delivered message (minimum 1000 traffic) | Category: Marketing (OUTBOUND: Category=MARKETING, Status=delivered/read) | Unit Price: Rp 800 | Min Qty: 1000 | Formula: MAX(1000, raw_count) * 800',
+                    '5. WhatsApp Utility / delivered message (minimum 1000 traffic) | Category: Utility (OUTBOUND: Category=UTILITY, Status=delivered/read) | Unit Price: Rp 500 | Min Qty: 1000 | Formula: MAX(1000, raw_count) * 500',
+                    '6. WhatsApp Authentication / delivered message | Category: Authentication (OUTBOUND: Category=AUTHENTICATION, Status=delivered/read) | Unit Price: Rp 500 | Min Qty: 0 (charge as usage) | Formula: raw_count * 500',
+                    '7. WhatsApp Service Inbound (minimum 1000 traffic) | Category: Service (INBOUND: Status=received / 1-sheet Category=SERVICE) | Unit Price: Rp 50 | Min Qty: 1000 | Formula: MAX(1000, raw_count) * 50'
+                ].join('\n'),
+                validation: 'YES',
+                backendSyncedAt: 'Synced (Active)',
+                rules: [
+                    { item: 'Setup & Integration WABA TransCXP with Scheduler system PGI (5 Mandays)', category: 'manual', unitPrice: 7500000, qty: 1 },
+                    { item: 'Discount', category: 'manual', unitPrice: -1000000, qty: 1 },
+                    { item: 'Monthly Dedicated Server cost', category: 'manual', unitPrice: 1750000, qty: 1 },
+                    { item: 'WhatsApp - Marketing / delivered message (minimum 1000 traffic)', category: 'marketing', unitPrice: 800, qty: 1000 },
+                    { item: 'WhatsApp Utility / delivered message (minimum 1000 traffic)', category: 'utility', unitPrice: 500, qty: 1000 },
+                    { item: 'WhatsApp Authentication / delivered message', category: 'authentication', unitPrice: 500, qty: 0 },
+                    { item: 'WhatsApp Service Inbound (minimum 1000 traffic)', category: 'service', unitPrice: 50, qty: 1000 }
+                ]
+            },
+            '039301': { fileName: '', fileUrl: '', uraian: '', validation: '', backendSyncedAt: '', rules: [] },
+            '033106': { fileName: '', fileUrl: '', uraian: '', validation: '', backendSyncedAt: '', rules: [] },
+            '022988': { fileName: '', fileUrl: '', uraian: '', validation: '', backendSyncedAt: '', rules: [] }
+        };
+
+        function buildDraftUraianFromQuotation(pObj, fileName) {
+            return [
+                `[DRAFT LOGIC QUOTATION — ${pObj.name.toUpperCase()}]`,
+                `Source File: ${fileName}`,
+                `1. Setup / Dedicated Cost | Category: Manual | Unit Price: sesuai Quotation | Qty: 1 | Amount: Qty * Unit Price`,
+                `2. WhatsApp - Marketing / delivered message (minimum 1000 traffic) | Category: Marketing (OUTBOUND: Category=MARKETING, Status=delivered/read) | Unit Price: Rp 800 | Min Qty: 1000 | Formula: MAX(1000, raw_count) * Unit Price`,
+                `3. WhatsApp Utility / delivered message (minimum 1000 traffic) | Category: Utility (OUTBOUND: Category=UTILITY, Status=delivered/read) | Unit Price: Rp 500 | Min Qty: 1000 | Formula: MAX(1000, raw_count) * Unit Price`,
+                `4. WhatsApp Authentication / delivered message | Category: Authentication (OUTBOUND: Category=AUTHENTICATION, Status=delivered/read) | Unit Price: Rp 500 | Min Qty: 0 (charge as usage) | Formula: raw_count * Unit Price`,
+                `5. WhatsApp Service Inbound (minimum 1000 traffic) | Category: Service (INBOUND: Status=received / 1-sheet Category=SERVICE) | Unit Price: Rp 50 | Min Qty: 1000 | Formula: MAX(1000, raw_count) * Unit Price`,
+                `Note: Silakan edit uraian di atas jika nominal/minimum berbeda sebelum klik Validasi YES.`
+            ].join('\n');
+        }
+
+        function parseRulesFromUraian(uraianText) {
+            const lines = String(uraianText || '').split(/\r?\n/).filter(l => /^\s*\d+\./.test(l));
+            const parsed = [];
+            lines.forEach(line => {
+                const clean = line.replace(/^\s*\d+\.\s*/, '');
+                const parts = clean.split('|').map(s => s.trim());
+                const itemName = parts[0] || 'Item Quotation';
+                const catPart = (parts.find(p => /^Category:/i.test(p)) || '').toLowerCase();
+                let category = detectWabaCategoryFromText(itemName) || 'manual';
+                if (catPart.includes('marketing')) category = 'marketing';
+                else if (catPart.includes('utility')) category = 'utility';
+                else if (catPart.includes('authentication')) category = 'authentication';
+                else if (catPart.includes('service')) category = 'service';
+                else if (catPart.includes('manual')) category = 'manual';
+
+                const pricePart = parts.find(p => /^Unit Price:/i.test(p)) || '';
+                const pm = pricePart.match(/-?\s*(?:Rp)?\s*([\d.,]+)/i);
+                let unitPrice = 0;
+                if (pm) {
+                    const rawNum = Number(pm[1].replace(/[.,]/g, '')) || 0;
+                    unitPrice = /-/.test(pricePart) ? -rawNum : rawNum;
+                }
+                const qtyPart = parts.find(p => /^Qty:/i.test(p)) || '';
+                const qm = qtyPart.match(/([\d.,]+)/);
+                const minQ = detectWabaMinQtyFromText(itemName) || (qm ? Number(qm[1].replace(/[.,]/g, '')) : 1);
+                parsed.push({
+                    item: itemName,
+                    category,
+                    categorySource: detectWabaCategoryFromText(itemName) ? 'auto' : 'manual',
+                    unitPrice,
+                    qty: minQ || 0,
+                    rawCount: 0,
+                    detectedMin: detectWabaMinQtyFromText(itemName),
+                    isAuto: category !== 'manual'
+                });
+            });
+            return parsed;
+        }
+
+        function handleLogicQuotationUpload(pCode, input) {
+            if (!input.files || !input.files[0]) return;
+            const file = input.files[0];
+            const pObj = PROJECTS.find(p => p.code === pCode) || { code: pCode, name: pCode };
+            const entry = projectLogicMaster[pCode] || (projectLogicMaster[pCode] = { fileName: '', fileUrl: '', uraian: '', validation: '', backendSyncedAt: '', rules: [] });
+            entry.fileName = file.name;
+            if (/^image\//i.test(file.type)) {
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    entry.fileUrl = ev.target.result;
+                    if (!entry.uraian.trim()) entry.uraian = buildDraftUraianFromQuotation(pObj, file.name);
+                    entry.validation = '';
+                    entry.backendSyncedAt = '';
+                    renderLogicMasterTable();
+                };
+                reader.readAsDataURL(file);
+            } else {
+                entry.fileUrl = '';
+                if (!entry.uraian.trim()) entry.uraian = buildDraftUraianFromQuotation(pObj, file.name);
+                entry.validation = '';
+                entry.backendSyncedAt = '';
+                renderLogicMasterTable();
+            }
+            showToast(`Quotation "${file.name}" di-upload untuk [${pCode}]. Silakan cek Uraian Logic lalu klik Validasi YES/NO.`);
+            input.value = '';
+        }
+
+        function validateProjectLogic(pCode, decision) {
+            const entry = projectLogicMaster[pCode];
+            if (!entry) return;
+            if (decision === 'YES' && !entry.uraian.trim()) {
+                showToast('Upload Quotation atau isi Uraian Logic terlebih dahulu sebelum klik YES');
+                return;
+            }
+            entry.validation = decision;
+            if (decision === 'YES') {
+                const parsed = parseRulesFromUraian(entry.uraian);
+                if (parsed.length) entry.rules = parsed;
+                const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                entry.backendSyncedAt = `Synced @ ${nowStr}`;
+                const activeProject = PROJECTS[state.projectIndex];
+                if (activeProject && activeProject.code === pCode && entry.rules.length) {
+                    wabaQuoteRows = entry.rules.map(r => ({ ...r }));
+                    syncWabaQtyFromRaw();
+                    renderWabaTable();
+                }
+                showToast(`Validasi YES: Logic [${pCode}] langsung dijalankan ke Backend & Input Data!`);
+            } else {
+                entry.backendSyncedAt = 'Hold (Rejected)';
+                showToast(`Validasi NO: Logic [${pCode}] ditahan, silakan revisi Uraian Logic.`);
+            }
+            renderLogicMasterTable();
+        }
+
+        function renderLogicMasterTable() {
+            const tbody = document.getElementById('logicMasterBody');
+            if (!tbody) return;
+            let activeCount = 0;
+            tbody.innerHTML = PROJECTS.map(p => {
+                const entry = projectLogicMaster[p.code] || { fileName: '', fileUrl: '', uraian: '', validation: '', backendSyncedAt: '', rules: [] };
+                if (entry.validation === 'YES') activeCount++;
+                const isYes = entry.validation === 'YES';
+                const isNo = entry.validation === 'NO';
+                const processHtml = isYes
+                    ? `<div class="status-badge status-approved mb-1"><i class="bi bi-check-circle-fill me-1"></i>RUN TO BACKEND</div><div style="font-size:10.5px; color:#0F766E; font-weight:600;">${entry.backendSyncedAt || 'Active'} (${entry.rules.length} rules)</div>`
+                    : (isNo
+                        ? `<div class="status-badge" style="background:#FEE2E2; color:#B91C1C;"><i class="bi bi-x-circle-fill me-1"></i>HOLD / REVISI</div>`
+                        : `<div class="status-badge status-draft">Menunggu Validasi</div>`);
+
+                return `
+                    <tr>
+                        <td style="vertical-align: top; padding: 10px 12px;">
+                            <div class="fw-bold text-dark" style="font-size:12.5px;">[${p.code}]</div>
+                            <div class="text-muted" style="font-size:11.5px;">${p.name}</div>
+                        </td>
+                        <td style="vertical-align: top; padding: 10px; text-align: center;">
+                            <input type="file" id="logicFile_${p.code}" accept="image/*,.pdf" style="display:none;" onchange="handleLogicQuotationUpload('${p.code}', this)">
+                            <button type="button" class="btn-outline-soft w-100 mb-1" style="height:30px; font-size:11.5px;" onclick="document.getElementById('logicFile_${p.code}').click()">
+                                <i class="bi bi-upload me-1"></i>Upload Quotation
+                            </button>
+                            ${entry.fileName ? `<div style="font-size:10.5px; color:#0F766E; word-break:break-word;"><i class="bi bi-file-earmark-image me-1"></i>${entry.fileName}</div>` : `<div class="text-muted" style="font-size:10.5px;">Belum ada file</div>`}
+                            ${entry.fileUrl ? `<img src="${entry.fileUrl}" alt="Preview" style="margin-top:6px; max-width:100%; max-height:70px; border-radius:6px; border:1px solid #E2E8F0; object-fit:cover;">` : ''}
+                        </td>
+                        <td style="vertical-align: top; padding: 8px;">
+                            <textarea class="excel-cell-input" rows="5" style="width:100%; min-width:380px; font-size:11.5px; line-height:1.45; white-space:pre-wrap; resize:vertical;" placeholder="Upload Quotation untuk generate draft Uraian Logic atau ketik spesifikasi lengkap backend di sini..." oninput="projectLogicMaster['${p.code}'].uraian=this.value">${entry.uraian || ''}</textarea>
+                        </td>
+                        <td style="vertical-align: top; padding: 10px; text-align: center;">
+                            <div class="d-flex gap-1 justify-content-center">
+                                <button type="button" class="btn btn-sm ${isYes ? 'btn-success' : 'btn-outline-success'}" style="font-size:11px; font-weight:700; min-width:56px;" onclick="validateProjectLogic('${p.code}', 'YES')">YES</button>
+                                <button type="button" class="btn btn-sm ${isNo ? 'btn-danger' : 'btn-outline-danger'}" style="font-size:11px; font-weight:700; min-width:56px;" onclick="validateProjectLogic('${p.code}', 'NO')">NO</button>
+                            </div>
+                        </td>
+                        <td style="vertical-align: top; padding: 10px; text-align: center; background: ${isYes ? '#F0FDF4' : '#FFFBEB'};">
+                            ${processHtml}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            const cntBadge = document.getElementById('logicActiveCountBadge');
+            if (cntBadge) cntBadge.textContent = `${activeCount} aktif di Backend`;
+            const rowBadge = document.getElementById('logicRowCountBadge');
+            if (rowBadge) rowBadge.textContent = `${PROJECTS.length} projects`;
         }
 
         function renderSupportMasterTable() {
