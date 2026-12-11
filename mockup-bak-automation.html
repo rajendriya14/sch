@@ -4434,8 +4434,9 @@
                     if (ta) ta.value = entry.uraian;
                 });
                 entry.uraian = buildUraianFromOcrText(pObj, file.name, text);
+                syncLogicChecklistFromUraian(pCode);
                 renderLogicMasterTable();
-                showToast(`OCR selesai! Uraian Logic & Terms & Conditions [${pCode}] siap dicek.`);
+                showToast(`OCR selesai! Uraian Logic & Checklist [${pCode}] siap dipilih.`);
             } catch (err) {
                 entry.uraian = `Gagal membaca gambar otomatis (${err?.message || 'OCR error'}). Silakan ketik/edit manual Uraian Logic untuk "${file.name}".`;
                 renderLogicMasterTable();
@@ -4481,10 +4482,82 @@
                     qty: initQty,
                     rawCount: 0,
                     detectedMin: parsedMinQty,
-                    isAuto: category !== 'manual'
+                    isAuto: category !== 'manual',
+                    selected: true
                 });
             });
             return parsed;
+        }
+
+        function syncLogicChecklistFromUraian(pCode) {
+            const entry = projectLogicMaster[pCode];
+            if (!entry) return;
+            const prevSelectedMap = {};
+            (entry.rules || []).forEach(r => {
+                prevSelectedMap[String(r.item || '').toLowerCase()] = r.selected !== false;
+            });
+            const parsed = parseRulesFromUraian(entry.uraian);
+            parsed.forEach(r => {
+                const key = String(r.item || '').toLowerCase();
+                r.selected = Object.prototype.hasOwnProperty.call(prevSelectedMap, key) ? prevSelectedMap[key] : true;
+            });
+            entry.rules = parsed;
+            const box = document.getElementById(`logicChecklist_${pCode}`);
+            if (box) box.innerHTML = buildLogicChecklistHtml(pCode, entry);
+        }
+
+        function toggleLogicRuleSelection(pCode, idx, checked) {
+            const entry = projectLogicMaster[pCode];
+            if (!entry || !entry.rules || !entry.rules[idx]) return;
+            entry.rules[idx].selected = !!checked;
+            const box = document.getElementById(`logicChecklist_${pCode}`);
+            if (box) box.innerHTML = buildLogicChecklistHtml(pCode, entry);
+        }
+
+        function toggleAllLogicRules(pCode, checked) {
+            const entry = projectLogicMaster[pCode];
+            if (!entry || !entry.rules) return;
+            entry.rules.forEach(r => { r.selected = !!checked; });
+            const box = document.getElementById(`logicChecklist_${pCode}`);
+            if (box) box.innerHTML = buildLogicChecklistHtml(pCode, entry);
+        }
+
+        function buildLogicChecklistHtml(pCode, entry) {
+            const rules = entry.rules || [];
+            if (!rules.length) {
+                return `<div class="text-muted" style="font-size:10.5px; padding:4px 2px;">Belum ada daftar item logic terbaca untuk dipilih.</div>`;
+            }
+            const selectedCount = rules.filter(r => r.selected !== false).length;
+            const allChecked = selectedCount === rules.length;
+            return `
+                <div style="border:1px solid #CBD5E1; border-radius:6px; background:#F8FAFC; padding:6px 8px; margin-top:6px;">
+                    <div class="d-flex justify-content-between align-items-center mb-1" style="font-size:10.5px;">
+                        <label class="d-flex align-items-center gap-1 fw-bold text-dark mb-0" style="cursor:pointer;">
+                            <input type="checkbox" ${allChecked ? 'checked' : ''} onchange="toggleAllLogicRules('${pCode}', this.checked)">
+                            <span>Pilih Logic untuk Di-Push (${selectedCount}/${rules.length})</span>
+                        </label>
+                    </div>
+                    <div style="max-height:145px; overflow-y:auto; display:flex; flex-direction:column; gap:4px;">
+                        ${rules.map((r, ri) => {
+                            const isChk = r.selected !== false;
+                            const priceTxt = r.unitPrice < 0 ? `-Rp ${fmtIdr(Math.abs(r.unitPrice))}` : `Rp ${fmtIdr(r.unitPrice)}`;
+                            const minTxt = r.detectedMin > 0 ? `Min ${fmtIdr(r.detectedMin)}` : (r.category !== 'manual' ? 'As usage' : `Qty ${fmtIdr(r.qty)}`);
+                            return `
+                                <label class="d-flex align-items-start gap-2 px-2 py-1 rounded mb-0" style="background:${isChk ? '#FFFFFF' : '#F1F5F9'}; border:1px solid ${isChk ? '#99F6E4' : '#E2E8F0'}; cursor:pointer; font-size:11px; opacity:${isChk ? '1' : '0.65'};">
+                                    <input type="checkbox" style="margin-top:2px;" ${isChk ? 'checked' : ''} onchange="toggleLogicRuleSelection('${pCode}', ${ri}, this.checked)">
+                                    <div style="flex:1; line-height:1.3;">
+                                        <div class="fw-semibold text-dark">${String(r.item || '').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
+                                        <div class="text-muted" style="font-size:10px;">
+                                            <span style="color:#0F766E; font-weight:600;">${String(r.category || 'manual').toUpperCase()}</span>
+                                            &bull; ${priceTxt} &bull; ${minTxt}
+                                        </div>
+                                    </div>
+                                </label>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
         }
 
         function handleLogicQuotationUpload(pCode, input) {
@@ -4519,17 +4592,23 @@
             }
             entry.validation = decision;
             if (decision === 'YES') {
-                const parsed = parseRulesFromUraian(entry.uraian);
-                if (parsed.length) entry.rules = parsed;
+                syncLogicChecklistFromUraian(pCode);
+                const selectedRules = (entry.rules || []).filter(r => r.selected !== false);
+                if (!selectedRules.length) {
+                    entry.validation = '';
+                    showToast('Pilih minimal 1 item logic pada checklist sebelum klik YES!');
+                    renderLogicMasterTable();
+                    return;
+                }
                 const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
                 entry.backendSyncedAt = `Synced @ ${nowStr}`;
                 const activeProject = PROJECTS[state.projectIndex];
-                if (activeProject && activeProject.code === pCode && entry.rules.length) {
-                    wabaQuoteRows = entry.rules.map(r => ({ ...r }));
+                if (activeProject && activeProject.code === pCode) {
+                    wabaQuoteRows = selectedRules.map(r => ({ ...r }));
                     syncWabaQtyFromRaw();
                     renderWabaTable();
                 }
-                showToast(`Validasi YES: Logic [${pCode}] langsung dijalankan ke Backend & Input Data!`);
+                showToast(`Validasi YES: ${selectedRules.length} item logic [${pCode}] langsung di-push ke Backend & Input Data!`);
             } else {
                 entry.backendSyncedAt = 'Hold (Rejected)';
                 showToast(`Validasi NO: Logic [${pCode}] ditahan, silakan revisi Uraian Logic.`);
@@ -4565,8 +4644,9 @@
                 if (entry.validation === 'YES') activeCount++;
                 const isYes = entry.validation === 'YES';
                 const isNo = entry.validation === 'NO';
+                const activeRuleCount = (entry.rules || []).filter(r => r.selected !== false).length;
                 const processHtml = isYes
-                    ? `<div class="status-badge status-approved mb-1"><i class="bi bi-check-circle-fill me-1"></i>RUN TO BACKEND</div><div style="font-size:10.5px; color:#0F766E; font-weight:600;">${entry.backendSyncedAt || 'Active'} (${entry.rules.length} rules)</div>`
+                    ? `<div class="status-badge status-approved mb-1"><i class="bi bi-check-circle-fill me-1"></i>RUN TO BACKEND</div><div style="font-size:10.5px; color:#0F766E; font-weight:600;">${entry.backendSyncedAt || 'Active'} (${activeRuleCount} rules)</div>`
                     : (isNo
                         ? `<div class="status-badge" style="background:#FEE2E2; color:#B91C1C;"><i class="bi bi-x-circle-fill me-1"></i>HOLD / REVISI</div>`
                         : `<div class="status-badge status-draft">Menunggu Validasi</div>`);
@@ -4591,7 +4671,8 @@
                             ${entry.fileUrl ? `<img src="${entry.fileUrl}" alt="Preview" style="margin-top:6px; max-width:100%; max-height:70px; border-radius:6px; border:1px solid #E2E8F0; object-fit:cover;">` : ''}
                         </td>
                         <td style="vertical-align: top; padding: 8px;">
-                            <textarea id="logicUraian_${p.code}" class="excel-cell-input" rows="7" style="width:100%; min-width:380px; height:auto; min-height:150px; padding:8px 10px; font-size:11.5px; line-height:1.5; white-space:pre-wrap; resize:vertical; border:1px solid #E2E8F0; border-radius:6px; background:#FFFFFF;" placeholder="Upload Quotation untuk membaca otomatis isi &amp; Terms &amp; Conditions gambar..." oninput="projectLogicMaster['${p.code}'].uraian=this.value">${String(entry.uraian || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</textarea>
+                            <textarea id="logicUraian_${p.code}" class="excel-cell-input" rows="7" style="width:100%; min-width:380px; height:auto; min-height:150px; padding:8px 10px; font-size:11.5px; line-height:1.5; white-space:pre-wrap; resize:vertical; border:1px solid #E2E8F0; border-radius:6px; background:#FFFFFF;" placeholder="Upload Quotation untuk membaca otomatis isi &amp; Terms &amp; Conditions gambar..." oninput="projectLogicMaster['${p.code}'].uraian=this.value; syncLogicChecklistFromUraian('${p.code}')">${String(entry.uraian || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</textarea>
+                            <div id="logicChecklist_${p.code}">${buildLogicChecklistHtml(p.code, entry)}</div>
                         </td>
                         <td style="vertical-align: top; padding: 10px; text-align: center;">
                             <div class="d-flex gap-1 justify-content-center">
