@@ -1603,7 +1603,8 @@
                                     <th style="text-align: left;">Item List</th>
                                     <th style="width: 235px;">Logic Hitung Qty (Tanpa Pivot)</th>
                                     <th style="width: 135px;">Unit Price</th>
-                                    <th style="width: 115px;">Qty</th>
+                                    <th style="width: 100px;">Min Qty</th>
+                                    <th style="width: 145px;">Qty</th>
                                     <th style="width: 150px;">Amount</th>
                                     <th style="width: 46px;">Aksi</th>
                                 </tr>
@@ -3512,13 +3513,13 @@
         ];
 
         let wabaQuoteRows = [
-            { item: 'Setup & Integration WABA TransCXP with Scheduler system PGI (5 Mandays)', rule: 'manual', unitPrice: 7500000, qty: 1 },
-            { item: 'Discount', rule: 'manual', unitPrice: -1000000, qty: 1 },
-            { item: 'Monthly Dedicated Server cost', rule: 'manual', unitPrice: 1750000, qty: 1 },
-            { item: 'WhatsApp - Marketing / delivered message', rule: 'OUTBOUND|Category|MARKETING', unitPrice: 800, qty: 2 },
-            { item: 'WhatsApp Utility / delivered message', rule: 'OUTBOUND|Category|UTILITY', unitPrice: 500, qty: 1 },
-            { item: 'WhatsApp Authentication / delivered message', rule: 'OUTBOUND|Category|AUTHENTICATION', unitPrice: 500, qty: 1 },
-            { item: 'WhatsApp Service Inbound', rule: 'INBOUND|Status|received', unitPrice: 50, qty: 2 }
+            { item: 'Setup & Integration WABA TransCXP with Scheduler system PGI (5 Mandays)', rule: 'manual', unitPrice: 7500000, minQty: 0, qty: 1, rawCount: 1 },
+            { item: 'Discount', rule: 'manual', unitPrice: -1000000, minQty: 0, qty: 1, rawCount: 1 },
+            { item: 'Monthly Dedicated Server cost', rule: 'manual', unitPrice: 1750000, minQty: 0, qty: 1, rawCount: 1 },
+            { item: 'WhatsApp - Marketing / delivered message', rule: 'OUTBOUND|Category|MARKETING', unitPrice: 800, minQty: 1000, qty: 1000, rawCount: 2 },
+            { item: 'WhatsApp Utility / delivered message', rule: 'OUTBOUND|Category|UTILITY', unitPrice: 500, minQty: 1000, qty: 1000, rawCount: 1 },
+            { item: 'WhatsApp Authentication / delivered message', rule: 'OUTBOUND|Category|AUTHENTICATION', unitPrice: 500, minQty: 0, qty: 1, rawCount: 1 },
+            { item: 'WhatsApp Service Inbound', rule: 'INBOUND|Status|received', unitPrice: 50, minQty: 1000, qty: 1000, rawCount: 2 }
         ];
 
         let activeWabaSheet = 'OUTBOUND';
@@ -3544,10 +3545,26 @@
         // Helper kompatibilitas untuk buildIntegratedRevenueLines
         const wabaRawRows = { get length() { return (wabaSheets.OUTBOUND?.rows.length || 0) + (wabaSheets.INBOUND?.rows.length || 0); } };
 
+        function resolveWabaSheet(targetType) {
+            if (wabaSheets[targetType]) return wabaSheets[targetType];
+            // Deteksi otomatis berdasarkan struktur kolom jika nama sheet di Excel bukan OUTBOUND / INBOUND
+            const keys = Object.keys(wabaSheets);
+            for (const k of keys) {
+                const hdrs = (wabaSheets[k].headers || []).map(h => String(h || '').trim().toLowerCase());
+                if (targetType === 'OUTBOUND' && (hdrs.includes('category') || hdrs.includes('broadcast name') || hdrs.includes('template name'))) {
+                    return wabaSheets[k];
+                }
+                if (targetType === 'INBOUND' && (hdrs.includes('event type') || hdrs.includes('billing session id'))) {
+                    return wabaSheets[k];
+                }
+            }
+            return null;
+        }
+
         function evaluateWabaRule(rule) {
             if (!rule || rule === 'manual') return null;
             const [sheetName, colName, targetVal] = rule.split('|');
-            const sh = wabaSheets[sheetName];
+            const sh = resolveWabaSheet(sheetName);
             if (!sh) return 0;
 
             if (colName === 'ALL') return sh.rows.length;
@@ -3573,7 +3590,11 @@
         function syncWabaQtyFromRaw() {
             wabaQuoteRows.forEach(q => {
                 const res = evaluateWabaRule(q.rule);
-                if (res !== null) q.qty = res;
+                if (res !== null) {
+                    q.rawCount = res;
+                    const minQ = Number(q.minQty) || 0;
+                    q.qty = minQ > 0 ? Math.max(minQ, res) : res;
+                }
             });
         }
 
@@ -3598,6 +3619,10 @@
                 const amt = (Number(r.unitPrice) || 0) * (Number(r.qty) || 0);
                 grandTotal += amt;
                 const amtColor = amt < 0 ? '#DC2626' : '#0F766E';
+                const isMinApplied = r.rule !== 'manual' && (Number(r.minQty) || 0) > 0 && (Number(r.rawCount) || 0) < (Number(r.minQty) || 0);
+                const qtyHint = isMinApplied
+                    ? `<div style="font-size: 9.5px; color: #B45309; padding: 0 6px 2px; text-align: right; line-height: 1.1;">Raw: ${fmtIdr(r.rawCount || 0)} &rarr; Min ${fmtIdr(r.minQty)}</div>`
+                    : '';
                 return `
                     <tr>
                         <td class="excel-rownum">${i + 1}</td>
@@ -3608,7 +3633,11 @@
                             </select>
                         </td>
                         <td><input type="number" step="any" class="excel-cell-input num" value="${r.unitPrice}" oninput="wabaQuoteRows[${i}].unitPrice=Number(this.value)||0; updateWabaQuoteTotals(${i})"></td>
-                        <td><input type="number" step="any" class="excel-cell-input num" value="${r.qty}" oninput="wabaQuoteRows[${i}].qty=Number(this.value)||0; updateWabaQuoteTotals(${i})"></td>
+                        <td><input type="number" step="any" class="excel-cell-input num" value="${r.minQty || 0}" oninput="wabaQuoteRows[${i}].minQty=Number(this.value)||0; syncWabaQtyFromRaw(); renderWabaQuoteTable();"></td>
+                        <td>
+                            <input type="number" step="any" class="excel-cell-input num" value="${r.qty}" oninput="wabaQuoteRows[${i}].qty=Number(this.value)||0; updateWabaQuoteTotals(${i})">
+                            ${qtyHint}
+                        </td>
                         <td class="text-end px-2 fw-bold" style="color:${amtColor};" id="wabaQuoteAmt_${i}">${fmtIdr(amt)}</td>
                         <td class="text-center">
                             <button type="button" class="btn-preview text-danger border-0" style="height:26px; padding:0 6px; font-size:11px; background:transparent;" onclick="deleteWabaQuoteRow(${i})" title="Hapus item">
@@ -3622,7 +3651,7 @@
             document.getElementById('wabaQuoteCountBadge').textContent = `${wabaQuoteRows.length} items`;
             tfoot.innerHTML = `
                 <tr>
-                    <td colspan="5" class="text-end text-muted" style="font-size:11px; letter-spacing:0.5px;">TOTAL WABA (IDR)</td>
+                    <td colspan="6" class="text-end text-muted" style="font-size:11px; letter-spacing:0.5px;">TOTAL WABA (IDR)</td>
                     <td class="text-end fw-bold" style="color:#0F766E;" id="wabaQuoteGrandCell">Rp ${fmtIdr(grandTotal)}</td>
                     <td></td>
                 </tr>
@@ -3645,7 +3674,7 @@
         }
 
         function addWabaQuoteRow() {
-            wabaQuoteRows.push({ item: '', rule: 'manual', unitPrice: 0, qty: 1 });
+            wabaQuoteRows.push({ item: '', rule: 'manual', unitPrice: 0, minQty: 0, qty: 1, rawCount: 1 });
             renderWabaQuoteTable();
         }
 
