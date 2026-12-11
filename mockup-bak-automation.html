@@ -1577,58 +1577,81 @@
                 </div>
             </div>
 
-            <!-- SUB-TAB 3: TRAFFIC WABA (UPLOAD FILE + PREVIEW SESUAI FORMAT EXCEL) -->
+            <!-- SUB-TAB 3: TRAFFIC WABA (QUOTATION SUMMARY + RAW DATA INPUT/PASTE/EXCEL) -->
             <div id="inputSubPanelWaba" style="display: none;">
+                <!-- Bagian 1: Format Quotation / Pricing Summary -->
                 <div class="lines-card mb-3">
-                    <div class="lines-card-header">
+                    <div class="lines-card-header flex-wrap gap-2">
                         <div class="lines-title-group">
                             <span class="dot-green"></span>
-                            <span class="lines-title">Traffic WABA</span>
+                            <span class="lines-title">Traffic WABA — Quotation &amp; Summary</span>
                             <span class="lines-divider">|</span>
-                            <span class="badge-items">Upload File</span>
+                            <span class="badge-items" id="wabaQuoteCountBadge">7 items</span>
                         </div>
                         <div class="d-flex align-items-center gap-2">
-                            <button type="button" class="btn-preview text-danger" id="btnClearWabaFile" style="height: 28px; padding: 0 10px; font-size: 11.5px; display: none;" onclick="clearWabaFile()" title="Hapus file yang sudah di-attach">
-                                <i class="bi bi-arrow-counterclockwise"></i> Hapus File
+                            <button type="button" class="btn-generate-bak" style="height: 30px; font-size: 12px;" onclick="addWabaQuoteRow()">
+                                <i class="bi bi-plus-lg"></i> Tambah Item
                             </button>
-                            <span class="badge-currency">Excel / CSV</span>
+                            <span class="badge-currency">IDR</span>
                         </div>
                     </div>
-                    <div class="p-4">
-                        <div class="drop-zone" onclick="document.getElementById('wabaExcelInput').click()" ondragover="handleDropZoneDragOver(event, this)" ondragleave="handleDropZoneDragLeave(event, this)" ondrop="handleDropZoneDrop(event, this, handleWabaExcelUpload)">
-                            <input type="file" id="wabaExcelInput" accept=".xlsx,.xls,.csv" style="display: none;" onchange="handleWabaExcelUpload(this)">
-                            <i class="bi bi-cloud-arrow-up text-success" style="font-size: 28px;"></i>
-                            <div class="fw-bold text-dark mt-2">Upload File Excel Traffic WABA</div>
-                            <div class="text-muted mt-1" style="font-size: 12px;">Format kolom pada Preview akan otomatis mengikuti urutan data di dalam file Excel (.xlsx, .xls, .csv)</div>
-                        </div>
-                        <div id="wabaUploadResult" class="mt-3" style="display: none;"></div>
+                    <div class="lines-table-wrap">
+                        <table class="excel-grid-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 46px;">No</th>
+                                    <th style="text-align: left;">Item List</th>
+                                    <th style="width: 145px;">Auto Map Category</th>
+                                    <th style="width: 135px;">Unit Price</th>
+                                    <th style="width: 115px;">Qty</th>
+                                    <th style="width: 150px;">Amount</th>
+                                    <th style="width: 46px;">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="wabaQuoteBody"></tbody>
+                            <tfoot id="wabaQuoteFoot"></tfoot>
+                        </table>
                     </div>
                 </div>
 
-                <!-- Preview Data Traffic WABA (Kolom Dinamis sesuai Excel) -->
+                <!-- Bagian 2: Raw Data Traffic WABA (Input Manual / Ctrl+V Paste / Import Excel) -->
                 <div class="lines-card">
-                    <div class="lines-card-header">
+                    <div class="lines-card-header flex-wrap gap-2">
                         <div class="lines-title-group">
                             <span class="dot-green"></span>
-                            <span class="lines-title">Preview Data Traffic WABA</span>
+                            <span class="lines-title">Raw Data Traffic WABA</span>
                             <span class="lines-divider">|</span>
-                            <span class="badge-items" id="wabaPreviewCountBadge">0 rows</span>
+                            <span class="badge-items" id="wabaRawCountBadge">4 rows</span>
+                            <span class="badge-mode">Auto-hitung Qty Delivered/Read per Category</span>
                         </div>
-                        <span class="badge-currency" id="wabaPreviewFileBadge">No File</span>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <input type="file" id="wabaExcelInput" accept=".xlsx,.xls,.csv" style="display: none;" onchange="importWabaRawExcel(this)">
+                            <button type="button" class="btn-upload-att" style="height: 30px; font-size: 12px;" onclick="document.getElementById('wabaExcelInput').click()">
+                                <i class="bi bi-file-earmark-excel"></i> Import Excel
+                            </button>
+                            <button type="button" class="btn-generate-bak" style="height: 30px; font-size: 12px;" onclick="addWabaRawRow()">
+                                <i class="bi bi-plus-lg"></i> Tambah Baris
+                            </button>
+                            <button type="button" class="btn-preview text-danger" style="height: 30px; padding: 0 10px; font-size: 11.5px;" onclick="clearWabaRawRows()" title="Kosongkan raw data">
+                                <i class="bi bi-arrow-counterclockwise"></i> Reset
+                            </button>
+                        </div>
                     </div>
                     <div class="lines-table-wrap">
-                        <table class="lines-table">
-                            <thead id="wabaPreviewHead">
+                        <table class="excel-grid-table">
+                            <thead>
                                 <tr>
-                                    <th style="width: 50px;">No.</th>
-                                    <th>Kolom Data (Mengikuti Excel)</th>
+                                    <th style="width: 46px;">No</th>
+                                    <th>Whatsapp</th>
+                                    <th>Message ID</th>
+                                    <th>Status</th>
+                                    <th>Type</th>
+                                    <th>Category</th>
+                                    <th>Template name</th>
+                                    <th style="width: 46px;">Aksi</th>
                                 </tr>
                             </thead>
-                            <tbody id="wabaPreviewBody">
-                                <tr>
-                                    <td colspan="2" class="text-center text-muted py-4" style="font-size: 12px;">Belum ada file yang diunggah. Upload file Excel Traffic WABA di atas untuk melihat preview.</td>
-                                </tr>
-                            </tbody>
+                            <tbody id="wabaRawBody"></tbody>
                         </table>
                     </div>
                 </div>
@@ -2562,8 +2585,29 @@
                         varianceType: ov.varianceType || '',
                         notes: ov.notes || 'Sync From TransForce (Workforce Modul)'
                     });
+                } else if (tabName === 'Traffic WABA') {
+                    const wabaTot = wabaQuoteRows.reduce((s, r) => s + ((Number(r.unitPrice) || 0) * (Number(r.qty) || 0)), 0);
+                    const key = 'input::Traffic WABA';
+                    const ov = revenueLineOverrides[key] || {};
+                    const defaultForecast = 9600000;
+                    const actualOverride = (ov.qty !== undefined || ov.unitPrice !== undefined)
+                        ? ((ov.qty !== undefined ? ov.qty : 1) * (ov.unitPrice !== undefined ? ov.unitPrice : wabaTot))
+                        : wabaTot;
+                    rows.push({
+                        key,
+                        category: 'Traffic WABA',
+                        item: 'WABA API & Set Up Cost (Input Traffic WABA)',
+                        unitPrice: ov.unitPrice !== undefined ? ov.unitPrice : wabaTot,
+                        forecastAmount: ov.forecastAmount !== undefined ? ov.forecastAmount : defaultForecast,
+                        qty: ov.qty !== undefined ? ov.qty : 1,
+                        unit: 'LS',
+                        actualOverride,
+                        reason: actualOverride < defaultForecast ? 'Selisih volume pesan delivered WABA vs PL Forecast' : '',
+                        varianceType: ov.varianceType || '',
+                        notes: ov.notes || `${wabaQuoteRows.length} item quotation (${wabaRawRows.length} raw log)`
+                    });
                 } else {
-                    // Traffic WABA & semua Support File lainnya (Reimbursement, Allowance, BAST, dll.)
+                    // Semua Support File lainnya (Reimbursement, Allowance, BAST, dll.)
                     const attached = customSupportPreviewMap[tabName];
                     const rowCount = attached && attached.kind === 'excel'
                         ? (attached.sheets[attached.sheetIdx || 0]?.rows.length || 0)
@@ -2987,6 +3031,9 @@
             } else if (name === 'Telco') {
                 telcoEl.style.display = 'block';
                 renderTelcoTable();
+            } else if (name === 'Traffic WABA') {
+                wabaEl.style.display = 'block';
+                renderWabaTable();
             } else if (name === 'Overtime') {
                 if (otEl) otEl.style.display = 'block';
                 setOvertimeMode(overtimeMode);
@@ -3464,65 +3511,218 @@
             reader.readAsArrayBuffer(file);
         }
 
-        let wabaUploadedData = null;
+        const WABA_CATS = ['Manual', 'Marketing', 'Utility', 'Authentication', 'Service'];
+        const WABA_RAW_COLS = ['whatsapp', 'messageId', 'status', 'type', 'category', 'templateName'];
 
-        function clearWabaFile() {
-            wabaUploadedData = null;
-            const inp = document.getElementById('wabaExcelInput');
-            if (inp) inp.value = '';
-            renderWabaTable();
-            showToast('File Traffic WABA berhasil dihapus');
+        let wabaQuoteRows = [
+            { item: 'Setup & Integration WABA TransCXP with Scheduler system PGI (5 Mandays)', mapCat: 'Manual', unitPrice: 7500000, qty: 1 },
+            { item: 'Discount', mapCat: 'Manual', unitPrice: -1000000, qty: 1 },
+            { item: 'Monthly Dedicated Server cost', mapCat: 'Manual', unitPrice: 1750000, qty: 1 },
+            { item: 'WhatsApp - Marketing / delivered message', mapCat: 'Marketing', unitPrice: 800, qty: 1 },
+            { item: 'WhatsApp Utility / delivered message', mapCat: 'Utility', unitPrice: 500, qty: 1 },
+            { item: 'WhatsApp Authentication / delivered message', mapCat: 'Authentication', unitPrice: 500, qty: 0 },
+            { item: 'WhatsApp Service Inbound', mapCat: 'Service', unitPrice: 50, qty: 2 }
+        ];
+
+        let wabaRawRows = [
+            { whatsapp: '6287781942376', messageId: 'wamid.HBgNNjI4Nzc4MTk0MjM3Ng==', status: 'Read', type: 'Text', category: 'Service', templateName: '-' },
+            { whatsapp: '6281361223396', messageId: 'wamid.HBgNNjI4MTM2MTIyMzM5Ng==', status: 'Read', type: 'Template', category: 'Utility', templateName: 'cancel_schedule_activity_jje' },
+            { whatsapp: '6285780270242', messageId: 'wamid.HBgNNjI4NTc4MDI3MDI0Mg==', status: 'Delivered', type: 'Text', category: 'Service', templateName: '-' },
+            { whatsapp: '6281244332250', messageId: 'wamid.HBgNNjI4MTI0NDMzMjI1MA==', status: 'Delivered', type: 'Template', category: 'Marketing', templateName: 'promo_monthly_update' }
+        ];
+
+        function syncWabaQtyFromRaw() {
+            const counts = { Marketing: 0, Utility: 0, Authentication: 0, Service: 0 };
+            wabaRawRows.forEach(r => {
+                const st = String(r.status || '').trim().toLowerCase();
+                if (st === 'delivered' || st === 'read') {
+                    const cat = String(r.category || '').trim().toLowerCase();
+                    if (cat.includes('marketing')) counts.Marketing++;
+                    else if (cat.includes('utility')) counts.Utility++;
+                    else if (cat.includes('auth')) counts.Authentication++;
+                    else if (cat.includes('service')) counts.Service++;
+                }
+            });
+            wabaQuoteRows.forEach(q => {
+                if (q.mapCat !== 'Manual' && counts[q.mapCat] !== undefined) {
+                    q.qty = counts[q.mapCat];
+                }
+            });
         }
 
         function renderWabaTable() {
-            const head = document.getElementById('wabaPreviewHead');
-            const body = document.getElementById('wabaPreviewBody');
-            const cntBadge = document.getElementById('wabaPreviewCountBadge');
-            const fileBadge = document.getElementById('wabaPreviewFileBadge');
-            const res = document.getElementById('wabaUploadResult');
-            const clearBtn = document.getElementById('btnClearWabaFile');
-            if (!body) return;
-
-            if (!wabaUploadedData) {
-                if (clearBtn) clearBtn.style.display = 'none';
-                if (res) res.style.display = 'none';
-                if (cntBadge) cntBadge.textContent = '0 rows';
-                if (fileBadge) fileBadge.textContent = 'No File';
-                head.innerHTML = '<tr><th style="width: 50px;">No.</th><th>Kolom Data (Mengikuti Excel)</th></tr>';
-                body.innerHTML = '<tr><td colspan="2" class="text-center text-muted py-4" style="font-size: 12px;">Belum ada file yang diunggah. Upload file Excel Traffic WABA di atas untuk melihat preview.</td></tr>';
-                return;
-            }
-
-            if (clearBtn) clearBtn.style.display = 'inline-flex';
-
-            if (res) {
-                res.style.display = 'block';
-                res.innerHTML = `<div class="alert alert-success py-2 px-3 mb-0" style="font-size: 12.5px;"><i class="bi bi-check-circle-fill me-2"></i><strong>${wabaUploadedData.fileName}</strong> berhasil diunggah (${wabaUploadedData.rows.length} baris).</div>`;
-            }
-            if (cntBadge) cntBadge.textContent = `${wabaUploadedData.rows.length} rows`;
-            if (fileBadge) fileBadge.textContent = wabaUploadedData.fileName;
-
-            renderExcelPreviewTable(head, body, wabaUploadedData.headers, wabaUploadedData.rows);
+            renderWabaQuoteTable();
+            renderWabaRawTable();
         }
 
-        function handleWabaExcelUpload(input) {
+        function renderWabaQuoteTable() {
+            const tbody = document.getElementById('wabaQuoteBody');
+            const tfoot = document.getElementById('wabaQuoteFoot');
+            if (!tbody) return;
+
+            let grandTotal = 0;
+            tbody.innerHTML = wabaQuoteRows.map((r, i) => {
+                const amt = (Number(r.unitPrice) || 0) * (Number(r.qty) || 0);
+                grandTotal += amt;
+                const amtColor = amt < 0 ? '#DC2626' : '#0F766E';
+                return `
+                    <tr>
+                        <td class="excel-rownum">${i + 1}</td>
+                        <td><input type="text" class="excel-cell-input fw-semibold" style="min-width:290px;" value="${String(r.item || '').replace(/"/g, '&quot;')}" placeholder="Nama item quotation..." oninput="wabaQuoteRows[${i}].item=this.value"></td>
+                        <td>
+                            <select class="excel-cell-input" style="cursor:pointer;" onchange="wabaQuoteRows[${i}].mapCat=this.value; syncWabaQtyFromRaw(); renderWabaQuoteTable();">
+                                ${WABA_CATS.map(c => `<option value="${c}" ${r.mapCat === c ? 'selected' : ''}>${c === 'Manual' ? 'Manual Qty' : 'Auto: ' + c}</option>`).join('')}
+                            </select>
+                        </td>
+                        <td><input type="number" step="any" class="excel-cell-input num" value="${r.unitPrice}" oninput="wabaQuoteRows[${i}].unitPrice=Number(this.value)||0; updateWabaQuoteTotals(${i})"></td>
+                        <td><input type="number" step="any" class="excel-cell-input num" value="${r.qty}" oninput="wabaQuoteRows[${i}].qty=Number(this.value)||0; updateWabaQuoteTotals(${i})"></td>
+                        <td class="text-end px-2 fw-bold" style="color:${amtColor};" id="wabaQuoteAmt_${i}">${fmtIdr(amt)}</td>
+                        <td class="text-center">
+                            <button type="button" class="btn-preview text-danger border-0" style="height:26px; padding:0 6px; font-size:11px; background:transparent;" onclick="deleteWabaQuoteRow(${i})" title="Hapus item">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('wabaQuoteCountBadge').textContent = `${wabaQuoteRows.length} items`;
+            tfoot.innerHTML = `
+                <tr>
+                    <td colspan="5" class="text-end text-muted" style="font-size:11px; letter-spacing:0.5px;">TOTAL WABA (IDR)</td>
+                    <td class="text-end fw-bold" style="color:#0F766E;" id="wabaQuoteGrandCell">Rp ${fmtIdr(grandTotal)}</td>
+                    <td></td>
+                </tr>
+            `;
+        }
+
+        function updateWabaQuoteTotals(idx) {
+            const r = wabaQuoteRows[idx];
+            if (r) {
+                const amt = (Number(r.unitPrice) || 0) * (Number(r.qty) || 0);
+                const cell = document.getElementById(`wabaQuoteAmt_${idx}`);
+                if (cell) {
+                    cell.textContent = fmtIdr(amt);
+                    cell.style.color = amt < 0 ? '#DC2626' : '#0F766E';
+                }
+            }
+            const grand = wabaQuoteRows.reduce((s, x) => s + ((Number(x.unitPrice) || 0) * (Number(x.qty) || 0)), 0);
+            const gEl = document.getElementById('wabaQuoteGrandCell');
+            if (gEl) gEl.textContent = 'Rp ' + fmtIdr(grand);
+        }
+
+        function addWabaQuoteRow() {
+            wabaQuoteRows.push({ item: '', mapCat: 'Manual', unitPrice: 0, qty: 1 });
+            renderWabaQuoteTable();
+        }
+
+        function deleteWabaQuoteRow(idx) {
+            wabaQuoteRows.splice(idx, 1);
+            if (!wabaQuoteRows.length) addWabaQuoteRow();
+            else renderWabaQuoteTable();
+        }
+
+        function renderWabaRawTable() {
+            const tbody = document.getElementById('wabaRawBody');
+            if (!tbody) return;
+            tbody.innerHTML = wabaRawRows.map((r, i) => `
+                <tr>
+                    <td class="excel-rownum">${i + 1}</td>
+                    <td><input type="text" class="excel-cell-input font-monospace" style="min-width:125px;" value="${String(r.whatsapp || '').replace(/"/g, '&quot;')}" oninput="wabaRawRows[${i}].whatsapp=this.value" onpaste="handleWabaRawPaste(event, ${i}, 0)"></td>
+                    <td><input type="text" class="excel-cell-input font-monospace" style="min-width:210px;" value="${String(r.messageId || '').replace(/"/g, '&quot;')}" oninput="wabaRawRows[${i}].messageId=this.value" onpaste="handleWabaRawPaste(event, ${i}, 1)"></td>
+                    <td><input type="text" class="excel-cell-input" style="width:95px;" value="${String(r.status || '').replace(/"/g, '&quot;')}" oninput="wabaRawRows[${i}].status=this.value; syncWabaQtyFromRaw(); renderWabaQuoteTable();" onpaste="handleWabaRawPaste(event, ${i}, 2)"></td>
+                    <td><input type="text" class="excel-cell-input" style="width:90px;" value="${String(r.type || '').replace(/"/g, '&quot;')}" oninput="wabaRawRows[${i}].type=this.value" onpaste="handleWabaRawPaste(event, ${i}, 3)"></td>
+                    <td><input type="text" class="excel-cell-input" style="width:115px;" value="${String(r.category || '').replace(/"/g, '&quot;')}" oninput="wabaRawRows[${i}].category=this.value; syncWabaQtyFromRaw(); renderWabaQuoteTable();" onpaste="handleWabaRawPaste(event, ${i}, 4)"></td>
+                    <td><input type="text" class="excel-cell-input" style="min-width:170px;" value="${String(r.templateName || '').replace(/"/g, '&quot;')}" oninput="wabaRawRows[${i}].templateName=this.value" onpaste="handleWabaRawPaste(event, ${i}, 5)"></td>
+                    <td class="text-center">
+                        <button type="button" class="btn-preview text-danger border-0" style="height:26px; padding:0 6px; font-size:11px; background:transparent;" onclick="deleteWabaRawRow(${i})" title="Hapus baris">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+            document.getElementById('wabaRawCountBadge').textContent = `${wabaRawRows.length} rows`;
+        }
+
+        function addWabaRawRow() {
+            wabaRawRows.push({ whatsapp: '', messageId: '', status: 'Delivered', type: 'Template', category: 'Marketing', templateName: '' });
+            syncWabaQtyFromRaw();
+            renderWabaTable();
+        }
+
+        function deleteWabaRawRow(idx) {
+            wabaRawRows.splice(idx, 1);
+            syncWabaQtyFromRaw();
+            renderWabaTable();
+        }
+
+        function clearWabaRawRows() {
+            wabaRawRows = [];
+            syncWabaQtyFromRaw();
+            renderWabaTable();
+            showToast('Raw data Traffic WABA dikosongkan');
+        }
+
+        function handleWabaRawPaste(e, startRow, startCol) {
+            const text = (e.clipboardData || window.clipboardData).getData('text');
+            if (!text || (!text.includes('\t') && !text.includes('\n'))) return;
+            e.preventDefault();
+            const lines = text.replace(/\r/g, '').split('\n').filter(l => l.trim() !== '');
+            if (!lines.length) return;
+            const first = lines[0].split('\t').map(s => s.trim().toUpperCase());
+            const hasNoCol = first[0] === 'NO' || first[0] === 'NO.';
+            const isHeader = hasNoCol || first[0] === 'WHATSAPP';
+            const startIdx = isHeader ? 1 : 0;
+
+            for (let i = startIdx; i < lines.length; i++) {
+                const tr = startRow + (i - startIdx);
+                while (wabaRawRows.length <= tr) {
+                    wabaRawRows.push({ whatsapp: '', messageId: '', status: '', type: '', category: '', templateName: '' });
+                }
+                let cells = lines[i].split('\t');
+                if (hasNoCol) cells = cells.slice(1);
+                cells.forEach((val, cOff) => {
+                    const tc = startCol + cOff;
+                    if (tc < WABA_RAW_COLS.length) {
+                        wabaRawRows[tr][WABA_RAW_COLS[tc]] = val.trim();
+                    }
+                });
+            }
+            syncWabaQtyFromRaw();
+            renderWabaTable();
+            showToast('Raw data Traffic WABA berhasil di-paste dari Excel & Qty otomatis terupdate');
+        }
+
+        function importWabaRawExcel(input) {
             if (!input.files || !input.files[0]) return;
             const file = input.files[0];
-            if (typeof XLSX === 'undefined') {
-                showToast('Library Excel belum termuat');
-                return;
-            }
+            if (typeof XLSX === 'undefined') return;
             const reader = new FileReader();
             reader.onload = function(ev) {
                 const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
                 const ws = wb.Sheets[wb.SheetNames[0]];
-                const rawRows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' })
+                const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' })
                     .filter(r => r && r.some(c => String(c).trim() !== ''));
-                const headers = rawRows.length ? rawRows[0].map(h => String(h).trim()) : ['Data'];
-                const rows = rawRows.slice(1);
-                wabaUploadedData = { fileName: file.name, headers, rows };
-                renderWabaTable();
-                showToast(`File "${file.name}" berhasil diunggah (${rows.length} baris)`);
+                const parsed = [];
+                rows.forEach((cols, idx) => {
+                    const c0 = String(cols[0] || '').trim().toUpperCase();
+                    if (idx === 0 && (c0 === 'NO' || c0 === 'NO.' || c0 === 'WHATSAPP')) return;
+                    const offset = (String(cols[1] || '').trim() && /^\d+$/.test(String(cols[0] || '').trim())) ? 1 : 0;
+                    parsed.push({
+                        whatsapp: String(cols[offset] || '').trim(),
+                        messageId: String(cols[offset + 1] || '').trim(),
+                        status: String(cols[offset + 2] || '').trim(),
+                        type: String(cols[offset + 3] || '').trim(),
+                        category: String(cols[offset + 4] || '').trim(),
+                        templateName: String(cols[offset + 5] || '').trim()
+                    });
+                });
+                if (parsed.length) {
+                    wabaRawRows = parsed;
+                    syncWabaQtyFromRaw();
+                    renderWabaTable();
+                    showToast(`${parsed.length} baris dari "${file.name}" di-import & Qty otomatis terhitung`);
+                }
                 input.value = '';
             };
             reader.readAsArrayBuffer(file);
