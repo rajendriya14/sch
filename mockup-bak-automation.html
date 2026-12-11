@@ -13,6 +13,7 @@
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <style>
         :root {
             --brand-wine: #8B1528;
@@ -4218,17 +4219,228 @@
             '022988': { fileName: '', fileUrl: '', uraian: '', validation: '', backendSyncedAt: '', rules: [] }
         };
 
-        function buildDraftUraianFromQuotation(pObj, fileName) {
-            return [
-                `[DRAFT LOGIC QUOTATION — ${pObj.name.toUpperCase()}]`,
-                `Source File: ${fileName}`,
-                `1. Setup / Dedicated Cost | Category: Manual | Unit Price: Rp 1.750.000 | Qty: 1 | Amount: Qty * Unit Price`,
-                `2. WhatsApp - Marketing / delivered message (minimum 1000 traffic) | Category: Marketing (OUTBOUND: Category=MARKETING, Status=delivered/read) | Unit Price: Rp 800 | Min Qty: 1000 | Formula: MAX(1000, raw_count) * Unit Price`,
-                `3. WhatsApp Utility / delivered message (minimum 1000 traffic) | Category: Utility (OUTBOUND: Category=UTILITY, Status=delivered/read) | Unit Price: Rp 500 | Min Qty: 1000 | Formula: MAX(1000, raw_count) * Unit Price`,
-                `4. WhatsApp Authentication / delivered message | Category: Authentication (OUTBOUND: Category=AUTHENTICATION, Status=delivered/read) | Unit Price: Rp 500 | Min Qty: 0 (charge as usage) | Formula: raw_count * Unit Price`,
-                `5. WhatsApp Service Inbound (minimum 1000 traffic) | Category: Service (INBOUND: Status=received / 1-sheet Category=SERVICE) | Unit Price: Rp 50 | Min Qty: 1000 | Formula: MAX(1000, raw_count) * Unit Price`,
-                `Note: Silakan edit nominal / Min Qty di atas sesuai Quotation sebelum klik Validasi YES.`
-            ].join('\n');
+        function parseOcrNumber(token) {
+            if (!token) return null;
+            const neg = /^-/.test(token.trim());
+            const digits = token.replace(/[^0-9]/g, '');
+            if (!digits) return null;
+            const n = Number(digits);
+            return neg ? -n : n;
+        }
+
+        function buildUraianFromOcrText(pObj, fileName, ocrText) {
+            const rawLines = String(ocrText || '')
+                .split(/\r?\n/)
+                .map(l => l.replace(/\s+/g, ' ').trim())
+                .filter(Boolean);
+
+            const titleLine = rawLines.find(l => /^title\s*:/i.test(l)) || '';
+            const refLine = rawLines.find(l => /^ref\s*no\s*:/i.test(l)) || '';
+            const itemRules = [];
+            const termsList = [];
+            let inTermsSection = false;
+
+            for (let idx = 0; idx < rawLines.length; idx++) {
+                const line = rawLines[idx];
+                const low = line.toLowerCase();
+
+                if (/^(terms\s*&?\s*conditions?|term\s*&?\s*condition|syarat\s*&?\s*ketentuan|notes?\s*:|catatan\s*:)/i.test(line)) {
+                    inTermsSection = true;
+                    termsList.push(line);
+                    continue;
+                }
+                if (inTermsSection) {
+                    termsList.push(line);
+                    continue;
+                }
+
+                // Deteksi baris syarat/ketentuan di luar section khusus
+                if (/^(if exceed|minimum|min\s*rp|total\s+waba|note:|validity|payment|ppn|tax|exclude|include)/i.test(low)) {
+                    termsList.push(line);
+                    // Jika "if exceed" merujuk ke item sebelumnya, kaitkan ke rule terakhir
+                    if (/if exceed/i.test(low) && itemRules.length) {
+                        const prev = itemRules[itemRules.length - 1];
+                        if (!prev.note) prev.note = line;
+                        else prev.note += '; ' + line;
+                    }
+                    continue;
+                }
+
+                // Skip header tabel & metadata umum
+                if (/^(no\b|unit price|qty\b|amount\b|quotation|attn:|from:|date\s*:|ref\s*no|title\s*:|currency)/i.test(low)) {
+                    continue;
+                }
+
+                // Cari angka harga/qty di baris item
+                const hasChargeAsUsage = /charge\s+as\s+usage/i.test(low);
+                const numTokens = line.match(/-?\d{1,3}(?:[.,]\d{3})+|-?\d+/g) || [];
+                const isKnownItem = /(setup|integration|discount|server|marketing|utility|authentication|auth|inbound|service|overtime|telco|mandays)/i.test(low);
+
+                if ((numTokens.length >= 1 && isKnownItem) || numTokens.length >= 2) {
+                    // Bersihkan prefix huruf/angka tabel (mis. "a ", "b ", "1 ")
+                    let itemName = line
+                        .replace(/^(?:[a-e]|\d+)\s+(?=[A-Za-z])/i, '')
+                        .replace(/\s+charge\s+as\s+usage.*$/i, '')
+                        .replace(/\s+-?\d{1,3}(?:[.,]\d{3})*(?:\s+-?\d{1,3}(?:[.,]\d{3})*){0,3}\s*$/, '')
+                        .trim();
+                    if (!itemName) itemName = line;
+
+                    // Cek apakah baris berikutnya adalah "If exceed..." atau detail lanjutan
+                    let extraNote = '';
+                    if (idx + 1 < rawLines.length && /^if exceed/i.test(rawLines[idx + 1])) {
+                        extraNote = rawLines[idx + 1];
+                        termsList.push(rawLines[idx + 1]);
+                        idx++;
+                    }
+
+                    const nums = numTokens.map(parseOcrNumber).filter(n => n !== null);
+                    let unitPrice = nums.length ? nums[0] : 0;
+                    let qtyVal = 1;
+                    let minQty = 0;
+
+                    if (hasChargeAsUsage) {
+                        qtyVal = 0;
+                        minQty = 0;
+                        extraNote = extraNote ? `${extraNote}; Charge as usage` : 'Charge as usage (tanpa minimum)';
+                    } else if (nums.length >= 3) {
+                        unitPrice = nums[0];
+                        qtyVal = Math.abs(nums[1]);
+                    } else if (nums.length === 2) {
+                        unitPrice = nums[0];
+                        qtyVal = Math.abs(nums[1]);
+                    }
+
+                    const cat = detectWabaCategoryFromText(itemName) || 'manual';
+                    const textMin = detectWabaMinQtyFromText(itemName + ' ' + extraNote);
+                    if (textMin > 0) {
+                        minQty = textMin;
+                    } else if (cat !== 'manual' && !hasChargeAsUsage && qtyVal >= 100) {
+                        // Pada Quotation WABA, Qty 1.000 + "If exceed..." menandakan minimum 1000
+                        minQty = qtyVal;
+                        if (!/minimum/i.test(itemName)) itemName += ` (minimum ${minQty} traffic)`;
+                    }
+
+                    itemRules.push({
+                        item: itemName,
+                        category: cat,
+                        unitPrice,
+                        qty: hasChargeAsUsage ? 0 : (minQty || qtyVal || 1),
+                        minQty,
+                        chargeAsUsage: hasChargeAsUsage,
+                        note: extraNote
+                    });
+                }
+            }
+
+            const out = [
+                `[HASIL BACA GAMBAR QUOTATION (OCR) — ${pObj.name.toUpperCase()}]`,
+                `Source File: ${fileName}`
+            ];
+            if (refLine) out.push(refLine);
+            if (titleLine) out.push(titleLine);
+
+            out.push('');
+            out.push('=== LOGIC ITEM & HARGA (BACKEND SPEC) ===');
+            if (itemRules.length) {
+                itemRules.forEach((r, idx) => {
+                    const catLabel = r.category === 'marketing'
+                        ? 'Marketing (OUTBOUND: Category=MARKETING, Status=delivered/read)'
+                        : r.category === 'utility'
+                            ? 'Utility (OUTBOUND: Category=UTILITY, Status=delivered/read)'
+                            : r.category === 'authentication'
+                                ? 'Authentication (OUTBOUND: Category=AUTHENTICATION, Status=delivered/read)'
+                                : r.category === 'service'
+                                    ? 'Service (INBOUND: Status=received / 1-sheet Category=SERVICE)'
+                                    : 'Manual (OTC / Fixed)';
+                    const priceStr = r.unitPrice < 0 ? `-Rp ${fmtIdr(Math.abs(r.unitPrice))}` : `Rp ${fmtIdr(r.unitPrice)}`;
+                    const qtyRule = r.chargeAsUsage
+                        ? 'Min Qty: 0 (charge as usage) | Formula: raw_count * Unit Price'
+                        : (r.minQty > 0
+                            ? `Min Qty: ${r.minQty} | Formula: MAX(${r.minQty}, raw_count) * Unit Price`
+                            : `Qty: ${r.qty} | Formula: Qty * Unit Price`);
+                    const noteStr = r.note ? ` | T&C: ${r.note}` : '';
+                    out.push(`${idx + 1}. ${r.item} | Category: ${catLabel} | Unit Price: ${priceStr} | ${qtyRule}${noteStr}`);
+                });
+            } else {
+                out.push('(Belum ada baris harga terstruktur yang terbaca otomatis. Cek teks OCR di bawah dan lengkapi baris nomor 1., 2., dst.)');
+            }
+
+            out.push('');
+            out.push('=== TERMS & CONDITIONS TERBACA ===');
+            if (termsList.length) {
+                termsList.forEach(t => out.push(`- ${t}`));
+            } else {
+                out.push('- Tidak ada blok Terms & Conditions eksplisit yang terbaca pada gambar.');
+            }
+
+            out.push('');
+            out.push('=== RAW OCR TEXT ===');
+            out.push(rawLines.slice(0, 35).join('\n') || '(Teks tidak terbaca dari gambar)');
+            return out.join('\n');
+        }
+
+        async function extractTextFromQuotationFile(file, onProgress) {
+            if (/^image\//i.test(file.type)) {
+                if (typeof Tesseract === 'undefined') {
+                    throw new Error('Library OCR (Tesseract.js) belum termuat.');
+                }
+                const res = await Tesseract.recognize(file, 'eng', {
+                    logger: m => {
+                        if (m.status === 'recognizing text' && typeof onProgress === 'function') {
+                            onProgress(Math.round((m.progress || 0) * 100));
+                        }
+                    }
+                });
+                return res?.data?.text || '';
+            }
+            if (/pdf/i.test(file.type) || /\.pdf$/i.test(file.name)) {
+                if (typeof pdfjsLib !== 'undefined') {
+                    const buf = await file.arrayBuffer();
+                    const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+                    let fullText = '';
+                    const maxPages = Math.min(pdf.numPages, 2);
+                    for (let p = 1; p <= maxPages; p++) {
+                        const page = await pdf.getPage(p);
+                        const tc = await page.getTextContent();
+                        const pageTxt = tc.items.map(it => it.str).join(' ');
+                        if (pageTxt.trim().length > 30) {
+                            fullText += pageTxt + '\n';
+                        } else if (typeof Tesseract !== 'undefined') {
+                            const vp = page.getViewport({ scale: 2.0 });
+                            const canvas = document.createElement('canvas');
+                            canvas.width = vp.width;
+                            canvas.height = vp.height;
+                            await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+                            const res = await Tesseract.recognize(canvas, 'eng');
+                            fullText += (res?.data?.text || '') + '\n';
+                        }
+                    }
+                    return fullText;
+                }
+            }
+            return '';
+        }
+
+        async function runLogicOcrForProject(pCode, file) {
+            const pObj = PROJECTS.find(p => p.code === pCode) || { code: pCode, name: pCode };
+            const entry = projectLogicMaster[pCode];
+            if (!entry) return;
+            entry.uraian = `⏳ Sedang membaca gambar Quotation & Terms & Conditions "${file.name}" (OCR 0%)...`;
+            renderLogicMasterTable();
+            try {
+                const text = await extractTextFromQuotationFile(file, pct => {
+                    entry.uraian = `⏳ Sedang membaca gambar Quotation & Terms & Conditions "${file.name}" (OCR ${pct}%)...`;
+                    const ta = document.getElementById(`logicUraian_${pCode}`);
+                    if (ta) ta.value = entry.uraian;
+                });
+                entry.uraian = buildUraianFromOcrText(pObj, file.name, text);
+                renderLogicMasterTable();
+                showToast(`OCR selesai! Uraian Logic & Terms & Conditions [${pCode}] siap dicek.`);
+            } catch (err) {
+                entry.uraian = `Gagal membaca gambar otomatis (${err?.message || 'OCR error'}). Silakan ketik/edit manual Uraian Logic untuk "${file.name}".`;
+                renderLogicMasterTable();
+                showToast('Gagal membaca OCR gambar, silakan isi manual.');
+            }
         }
 
         function parseRulesFromUraian(uraianText) {
@@ -4278,33 +4490,23 @@
         function handleLogicQuotationUpload(pCode, input) {
             if (!input.files || !input.files[0]) return;
             const file = input.files[0];
-            const pObj = PROJECTS.find(p => p.code === pCode) || { code: pCode, name: pCode };
             const entry = projectLogicMaster[pCode] || (projectLogicMaster[pCode] = { fileName: '', fileUrl: '', uraian: '', validation: '', backendSyncedAt: '', rules: [] });
             entry.fileName = file.name;
-            const applyDraft = () => {
-                if (!entry.uraian.trim() || /^\[DRAFT LOGIC QUOTATION/i.test(entry.uraian.trim())) {
-                    entry.uraian = buildDraftUraianFromQuotation(pObj, file.name);
-                } else if (/^Source File:/m.test(entry.uraian)) {
-                    entry.uraian = entry.uraian.replace(/^Source File:.*$/m, `Source File: ${file.name}`);
-                } else {
-                    entry.uraian = `Source File: ${file.name}\n` + entry.uraian;
-                }
-                entry.validation = '';
-                entry.backendSyncedAt = '';
-                renderLogicMasterTable();
-            };
+            entry.validation = '';
+            entry.backendSyncedAt = '';
             if (/^image\//i.test(file.type)) {
                 const reader = new FileReader();
                 reader.onload = ev => {
                     entry.fileUrl = ev.target.result;
-                    applyDraft();
+                    renderLogicMasterTable();
+                    runLogicOcrForProject(pCode, file);
                 };
                 reader.readAsDataURL(file);
             } else {
                 entry.fileUrl = '';
-                applyDraft();
+                renderLogicMasterTable();
+                runLogicOcrForProject(pCode, file);
             }
-            showToast(`Quotation "${file.name}" di-upload untuk [${pCode}]. Silakan cek Uraian Logic lalu klik Validasi YES/NO.`);
             input.value = '';
         }
 
@@ -4389,7 +4591,7 @@
                             ${entry.fileUrl ? `<img src="${entry.fileUrl}" alt="Preview" style="margin-top:6px; max-width:100%; max-height:70px; border-radius:6px; border:1px solid #E2E8F0; object-fit:cover;">` : ''}
                         </td>
                         <td style="vertical-align: top; padding: 8px;">
-                            <textarea class="excel-cell-input" rows="6" style="width:100%; min-width:380px; height:auto; min-height:130px; padding:8px 10px; font-size:11.5px; line-height:1.5; white-space:pre-wrap; resize:vertical; border:1px solid #E2E8F0; border-radius:6px; background:#FFFFFF;" placeholder="Upload Quotation untuk generate draft Uraian Logic atau ketik spesifikasi lengkap backend di sini..." oninput="projectLogicMaster['${p.code}'].uraian=this.value">${String(entry.uraian || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</textarea>
+                            <textarea id="logicUraian_${p.code}" class="excel-cell-input" rows="7" style="width:100%; min-width:380px; height:auto; min-height:150px; padding:8px 10px; font-size:11.5px; line-height:1.5; white-space:pre-wrap; resize:vertical; border:1px solid #E2E8F0; border-radius:6px; background:#FFFFFF;" placeholder="Upload Quotation untuk membaca otomatis isi &amp; Terms &amp; Conditions gambar..." oninput="projectLogicMaster['${p.code}'].uraian=this.value">${String(entry.uraian || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</textarea>
                         </td>
                         <td style="vertical-align: top; padding: 10px; text-align: center;">
                             <div class="d-flex gap-1 justify-content-center">
