@@ -3620,9 +3620,7 @@
                 grandTotal += amt;
                 const amtColor = amt < 0 ? '#DC2626' : '#0F766E';
                 const isMinApplied = r.rule !== 'manual' && (Number(r.minQty) || 0) > 0 && (Number(r.rawCount) || 0) < (Number(r.minQty) || 0);
-                const qtyHint = isMinApplied
-                    ? `<div style="font-size: 9.5px; color: #B45309; padding: 0 6px 2px; text-align: right; line-height: 1.1;">Raw: ${fmtIdr(r.rawCount || 0)} &rarr; Min ${fmtIdr(r.minQty)}</div>`
-                    : '';
+                const qtyHintHtml = isMinApplied ? `Raw: ${fmtIdr(r.rawCount || 0)} &rarr; Min ${fmtIdr(r.minQty)}` : '';
                 return `
                     <tr>
                         <td class="excel-rownum">${i + 1}</td>
@@ -3633,10 +3631,10 @@
                             </select>
                         </td>
                         <td><input type="number" step="any" class="excel-cell-input num" value="${r.unitPrice}" oninput="wabaQuoteRows[${i}].unitPrice=Number(this.value)||0; updateWabaQuoteTotals(${i})"></td>
-                        <td><input type="number" step="any" class="excel-cell-input num" value="${r.minQty || 0}" oninput="wabaQuoteRows[${i}].minQty=Number(this.value)||0; syncWabaQtyFromRaw(); renderWabaQuoteTable();"></td>
+                        <td><input type="number" step="any" class="excel-cell-input num" value="${r.minQty || 0}" oninput="updateWabaMinQty(${i}, Number(this.value)||0)"></td>
                         <td>
-                            <input type="number" step="any" class="excel-cell-input num" value="${r.qty}" oninput="wabaQuoteRows[${i}].qty=Number(this.value)||0; updateWabaQuoteTotals(${i})">
-                            ${qtyHint}
+                            <input type="number" step="any" class="excel-cell-input num" id="wabaQtyInput_${i}" value="${r.qty}" oninput="wabaQuoteRows[${i}].qty=Number(this.value)||0; updateWabaQuoteTotals(${i})">
+                            <div id="wabaQtyHint_${i}" style="font-size: 9.5px; color: #B45309; padding: 0 6px 2px; text-align: right; line-height: 1.1; display: ${isMinApplied ? 'block' : 'none'};">${qtyHintHtml}</div>
                         </td>
                         <td class="text-end px-2 fw-bold" style="color:${amtColor};" id="wabaQuoteAmt_${i}">${fmtIdr(amt)}</td>
                         <td class="text-center">
@@ -3656,6 +3654,26 @@
                     <td></td>
                 </tr>
             `;
+        }
+
+        function updateWabaMinQty(idx, val) {
+            const r = wabaQuoteRows[idx];
+            if (!r) return;
+            r.minQty = val;
+            if (r.rule !== 'manual') {
+                const rawRes = evaluateWabaRule(r.rule);
+                r.rawCount = rawRes !== null ? rawRes : 0;
+                r.qty = val > 0 ? Math.max(val, r.rawCount) : r.rawCount;
+                const qtyEl = document.getElementById(`wabaQtyInput_${idx}`);
+                if (qtyEl) qtyEl.value = r.qty;
+                const hintEl = document.getElementById(`wabaQtyHint_${idx}`);
+                if (hintEl) {
+                    const isMinApplied = val > 0 && r.rawCount < val;
+                    hintEl.style.display = isMinApplied ? 'block' : 'none';
+                    hintEl.innerHTML = isMinApplied ? `Raw: ${fmtIdr(r.rawCount)} &rarr; Min ${fmtIdr(val)}` : '';
+                }
+            }
+            updateWabaQuoteTotals(idx);
         }
 
         function updateWabaQuoteTotals(idx) {
