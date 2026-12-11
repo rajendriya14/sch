@@ -2223,6 +2223,7 @@
                                             <th style="background: #F1F5F9; color: #334155; text-align: center; font-size: 11px;">Uraian</th>
                                             <th style="width: 155px; background: #14532D; color: #FFFFFF; text-align: center; font-size: 11px;">Tombol</th>
                                             <th style="width: 220px; background: #FEF08A; color: #713F12; text-align: center; font-size: 11px;">Process</th>
+                                            <th rowspan="2" style="width: 96px; vertical-align: middle; text-align: center;">Aksi</th>
                                         </tr>
                                         <tr>
                                             <th style="background: #166534; color: #FFFFFF; text-align: center;">Upload</th>
@@ -4323,6 +4324,25 @@
             renderLogicMasterTable();
         }
 
+        function clearLogicUpload(pCode) {
+            const entry = projectLogicMaster[pCode];
+            if (!entry) return;
+            entry.fileName = '';
+            entry.fileUrl = '';
+            const inp = document.getElementById(`logicFile_${pCode}`);
+            if (inp) inp.value = '';
+            renderLogicMasterTable();
+            showToast(`File upload Quotation untuk [${pCode}] dihapus.`);
+        }
+
+        function clearLogicRowData(pCode) {
+            projectLogicMaster[pCode] = { fileName: '', fileUrl: '', uraian: '', validation: '', backendSyncedAt: '', rules: [] };
+            const inp = document.getElementById(`logicFile_${pCode}`);
+            if (inp) inp.value = '';
+            renderLogicMasterTable();
+            showToast(`Seluruh data logic [${pCode}] berhasil dihapus/reset.`);
+        }
+
         function renderLogicMasterTable() {
             const tbody = document.getElementById('logicMasterBody');
             if (!tbody) return;
@@ -4349,7 +4369,12 @@
                             <button type="button" class="btn-outline-soft w-100 mb-1" style="height:30px; font-size:11.5px;" onclick="document.getElementById('logicFile_${p.code}').click()">
                                 <i class="bi bi-upload me-1"></i>Upload Quotation
                             </button>
-                            ${entry.fileName ? `<div style="font-size:10.5px; color:#0F766E; word-break:break-word;"><i class="bi bi-file-earmark-image me-1"></i>${entry.fileName}</div>` : `<div class="text-muted" style="font-size:10.5px;">Belum ada file</div>`}
+                            ${entry.fileName ? `
+                                <div style="font-size:10.5px; color:#0F766E; word-break:break-word;"><i class="bi bi-file-earmark-image me-1"></i>${entry.fileName}</div>
+                                <button type="button" class="btn btn-sm btn-outline-danger mt-1" style="font-size:10px; padding:1px 8px;" onclick="clearLogicUpload('${p.code}')">
+                                    <i class="bi bi-x-circle me-1"></i>Hapus Upload
+                                </button>
+                            ` : `<div class="text-muted" style="font-size:10.5px;">Belum ada file</div>`}
                             ${entry.fileUrl ? `<img src="${entry.fileUrl}" alt="Preview" style="margin-top:6px; max-width:100%; max-height:70px; border-radius:6px; border:1px solid #E2E8F0; object-fit:cover;">` : ''}
                         </td>
                         <td style="vertical-align: top; padding: 8px;">
@@ -4363,6 +4388,11 @@
                         </td>
                         <td style="vertical-align: top; padding: 10px; text-align: center; background: ${isYes ? '#F0FDF4' : '#FFFBEB'};">
                             ${processHtml}
+                        </td>
+                        <td style="vertical-align: top; padding: 10px; text-align: center;">
+                            <button type="button" class="btn btn-sm btn-outline-danger" style="font-size:11px; white-space:nowrap;" onclick="clearLogicRowData('${p.code}')" title="Hapus seluruh data &amp; upload baris ini">
+                                <i class="bi bi-trash me-1"></i>Hapus Data
+                            </button>
                         </td>
                     </tr>
                 `;
