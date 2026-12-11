@@ -4222,12 +4222,12 @@
             return [
                 `[DRAFT LOGIC QUOTATION — ${pObj.name.toUpperCase()}]`,
                 `Source File: ${fileName}`,
-                `1. Setup / Dedicated Cost | Category: Manual | Unit Price: sesuai Quotation | Qty: 1 | Amount: Qty * Unit Price`,
+                `1. Setup / Dedicated Cost | Category: Manual | Unit Price: Rp 1.750.000 | Qty: 1 | Amount: Qty * Unit Price`,
                 `2. WhatsApp - Marketing / delivered message (minimum 1000 traffic) | Category: Marketing (OUTBOUND: Category=MARKETING, Status=delivered/read) | Unit Price: Rp 800 | Min Qty: 1000 | Formula: MAX(1000, raw_count) * Unit Price`,
                 `3. WhatsApp Utility / delivered message (minimum 1000 traffic) | Category: Utility (OUTBOUND: Category=UTILITY, Status=delivered/read) | Unit Price: Rp 500 | Min Qty: 1000 | Formula: MAX(1000, raw_count) * Unit Price`,
                 `4. WhatsApp Authentication / delivered message | Category: Authentication (OUTBOUND: Category=AUTHENTICATION, Status=delivered/read) | Unit Price: Rp 500 | Min Qty: 0 (charge as usage) | Formula: raw_count * Unit Price`,
                 `5. WhatsApp Service Inbound (minimum 1000 traffic) | Category: Service (INBOUND: Status=received / 1-sheet Category=SERVICE) | Unit Price: Rp 50 | Min Qty: 1000 | Formula: MAX(1000, raw_count) * Unit Price`,
-                `Note: Silakan edit uraian di atas jika nominal/minimum berbeda sebelum klik Validasi YES.`
+                `Note: Silakan edit nominal / Min Qty di atas sesuai Quotation sebelum klik Validasi YES.`
             ].join('\n');
         }
 
@@ -4253,17 +4253,22 @@
                     const rawNum = Number(pm[1].replace(/[.,]/g, '')) || 0;
                     unitPrice = /-/.test(pricePart) ? -rawNum : rawNum;
                 }
+                const minPart = parts.find(p => /^Min\s*Qty:/i.test(p)) || '';
+                const mm = minPart.match(/([\d.,]+)/);
+                const parsedMinQty = mm ? (Number(mm[1].replace(/[.,]/g, '')) || 0) : detectWabaMinQtyFromText(itemName);
+
                 const qtyPart = parts.find(p => /^Qty:/i.test(p)) || '';
                 const qm = qtyPart.match(/([\d.,]+)/);
-                const minQ = detectWabaMinQtyFromText(itemName) || (qm ? Number(qm[1].replace(/[.,]/g, '')) : 1);
+                const initQty = parsedMinQty > 0 ? parsedMinQty : (qm ? (Number(qm[1].replace(/[.,]/g, '')) || 0) : (category === 'manual' ? 1 : 0));
+
                 parsed.push({
                     item: itemName,
                     category,
                     categorySource: detectWabaCategoryFromText(itemName) ? 'auto' : 'manual',
                     unitPrice,
-                    qty: minQ || 0,
+                    qty: initQty,
                     rawCount: 0,
-                    detectedMin: detectWabaMinQtyFromText(itemName),
+                    detectedMin: parsedMinQty,
                     isAuto: category !== 'manual'
                 });
             });
@@ -4276,22 +4281,28 @@
             const pObj = PROJECTS.find(p => p.code === pCode) || { code: pCode, name: pCode };
             const entry = projectLogicMaster[pCode] || (projectLogicMaster[pCode] = { fileName: '', fileUrl: '', uraian: '', validation: '', backendSyncedAt: '', rules: [] });
             entry.fileName = file.name;
+            const applyDraft = () => {
+                if (!entry.uraian.trim() || /^\[DRAFT LOGIC QUOTATION/i.test(entry.uraian.trim())) {
+                    entry.uraian = buildDraftUraianFromQuotation(pObj, file.name);
+                } else if (/^Source File:/m.test(entry.uraian)) {
+                    entry.uraian = entry.uraian.replace(/^Source File:.*$/m, `Source File: ${file.name}`);
+                } else {
+                    entry.uraian = `Source File: ${file.name}\n` + entry.uraian;
+                }
+                entry.validation = '';
+                entry.backendSyncedAt = '';
+                renderLogicMasterTable();
+            };
             if (/^image\//i.test(file.type)) {
                 const reader = new FileReader();
                 reader.onload = ev => {
                     entry.fileUrl = ev.target.result;
-                    if (!entry.uraian.trim()) entry.uraian = buildDraftUraianFromQuotation(pObj, file.name);
-                    entry.validation = '';
-                    entry.backendSyncedAt = '';
-                    renderLogicMasterTable();
+                    applyDraft();
                 };
                 reader.readAsDataURL(file);
             } else {
                 entry.fileUrl = '';
-                if (!entry.uraian.trim()) entry.uraian = buildDraftUraianFromQuotation(pObj, file.name);
-                entry.validation = '';
-                entry.backendSyncedAt = '';
-                renderLogicMasterTable();
+                applyDraft();
             }
             showToast(`Quotation "${file.name}" di-upload untuk [${pCode}]. Silakan cek Uraian Logic lalu klik Validasi YES/NO.`);
             input.value = '';
@@ -4378,7 +4389,7 @@
                             ${entry.fileUrl ? `<img src="${entry.fileUrl}" alt="Preview" style="margin-top:6px; max-width:100%; max-height:70px; border-radius:6px; border:1px solid #E2E8F0; object-fit:cover;">` : ''}
                         </td>
                         <td style="vertical-align: top; padding: 8px;">
-                            <textarea class="excel-cell-input" rows="5" style="width:100%; min-width:380px; font-size:11.5px; line-height:1.45; white-space:pre-wrap; resize:vertical;" placeholder="Upload Quotation untuk generate draft Uraian Logic atau ketik spesifikasi lengkap backend di sini..." oninput="projectLogicMaster['${p.code}'].uraian=this.value">${entry.uraian || ''}</textarea>
+                            <textarea class="excel-cell-input" rows="6" style="width:100%; min-width:380px; height:auto; min-height:130px; padding:8px 10px; font-size:11.5px; line-height:1.5; white-space:pre-wrap; resize:vertical; border:1px solid #E2E8F0; border-radius:6px; background:#FFFFFF;" placeholder="Upload Quotation untuk generate draft Uraian Logic atau ketik spesifikasi lengkap backend di sini..." oninput="projectLogicMaster['${p.code}'].uraian=this.value">${String(entry.uraian || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</textarea>
                         </td>
                         <td style="vertical-align: top; padding: 10px; text-align: center;">
                             <div class="d-flex gap-1 justify-content-center">
