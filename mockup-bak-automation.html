@@ -1601,6 +1601,7 @@
                                 <tr>
                                     <th style="width: 46px;">No</th>
                                     <th style="text-align: left;">Item List</th>
+                                    <th style="width: 155px;">Category</th>
                                     <th style="width: 145px;">Unit Price</th>
                                     <th style="width: 145px;">Qty</th>
                                     <th style="width: 165px;">Amount</th>
@@ -3502,13 +3503,13 @@
         }
 
         let wabaQuoteRows = [
-            { item: 'Setup & Integration WABA TransCXP with Scheduler system PGI (5 Mandays)', unitPrice: 7500000, qty: 1, rawCount: 1, detectedMin: 0, isAuto: false },
-            { item: 'Discount', unitPrice: -1000000, qty: 1, rawCount: 1, detectedMin: 0, isAuto: false },
-            { item: 'Monthly Dedicated Server cost', unitPrice: 1750000, qty: 1, rawCount: 1, detectedMin: 0, isAuto: false },
-            { item: 'WhatsApp - Marketing / delivered message (minimum 1000 traffic)', unitPrice: 800, qty: 1000, rawCount: 2, detectedMin: 1000, isAuto: true },
-            { item: 'WhatsApp Utility / delivered message (minimum 1000 traffic)', unitPrice: 500, qty: 1000, rawCount: 1, detectedMin: 1000, isAuto: true },
-            { item: 'WhatsApp Authentication / delivered message', unitPrice: 500, qty: 1, rawCount: 1, detectedMin: 0, isAuto: true },
-            { item: 'WhatsApp Service Inbound (minimum 1000 traffic)', unitPrice: 50, qty: 1000, rawCount: 2, detectedMin: 1000, isAuto: true }
+            { item: 'Setup & Integration WABA TransCXP with Scheduler system PGI (5 Mandays)', category: 'manual', categorySource: 'manual', unitPrice: 7500000, qty: 1, rawCount: 1, detectedMin: 0, isAuto: false },
+            { item: 'Discount', category: 'manual', categorySource: 'manual', unitPrice: -1000000, qty: 1, rawCount: 1, detectedMin: 0, isAuto: false },
+            { item: 'Monthly Dedicated Server cost', category: 'manual', categorySource: 'manual', unitPrice: 1750000, qty: 1, rawCount: 1, detectedMin: 0, isAuto: false },
+            { item: 'WhatsApp - Marketing / delivered message (minimum 1000 traffic)', category: 'marketing', categorySource: 'auto', unitPrice: 800, qty: 1000, rawCount: 2, detectedMin: 1000, isAuto: true },
+            { item: 'WhatsApp Utility / delivered message (minimum 1000 traffic)', category: 'utility', categorySource: 'auto', unitPrice: 500, qty: 1000, rawCount: 1, detectedMin: 1000, isAuto: true },
+            { item: 'WhatsApp Authentication / delivered message', category: 'authentication', categorySource: 'auto', unitPrice: 500, qty: 1, rawCount: 1, detectedMin: 0, isAuto: true },
+            { item: 'WhatsApp Service Inbound (minimum 1000 traffic)', category: 'service', categorySource: 'auto', unitPrice: 50, qty: 1000, rawCount: 2, detectedMin: 1000, isAuto: true }
         ];
 
         let activeWabaSheet = 'OUTBOUND';
@@ -3534,9 +3535,21 @@
         // Helper kompatibilitas untuk buildIntegratedRevenueLines
         const wabaRawRows = { get length() { return (wabaSheets.OUTBOUND?.rows.length || 0) + (wabaSheets.INBOUND?.rows.length || 0); } };
 
+        const WABA_CATEGORY_OPTIONS = [
+            { value: 'manual', label: 'Manual' },
+            { value: 'marketing', label: 'Marketing' },
+            { value: 'utility', label: 'Utility' },
+            { value: 'authentication', label: 'Authentication' },
+            { value: 'service', label: 'Service / Inbound' }
+        ];
+
+        function isSkippableWabaSheet(name) {
+            return /pivot|summary|rekap|total/i.test(String(name || ''));
+        }
+
         function resolveWabaSheet(targetType) {
             if (wabaSheets[targetType]) return wabaSheets[targetType];
-            const keys = Object.keys(wabaSheets);
+            const keys = Object.keys(wabaSheets).filter(k => !isSkippableWabaSheet(k));
             for (const k of keys) {
                 const hdrs = (wabaSheets[k].headers || []).map(h => String(h || '').trim().toLowerCase());
                 if (targetType === 'OUTBOUND' && (hdrs.includes('category') || hdrs.includes('broadcast name') || hdrs.includes('template name'))) {
@@ -3549,13 +3562,13 @@
             return null;
         }
 
-        function detectWabaRuleFromText(itemText) {
+        function detectWabaCategoryFromText(itemText) {
             const t = String(itemText || '').toLowerCase();
-            if (t.includes('marketing')) return 'OUTBOUND|Category|MARKETING';
-            if (t.includes('utility')) return 'OUTBOUND|Category|UTILITY';
-            if (t.includes('authentication') || t.includes('auth')) return 'OUTBOUND|Category|AUTHENTICATION';
-            if (t.includes('inbound') || t.includes('service')) return 'INBOUND|Status|received';
-            return 'manual';
+            if (t.includes('marketing')) return 'marketing';
+            if (t.includes('utility')) return 'utility';
+            if (t.includes('authentication') || t.includes('auth')) return 'authentication';
+            if (t.includes('inbound') || t.includes('service')) return 'service';
+            return '';
         }
 
         function detectWabaMinQtyFromText(itemText) {
@@ -3565,23 +3578,60 @@
             return isNaN(num) ? 0 : num;
         }
 
-        function evaluateWabaRule(rule) {
-            if (!rule || rule === 'manual') return null;
-            const [sheetName, colName, targetVal] = rule.split('|');
-            const sh = resolveWabaSheet(sheetName);
-            if (!sh) return 0;
+        function evaluateWabaCategory(cat) {
+            if (!cat || cat === 'manual') return null;
 
-            if (colName === 'ALL') return sh.rows.length;
+            if (cat === 'service') {
+                const inbSh = resolveWabaSheet('INBOUND');
+                if (inbSh) {
+                    const statusIdx = inbSh.headers.findIndex(h => String(h || '').trim().toLowerCase() === 'status');
+                    if (statusIdx >= 0) {
+                        let count = 0;
+                        inbSh.rows.forEach(row => {
+                            if (String(row[statusIdx] || '').trim().toUpperCase() === 'RECEIVED') count++;
+                        });
+                        return count;
+                    }
+                    return inbSh.rows.length;
+                }
+                // Fallback 1-file / non-INBOUND-OUTBOUND: cek kolom Category = SERVICE atau Direction/Type = INBOUND
+                const keys = Object.keys(wabaSheets).filter(k => !isSkippableWabaSheet(k));
+                for (const k of keys) {
+                    const sh = wabaSheets[k];
+                    const hdrs = (sh.headers || []).map(h => String(h || '').trim().toLowerCase());
+                    const catIdx = hdrs.indexOf('category');
+                    const dirIdx = hdrs.findIndex(h => h === 'direction' || h === 'event type');
+                    const statusIdx = hdrs.indexOf('status');
+                    if (catIdx >= 0 || dirIdx >= 0) {
+                        let count = 0;
+                        sh.rows.forEach(row => {
+                            const cVal = catIdx >= 0 ? String(row[catIdx] || '').trim().toUpperCase() : '';
+                            const dVal = dirIdx >= 0 ? String(row[dirIdx] || '').trim().toUpperCase() : '';
+                            if (cVal !== 'SERVICE' && dVal !== 'INBOUND') return;
+                            if (statusIdx >= 0) {
+                                const st = String(row[statusIdx] || '').trim().toLowerCase();
+                                if (st === 'failed' || st === 'error') return;
+                            }
+                            count++;
+                        });
+                        return count;
+                    }
+                }
+                return 0;
+            }
 
-            const colIdx = sh.headers.findIndex(h => String(h || '').trim().toLowerCase() === colName.toLowerCase());
+            // Marketing / Utility / Authentication
+            const targetVal = cat.toUpperCase();
+            const outSh = resolveWabaSheet('OUTBOUND');
+            if (!outSh) return 0;
+            const colIdx = outSh.headers.findIndex(h => String(h || '').trim().toLowerCase() === 'category');
             if (colIdx < 0) return 0;
-
-            const statusIdx = sh.headers.findIndex(h => String(h || '').trim().toLowerCase() === 'status');
+            const statusIdx = outSh.headers.findIndex(h => String(h || '').trim().toLowerCase() === 'status');
             let count = 0;
-            sh.rows.forEach(row => {
+            outSh.rows.forEach(row => {
                 const cellVal = String(row[colIdx] || '').trim().toUpperCase();
-                if (cellVal !== targetVal.toUpperCase()) return;
-                if (sheetName === 'OUTBOUND' && statusIdx >= 0) {
+                if (cellVal !== targetVal) return;
+                if (statusIdx >= 0) {
                     const st = String(row[statusIdx] || '').trim().toLowerCase();
                     if (st && st !== 'delivered' && st !== 'read') return;
                 }
@@ -3592,12 +3642,21 @@
 
         function syncWabaQtyFromRaw() {
             wabaQuoteRows.forEach(q => {
-                const rule = detectWabaRuleFromText(q.item);
+                const autoCat = detectWabaCategoryFromText(q.item);
+                if (autoCat) {
+                    q.category = autoCat;
+                    q.categorySource = 'auto';
+                } else {
+                    if (q.categorySource === 'auto') q.category = 'manual';
+                    q.category = q.category || 'manual';
+                    q.categorySource = 'manual';
+                }
+
                 const minQ = detectWabaMinQtyFromText(q.item);
                 q.detectedMin = minQ;
-                if (rule !== 'manual') {
+                if (q.category && q.category !== 'manual') {
                     q.isAuto = true;
-                    const res = evaluateWabaRule(rule);
+                    const res = evaluateWabaCategory(q.category);
                     q.rawCount = res !== null ? res : 0;
                     q.qty = minQ > 0 ? Math.max(minQ, q.rawCount) : q.rawCount;
                 } else {
@@ -3605,6 +3664,14 @@
                     if (minQ > 0 && (Number(q.qty) || 0) < minQ) q.qty = minQ;
                 }
             });
+        }
+
+        function updateWabaQuoteCategory(idx, val) {
+            if (!wabaQuoteRows[idx]) return;
+            wabaQuoteRows[idx].category = val || 'manual';
+            wabaQuoteRows[idx].categorySource = 'manual';
+            syncWabaQtyFromRaw();
+            renderWabaQuoteTable();
         }
 
         function switchWabaSheet(sheetName) {
@@ -3633,10 +3700,19 @@
                 const qtyHintHtml = (r.isAuto && isMinApplied)
                     ? `Raw: ${fmtIdr(r.rawCount || 0)} &rarr; Min ${fmtIdr(minQ)}`
                     : '';
+                const curCat = r.category || 'manual';
+                const catOptsHtml = WABA_CATEGORY_OPTIONS.map(opt =>
+                    `<option value="${opt.value}" ${curCat === opt.value ? 'selected' : ''}>${opt.label}</option>`
+                ).join('');
                 return `
                     <tr>
                         <td class="excel-rownum">${i + 1}</td>
-                        <td><input type="text" class="excel-cell-input fw-semibold" style="min-width:340px;" value="${String(r.item || '').replace(/"/g, '&quot;')}" placeholder="Nama item quotation (tulis 'minimum 1000' jika ada min. traffic)..." oninput="wabaQuoteRows[${i}].item=this.value" onchange="syncWabaQtyFromRaw(); renderWabaQuoteTable();"></td>
+                        <td><input type="text" class="excel-cell-input fw-semibold" style="min-width:300px;" value="${String(r.item || '').replace(/"/g, '&quot;')}" placeholder="Nama item quotation (tulis 'minimum 1000' jika ada min. traffic)..." oninput="wabaQuoteRows[${i}].item=this.value" onchange="syncWabaQtyFromRaw(); renderWabaQuoteTable();"></td>
+                        <td>
+                            <select class="excel-cell-input" style="font-size:11.5px; color:${curCat === 'manual' ? '#64748B' : '#0F766E'}; font-weight:${curCat === 'manual' ? '500' : '600'};" onchange="updateWabaQuoteCategory(${i}, this.value)" title="${r.categorySource === 'auto' ? 'Terdeteksi otomatis dari Item List' : 'Pilih category acuan raw data'}">
+                                ${catOptsHtml}
+                            </select>
+                        </td>
                         <td><input type="number" step="any" class="excel-cell-input num" value="${r.unitPrice}" oninput="wabaQuoteRows[${i}].unitPrice=Number(this.value)||0; updateWabaQuoteTotals(${i})"></td>
                         <td>
                             <input type="number" step="any" class="excel-cell-input num" id="wabaQtyInput_${i}" value="${r.qty}" oninput="wabaQuoteRows[${i}].qty=Number(this.value)||0; updateWabaQuoteTotals(${i})">
@@ -3655,7 +3731,7 @@
             document.getElementById('wabaQuoteCountBadge').textContent = `${wabaQuoteRows.length} items`;
             tfoot.innerHTML = `
                 <tr>
-                    <td colspan="4" class="text-end text-muted" style="font-size:11px; letter-spacing:0.5px;">TOTAL WABA (IDR)</td>
+                    <td colspan="5" class="text-end text-muted" style="font-size:11px; letter-spacing:0.5px;">TOTAL WABA (IDR)</td>
                     <td class="text-end fw-bold" style="color:#0F766E;" id="wabaQuoteGrandCell">Rp ${fmtIdr(grandTotal)}</td>
                     <td></td>
                 </tr>
@@ -3678,7 +3754,7 @@
         }
 
         function addWabaQuoteRow() {
-            wabaQuoteRows.push({ item: '', unitPrice: 0, qty: 1, rawCount: 0, detectedMin: 0, isAuto: false });
+            wabaQuoteRows.push({ item: '', category: 'manual', categorySource: 'manual', unitPrice: 0, qty: 1, rawCount: 0, detectedMin: 0, isAuto: false });
             renderWabaQuoteTable();
         }
 
