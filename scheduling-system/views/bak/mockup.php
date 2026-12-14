@@ -3694,17 +3694,18 @@
 
         function syncWabaQtyFromRaw() {
             wabaQuoteRows.forEach(q => {
-                const autoCat = detectWabaCategoryFromText(q.item);
-                if (autoCat) {
-                    q.category = autoCat;
-                    q.categorySource = 'auto';
-                } else {
-                    if (q.categorySource === 'auto') q.category = 'manual';
-                    q.category = q.category || 'manual';
-                    q.categorySource = 'manual';
+                if (q.categorySource !== 'manual') {
+                    const autoCat = detectWabaCategoryFromText(q.item);
+                    if (autoCat) {
+                        q.category = autoCat;
+                        q.categorySource = 'auto';
+                    } else {
+                        q.category = q.category || 'manual';
+                        q.categorySource = 'manual';
+                    }
                 }
 
-                const minQ = detectWabaMinQtyFromText(q.item);
+                const minQ = q.detectedMin > 0 ? q.detectedMin : detectWabaMinQtyFromText(q.item);
                 q.detectedMin = minQ;
                 if (q.category && q.category !== 'manual') {
                     q.isAuto = true;
@@ -4242,8 +4243,9 @@
 
             const isNoiseLine = (l) => {
                 const low = l.toLowerCase();
-                return /^(no\b|unit price|qty\b|amount\b|quotation\b|attn:|from:|date\s*:|ref\s*no|currency|transcosmos|sales\s*&?\s*marketing|mandiri\s+inhealth|jl\.\s*prof|mega\s+kuningan|jakarta|tel:|fax:|total\s+waba\s+set\s*up)/i.test(low)
-                    || /\b(date:|tel:|fax:|cibis|inhealth\s+tower|sales\s*&\s*marketing|floor|kav\b)\b/i.test(low) && !/(dashboard|license|push\s*message|incoming|whatsapp|marketing|utility|authentication|service|setup|discount|server|ppn|tax|minimum|exceed)/i.test(low);
+                return /(ref\s*no|date\s*:|attn\s*:|from\s*:|title\s*:|currency\s*:|unit\s*price|transcosmos|sales\s*&?\s*marketing|mandiri\s+inhealth|cibis|jl\.\s*prof|mega\s+kuningan|jakarta|\btel\b[\s:.-]*\d|\bfax\b[\s:.-]*\d|total\s+waba|total\s+yearly)/i.test(low)
+                    || /^(no\b|qty\b|amount\b|quotation\b)/i.test(low)
+                    || (/\b(floor|kav\b|indonesia\b)\b/i.test(low) && !/(dashboard|license|push\s*message|incoming|whatsapp|marketing|utility|authentication|service|setup|discount|server|ppn|tax|minimum|exceed)/i.test(low));
             };
 
             for (let idx = 0; idx < rawLines.length; idx++) {
@@ -4531,7 +4533,7 @@
                     lineNo,
                     item: itemName,
                     category,
-                    categorySource: detectWabaCategoryFromText(itemName) ? 'auto' : 'manual',
+                    categorySource: catPart ? 'manual' : (detectWabaCategoryFromText(itemName) ? 'auto' : 'manual'),
                     unitPrice,
                     qty: initQty,
                     rawCount: 0,
@@ -4668,6 +4670,7 @@
                     wabaQuoteRows = itemOnlyRules.map(r => ({ ...r }));
                     syncWabaQtyFromRaw();
                     renderWabaTable();
+                    if (typeof renderRevenueTable === 'function') renderRevenueTable();
                 }
                 showToast(`Validasi YES: ${selectedRules.length} poin logic & T&C [${pCode}] langsung di-push ke Backend & Input Data!`);
             } else {
