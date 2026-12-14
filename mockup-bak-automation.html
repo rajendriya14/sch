@@ -4379,12 +4379,37 @@
             return out.join('\n');
         }
 
-        async function extractTextFromQuotationFile(file, onProgress) {
-            if (/^image\//i.test(file.type)) {
+        function preprocessImageForOcr(dataUrl) {
+            return new Promise(resolve => {
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        const scale = img.width < 1600 ? 2 : 1;
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.round(img.width * scale);
+                        canvas.height = Math.round(img.height * scale);
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+                        ctx.filter = 'grayscale(100%) contrast(135%)';
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas);
+                    } catch (e) {
+                        resolve(dataUrl);
+                    }
+                };
+                img.onerror = () => resolve(dataUrl);
+                img.src = dataUrl;
+            });
+        }
+
+        async function extractTextFromQuotationFile(source, fileType, fileName, onProgress) {
+            if (/^image\//i.test(fileType) || typeof source === 'string') {
                 if (typeof Tesseract === 'undefined') {
                     throw new Error('Library OCR (Tesseract.js) belum termuat.');
                 }
-                const res = await Tesseract.recognize(file, 'eng', {
+                const ocrInput = typeof source === 'string' ? await preprocessImageForOcr(source) : source;
+                const res = await Tesseract.recognize(ocrInput, 'eng', {
                     logger: m => {
                         if (m.status === 'recognizing text' && typeof onProgress === 'function') {
                             onProgress(Math.round((m.progress || 0) * 100));
@@ -4393,9 +4418,9 @@
                 });
                 return res?.data?.text || '';
             }
-            if (/pdf/i.test(file.type) || /\.pdf$/i.test(file.name)) {
+            if (/pdf/i.test(fileType) || /\.pdf$/i.test(fileName)) {
                 if (typeof pdfjsLib !== 'undefined') {
-                    const buf = await file.arrayBuffer();
+                    const buf = await source.arrayBuffer();
                     const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
                     let fullText = '';
                     const maxPages = Math.min(pdf.numPages, 2);
@@ -4421,24 +4446,29 @@
             return '';
         }
 
-        async function runLogicOcrForProject(pCode, file) {
+        async function runLogicOcrForProject(pCode, source, fileType, fileName, uploadToken) {
             const pObj = PROJECTS.find(p => p.code === pCode) || { code: pCode, name: pCode };
             const entry = projectLogicMaster[pCode];
-            if (!entry) return;
-            entry.uraian = `⏳ Sedang membaca gambar Quotation & Terms & Conditions "${file.name}" (OCR 0%)...`;
+            if (!entry || entry.uploadToken !== uploadToken) return;
+            entry.uraian = `⏳ Sedang membaca gambar Quotation & Terms & Conditions "${fileName}" (OCR 0%)...`;
+            entry.rules = [];
             renderLogicMasterTable();
             try {
-                const text = await extractTextFromQuotationFile(file, pct => {
-                    entry.uraian = `⏳ Sedang membaca gambar Quotation & Terms & Conditions "${file.name}" (OCR ${pct}%)...`;
+                const text = await extractTextFromQuotationFile(source, fileType, fileName, pct => {
+                    if (entry.uploadToken !== uploadToken) return;
+                    entry.uraian = `⏳ Sedang membaca gambar Quotation & Terms & Conditions "${fileName}" (OCR ${pct}%)...`;
                     const ta = document.getElementById(`logicUraian_${pCode}`);
                     if (ta) ta.value = entry.uraian;
                 });
-                entry.uraian = buildUraianFromOcrText(pObj, file.name, text);
+                if (entry.uploadToken !== uploadToken) return;
+                entry.uraian = buildUraianFromOcrText(pObj, fileName, text);
                 syncLogicChecklistFromUraian(pCode);
                 renderLogicMasterTable();
                 showToast(`OCR selesai! Uraian Logic & Checklist [${pCode}] siap dipilih.`);
             } catch (err) {
-                entry.uraian = `Gagal membaca gambar otomatis (${err?.message || 'OCR error'}). Silakan ketik/edit manual Uraian Logic untuk "${file.name}".`;
+                if (entry.uploadToken !== uploadToken) return;
+                entry.uraian = `Gagal membaca gambar otomatis (${err?.message || 'OCR error'}). Silakan ketik/edit manual Uraian Logic untuk "${fileName}".`;
+                entry.rules = [];
                 renderLogicMasterTable();
                 showToast('Gagal membaca OCR gambar, silakan isi manual.');
             }
@@ -4563,22 +4593,29 @@
         function handleLogicQuotationUpload(pCode, input) {
             if (!input.files || !input.files[0]) return;
             const file = input.files[0];
+            const uploadToken = Date.now() + Math.random();
             const entry = projectLogicMaster[pCode] || (projectLogicMaster[pCode] = { fileName: '', fileUrl: '', uraian: '', validation: '', backendSyncedAt: '', rules: [] });
+            // Reset state lama sebelum membaca file baru agar tidak bercampur dengan upload sebelumnya
+            entry.uploadToken = uploadToken;
             entry.fileName = file.name;
+            entry.fileUrl = '';
+            entry.uraian = `⏳ Memuat file "${file.name}"...`;
+            entry.rules = [];
             entry.validation = '';
             entry.backendSyncedAt = '';
+            renderLogicMasterTable();
+
             if (/^image\//i.test(file.type)) {
                 const reader = new FileReader();
                 reader.onload = ev => {
+                    if (entry.uploadToken !== uploadToken) return;
                     entry.fileUrl = ev.target.result;
                     renderLogicMasterTable();
-                    runLogicOcrForProject(pCode, file);
+                    runLogicOcrForProject(pCode, ev.target.result, file.type, file.name, uploadToken);
                 };
                 reader.readAsDataURL(file);
             } else {
-                entry.fileUrl = '';
-                renderLogicMasterTable();
-                runLogicOcrForProject(pCode, file);
+                runLogicOcrForProject(pCode, file, file.type, file.name, uploadToken);
             }
             input.value = '';
         }
