@@ -4659,6 +4659,7 @@
                 }
                 const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
                 entry.backendSyncedAt = `Synced @ ${nowStr}`;
+                entry.syncedRuleCount = selectedRules.length;
                 const itemOnlyRules = selectedRules.filter(r => !r.isTerm);
                 entry.activeTerms = selectedRules.filter(r => r.isTerm).map(r => r.item);
                 const activeProject = PROJECTS[state.projectIndex];
@@ -4692,6 +4693,7 @@
             if (!entry) return;
             entry.validation = '';
             entry.backendSyncedAt = 'Dibatalkan dari Backend';
+            entry.syncedRuleCount = 0;
             entry.activeTerms = [];
             const activeProject = PROJECTS[state.projectIndex];
             if (activeProject && activeProject.code === pCode) {
@@ -4705,22 +4707,24 @@
         }
 
         function clearLogicRowData(pCode) {
-            const prevEntry = projectLogicMaster[pCode];
-            const wasActiveInBackend = prevEntry && (prevEntry.validation === 'YES' || Array.isArray(prevEntry.prevWabaRows));
-            if (wasActiveInBackend) {
-                const activeProject = PROJECTS[state.projectIndex];
-                if (activeProject && activeProject.code === pCode) {
-                    wabaQuoteRows = Array.isArray(prevEntry.prevWabaRows) ? prevEntry.prevWabaRows.map(r => ({ ...r })) : [];
-                    syncWabaQtyFromRaw();
-                    renderWabaTable();
-                }
-            }
-            projectLogicMaster[pCode] = { fileName: '', fileUrl: '', uraian: '', validation: '', backendSyncedAt: '', rules: [] };
+            const prevEntry = projectLogicMaster[pCode] || {};
+            const isRunningInBackend = prevEntry.validation === 'YES';
+            projectLogicMaster[pCode] = {
+                fileName: '',
+                fileUrl: '',
+                uraian: '',
+                rules: [],
+                validation: isRunningInBackend ? 'YES' : '',
+                backendSyncedAt: isRunningInBackend ? (prevEntry.backendSyncedAt || 'Active') : '',
+                syncedRuleCount: isRunningInBackend ? (prevEntry.syncedRuleCount || 0) : 0,
+                activeTerms: isRunningInBackend ? (prevEntry.activeTerms || []) : [],
+                prevWabaRows: isRunningInBackend ? prevEntry.prevWabaRows : undefined
+            };
             const inp = document.getElementById(`logicFile_${pCode}`);
             if (inp) inp.value = '';
             renderLogicMasterTable();
-            showToast(wasActiveInBackend
-                ? `Data logic [${pCode}] & sinkronisasi Backend/Input Data berhasil dihapus.`
+            showToast(isRunningInBackend
+                ? `Upload & Uraian [${pCode}] dihapus. Status Backend tetap berjalan hingga klik "Batalkan Backend".`
                 : `Seluruh data logic [${pCode}] berhasil dihapus/reset.`);
         }
 
@@ -4733,7 +4737,7 @@
                 if (entry.validation === 'YES') activeCount++;
                 const isYes = entry.validation === 'YES';
                 const isNo = entry.validation === 'NO';
-                const activeRuleCount = (entry.rules || []).filter(r => r.selected !== false).length;
+                const activeRuleCount = entry.syncedRuleCount || (entry.rules || []).filter(r => r.selected !== false).length;
                 const processHtml = isYes
                     ? `<div class="status-badge status-approved mb-1"><i class="bi bi-check-circle-fill me-1"></i>RUN TO BACKEND</div><div style="font-size:10.5px; color:#0F766E; font-weight:600;">${entry.backendSyncedAt || 'Active'} (${activeRuleCount} rules)</div><button type="button" class="btn btn-sm btn-outline-danger mt-2" style="font-size:10.5px; padding:2px 8px;" onclick="cancelProjectBackendLogic('${p.code}')" title="Cabut/batalkan logic yang sudah berjalan di Backend &amp; Input Data"><i class="bi bi-stop-circle me-1"></i>Batalkan Backend</button>`
                     : (isNo
