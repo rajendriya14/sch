@@ -4663,6 +4663,7 @@
                 entry.activeTerms = selectedRules.filter(r => r.isTerm).map(r => r.item);
                 const activeProject = PROJECTS[state.projectIndex];
                 if (activeProject && activeProject.code === pCode && itemOnlyRules.length) {
+                    if (!entry.prevWabaRows) entry.prevWabaRows = wabaQuoteRows.map(r => ({ ...r }));
                     wabaQuoteRows = itemOnlyRules.map(r => ({ ...r }));
                     syncWabaQtyFromRaw();
                     renderWabaTable();
@@ -4686,6 +4687,23 @@
             showToast(`File upload Quotation untuk [${pCode}] dihapus.`);
         }
 
+        function cancelProjectBackendLogic(pCode) {
+            const entry = projectLogicMaster[pCode];
+            if (!entry) return;
+            entry.validation = '';
+            entry.backendSyncedAt = 'Dibatalkan dari Backend';
+            entry.activeTerms = [];
+            const activeProject = PROJECTS[state.projectIndex];
+            if (activeProject && activeProject.code === pCode) {
+                wabaQuoteRows = Array.isArray(entry.prevWabaRows) ? entry.prevWabaRows.map(r => ({ ...r })) : [];
+                delete entry.prevWabaRows;
+                syncWabaQtyFromRaw();
+                renderWabaTable();
+            }
+            renderLogicMasterTable();
+            showToast(`Logic [${pCode}] berhasil dibatalkan & dicabut dari Backend / Input Data!`);
+        }
+
         function clearLogicRowData(pCode) {
             projectLogicMaster[pCode] = { fileName: '', fileUrl: '', uraian: '', validation: '', backendSyncedAt: '', rules: [] };
             const inp = document.getElementById(`logicFile_${pCode}`);
@@ -4705,10 +4723,12 @@
                 const isNo = entry.validation === 'NO';
                 const activeRuleCount = (entry.rules || []).filter(r => r.selected !== false).length;
                 const processHtml = isYes
-                    ? `<div class="status-badge status-approved mb-1"><i class="bi bi-check-circle-fill me-1"></i>RUN TO BACKEND</div><div style="font-size:10.5px; color:#0F766E; font-weight:600;">${entry.backendSyncedAt || 'Active'} (${activeRuleCount} rules)</div>`
+                    ? `<div class="status-badge status-approved mb-1"><i class="bi bi-check-circle-fill me-1"></i>RUN TO BACKEND</div><div style="font-size:10.5px; color:#0F766E; font-weight:600;">${entry.backendSyncedAt || 'Active'} (${activeRuleCount} rules)</div><button type="button" class="btn btn-sm btn-outline-danger mt-2" style="font-size:10.5px; padding:2px 8px;" onclick="cancelProjectBackendLogic('${p.code}')" title="Cabut/batalkan logic yang sudah berjalan di Backend &amp; Input Data"><i class="bi bi-stop-circle me-1"></i>Batalkan Backend</button>`
                     : (isNo
                         ? `<div class="status-badge" style="background:#FEE2E2; color:#B91C1C;"><i class="bi bi-x-circle-fill me-1"></i>HOLD / REVISI</div>`
-                        : `<div class="status-badge status-draft">Menunggu Validasi</div>`);
+                        : (entry.backendSyncedAt === 'Dibatalkan dari Backend'
+                            ? `<div class="status-badge" style="background:#FEF3C7; color:#92400E;"><i class="bi bi-slash-circle me-1"></i>Dibatalkan dari Backend</div>`
+                            : `<div class="status-badge status-draft">Menunggu Validasi</div>`));
 
                 return `
                     <tr>
