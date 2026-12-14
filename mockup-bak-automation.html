@@ -4243,7 +4243,7 @@
             const isNoiseLine = (l) => {
                 const low = l.toLowerCase();
                 return /^(no\b|unit price|qty\b|amount\b|quotation\b|attn:|from:|date\s*:|ref\s*no|currency|transcosmos|sales\s*&?\s*marketing|mandiri\s+inhealth|jl\.\s*prof|mega\s+kuningan|jakarta|tel:|fax:|total\s+waba\s+set\s*up)/i.test(low)
-                    || /\b(floor|kav\b|indonesia\b)\b/i.test(low) && !/(marketing|utility|authentication|service|setup|discount|server|ppn|tax|minimum|exceed)/i.test(low);
+                    || /\b(date:|tel:|fax:|cibis|inhealth\s+tower|sales\s*&\s*marketing|floor|kav\b)\b/i.test(low) && !/(dashboard|license|push\s*message|incoming|whatsapp|marketing|utility|authentication|service|setup|discount|server|ppn|tax|minimum|exceed)/i.test(low);
             };
 
             for (let idx = 0; idx < rawLines.length; idx++) {
@@ -4551,33 +4551,28 @@
         function buildLogicChecklistHtml(pCode, entry) {
             const rules = entry.rules || [];
             if (!rules.length) {
-                return `<div class="text-muted" style="font-size:10.5px; padding:4px 2px;">Belum ada daftar item logic terbaca untuk dipilih.</div>`;
+                return `<div style="border:1px dashed #CBD5E1; border-radius:6px; background:#F8FAFC; padding:8px; font-size:10.5px; color:#64748B; text-align:center;">Belum ada nomor item terbaca</div>`;
             }
             const selectedCount = rules.filter(r => r.selected !== false).length;
             const allChecked = selectedCount === rules.length;
             return `
-                <div style="border:1px solid #CBD5E1; border-radius:6px; background:#F8FAFC; padding:6px 8px; margin-top:6px;">
-                    <div class="d-flex justify-content-between align-items-center mb-1" style="font-size:10.5px;">
+                <div style="border:1px solid #CBD5E1; border-radius:6px; background:#F8FAFC; padding:6px; height:100%;">
+                    <div class="pb-1 mb-1 border-bottom" style="font-size:10.5px;">
                         <label class="d-flex align-items-center gap-1 fw-bold text-dark mb-0" style="cursor:pointer;">
                             <input type="checkbox" ${allChecked ? 'checked' : ''} onchange="toggleAllLogicRules('${pCode}', this.checked)">
-                            <span>Pilih Logic untuk Di-Push (${selectedCount}/${rules.length})</span>
+                            <span>Pilih (${selectedCount}/${rules.length})</span>
                         </label>
                     </div>
-                    <div style="max-height:145px; overflow-y:auto; display:flex; flex-direction:column; gap:4px;">
+                    <div style="max-height:200px; overflow-y:auto; display:flex; flex-direction:column; gap:4px;">
                         ${rules.map((r, ri) => {
                             const isChk = r.selected !== false;
+                            const safeTitle = String(r.item || '').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
                             const priceTxt = r.unitPrice < 0 ? `-Rp ${fmtIdr(Math.abs(r.unitPrice))}` : `Rp ${fmtIdr(r.unitPrice)}`;
-                            const minTxt = r.detectedMin > 0 ? `Min ${fmtIdr(r.detectedMin)}` : (r.category !== 'manual' ? 'As usage' : `Qty ${fmtIdr(r.qty)}`);
                             return `
-                                <label class="d-flex align-items-start gap-2 px-2 py-1 rounded mb-0" style="background:${isChk ? '#FFFFFF' : '#F1F5F9'}; border:1px solid ${isChk ? '#99F6E4' : '#E2E8F0'}; cursor:pointer; font-size:11px; opacity:${isChk ? '1' : '0.65'};">
-                                    <input type="checkbox" style="margin-top:2px;" ${isChk ? 'checked' : ''} onchange="toggleLogicRuleSelection('${pCode}', ${ri}, this.checked)">
-                                    <div style="flex:1; line-height:1.3;">
-                                        <div class="fw-semibold text-dark">${String(r.item || '').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
-                                        <div class="text-muted" style="font-size:10px;">
-                                            <span style="color:#0F766E; font-weight:600;">${String(r.category || 'manual').toUpperCase()}</span>
-                                            &bull; ${priceTxt} &bull; ${minTxt}
-                                        </div>
-                                    </div>
+                                <label class="d-flex align-items-center gap-2 px-2 py-1 rounded mb-0" title="${safeTitle} (${priceTxt})" style="background:${isChk ? '#FFFFFF' : '#F1F5F9'}; border:1px solid ${isChk ? '#99F6E4' : '#E2E8F0'}; cursor:pointer; font-size:11px; opacity:${isChk ? '1' : '0.6'};">
+                                    <input type="checkbox" ${isChk ? 'checked' : ''} onchange="toggleLogicRuleSelection('${pCode}', ${ri}, this.checked)">
+                                    <span class="fw-bold" style="color:${isChk ? '#0F766E' : '#64748B'}; white-space:nowrap;">No. ${ri + 1}</span>
+                                    <span class="text-truncate text-muted" style="font-size:10px; max-width:95px;">${safeTitle}</span>
                                 </label>
                             `;
                         }).join('')}
@@ -4704,8 +4699,10 @@
                             ${entry.fileUrl ? `<img src="${entry.fileUrl}" alt="Preview" style="margin-top:6px; max-width:100%; max-height:70px; border-radius:6px; border:1px solid #E2E8F0; object-fit:cover;">` : ''}
                         </td>
                         <td style="vertical-align: top; padding: 8px;">
-                            <textarea id="logicUraian_${p.code}" class="excel-cell-input" rows="7" style="width:100%; min-width:380px; height:auto; min-height:150px; padding:8px 10px; font-size:11.5px; line-height:1.5; white-space:pre-wrap; resize:vertical; border:1px solid #E2E8F0; border-radius:6px; background:#FFFFFF;" placeholder="Upload Quotation untuk membaca otomatis isi &amp; Terms &amp; Conditions gambar..." oninput="projectLogicMaster['${p.code}'].uraian=this.value; syncLogicChecklistFromUraian('${p.code}')">${String(entry.uraian || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</textarea>
-                            <div id="logicChecklist_${p.code}">${buildLogicChecklistHtml(p.code, entry)}</div>
+                            <div class="d-flex gap-2 align-items-stretch">
+                                <textarea id="logicUraian_${p.code}" class="excel-cell-input" rows="9" style="flex:1; min-width:340px; height:auto; min-height:220px; padding:8px 10px; font-size:11.5px; line-height:1.5; white-space:pre-wrap; resize:vertical; border:1px solid #E2E8F0; border-radius:6px; background:#FFFFFF;" placeholder="Upload Quotation untuk membaca otomatis isi &amp; Terms &amp; Conditions gambar..." oninput="projectLogicMaster['${p.code}'].uraian=this.value; syncLogicChecklistFromUraian('${p.code}')">${String(entry.uraian || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</textarea>
+                                <div id="logicChecklist_${p.code}" style="width:175px; flex-shrink:0;">${buildLogicChecklistHtml(p.code, entry)}</div>
+                            </div>
                         </td>
                         <td style="vertical-align: top; padding: 10px; text-align: center;">
                             <div class="d-flex gap-1 justify-content-center">
