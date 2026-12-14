@@ -4563,50 +4563,99 @@
             if (box) box.innerHTML = buildLogicChecklistHtml(pCode, entry);
         }
 
-        function toggleLogicRuleSelection(pCode, idx, checked) {
+        function toggleLogicRuleByLineNo(pCode, lineNo, checked) {
             const entry = projectLogicMaster[pCode];
-            if (!entry || !entry.rules || !entry.rules[idx]) return;
-            entry.rules[idx].selected = !!checked;
-            const box = document.getElementById(`logicChecklist_${pCode}`);
-            if (box) box.innerHTML = buildLogicChecklistHtml(pCode, entry);
+            if (!entry || !entry.rules) return;
+            const target = entry.rules.find(r => (r.lineNo || 0) === lineNo);
+            if (target) target.selected = !!checked;
+            const box = document.getElementById(`logicUraianBox_${pCode}`);
+            if (box) box.innerHTML = buildLogicUraianInlineHtml(pCode, entry);
         }
 
         function toggleAllLogicRules(pCode, checked) {
             const entry = projectLogicMaster[pCode];
             if (!entry || !entry.rules) return;
             entry.rules.forEach(r => { r.selected = !!checked; });
-            const box = document.getElementById(`logicChecklist_${pCode}`);
-            if (box) box.innerHTML = buildLogicChecklistHtml(pCode, entry);
+            const box = document.getElementById(`logicUraianBox_${pCode}`);
+            if (box) box.innerHTML = buildLogicUraianInlineHtml(pCode, entry);
         }
 
-        function buildLogicChecklistHtml(pCode, entry) {
+        function toggleLogicRawMode(pCode) {
+            const entry = projectLogicMaster[pCode];
+            if (!entry) return;
+            entry.rawTextMode = !entry.rawTextMode;
+            const box = document.getElementById(`logicUraianBox_${pCode}`);
+            if (box) box.innerHTML = buildLogicUraianInlineHtml(pCode, entry);
+        }
+
+        function updateLogicUraianLine(pCode, lineIdx, newVal) {
+            const entry = projectLogicMaster[pCode];
+            if (!entry) return;
+            const lines = String(entry.uraian || '').split(/\r?\n/);
+            lines[lineIdx] = newVal;
+            entry.uraian = lines.join('\n');
+            syncLogicChecklistFromUraian(pCode);
+        }
+
+        function buildLogicUraianInlineHtml(pCode, entry) {
+            const text = String(entry.uraian || '');
             const rules = entry.rules || [];
-            if (!rules.length) {
-                return `<div style="border:1px dashed #CBD5E1; border-radius:6px; background:#F8FAFC; padding:8px; font-size:10.5px; color:#64748B; text-align:center;">Belum ada nomor item terbaca</div>`;
-            }
+            const isLoading = /^⏳/.test(text.trim());
+            const showTextarea = entry.rawTextMode || !text.trim() || isLoading || !rules.length;
+
             const selectedCount = rules.filter(r => r.selected !== false).length;
-            const allChecked = selectedCount === rules.length;
-            return `
-                <div style="border:1px solid #CBD5E1; border-radius:6px; background:#F8FAFC; padding:6px; height:100%;">
-                    <div class="pb-1 mb-1 border-bottom" style="font-size:10.5px;">
-                        <label class="d-flex align-items-center gap-1 fw-bold text-dark mb-0" style="cursor:pointer;">
-                            <input type="checkbox" ${allChecked ? 'checked' : ''} onchange="toggleAllLogicRules('${pCode}', this.checked)">
-                            <span>Pilih (${selectedCount}/${rules.length})</span>
-                        </label>
+            const allChecked = rules.length > 0 && selectedCount === rules.length;
+
+            const toolbarHtml = rules.length ? `
+                <div class="d-flex justify-content-between align-items-center px-2 py-1 border-bottom" style="background:#F8FAFC; font-size:11px;">
+                    <label class="d-flex align-items-center gap-1 fw-bold text-dark mb-0" style="cursor:pointer;">
+                        <input type="checkbox" ${allChecked ? 'checked' : ''} onchange="toggleAllLogicRules('${pCode}', this.checked)">
+                        <span>Pilih di Uraian (${selectedCount}/${rules.length})</span>
+                    </label>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" style="font-size:10px; padding:1px 7px;" onclick="toggleLogicRawMode('${pCode}')">
+                        ${entry.rawTextMode ? '<i class="bi bi-check2-square me-1"></i>Mode Checklist' : '<i class="bi bi-pencil-square me-1"></i>Mode Teks'}
+                    </button>
+                </div>
+            ` : '';
+
+            if (showTextarea) {
+                return `
+                    <div style="border:1px solid #E2E8F0; border-radius:6px; background:#FFFFFF; overflow:hidden;">
+                        ${toolbarHtml}
+                        <textarea id="logicUraian_${pCode}" class="excel-cell-input" rows="9" style="width:100%; min-width:440px; height:auto; min-height:200px; padding:8px 10px; font-size:11.5px; line-height:1.5; white-space:pre-wrap; resize:vertical; border:none; background:#FFFFFF;" placeholder="Upload Quotation untuk membaca otomatis isi &amp; Terms &amp; Conditions gambar..." oninput="projectLogicMaster['${pCode}'].uraian=this.value; syncLogicChecklistFromUraian('${pCode}')">${text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</textarea>
                     </div>
-                    <div style="max-height:200px; overflow-y:auto; display:flex; flex-direction:column; gap:4px;">
-                        ${rules.map((r, ri) => {
-                            const isChk = r.selected !== false;
-                            const safeTitle = String(r.item || '').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-                            const priceTxt = r.isTerm ? 'Terms & Conditions' : (r.unitPrice < 0 ? `-Rp ${fmtIdr(Math.abs(r.unitPrice))}` : `Rp ${fmtIdr(r.unitPrice)}`);
-                            return `
-                                <label class="d-flex align-items-center gap-2 px-2 py-1 rounded mb-0" title="${safeTitle} (${priceTxt})" style="background:${isChk ? '#FFFFFF' : '#F1F5F9'}; border:1px solid ${isChk ? '#99F6E4' : '#E2E8F0'}; cursor:pointer; font-size:11px; opacity:${isChk ? '1' : '0.6'};">
-                                    <input type="checkbox" ${isChk ? 'checked' : ''} onchange="toggleLogicRuleSelection('${pCode}', ${ri}, this.checked)">
-                                    <span class="fw-bold" style="color:${isChk ? '#0F766E' : '#64748B'}; white-space:nowrap;">No. ${r.lineNo || (ri + 1)}</span>
-                                    <span class="text-truncate text-muted" style="font-size:10px; max-width:95px;">${safeTitle}</span>
-                                </label>
-                            `;
-                        }).join('')}
+                `;
+            }
+
+            const lines = text.split(/\r?\n/);
+            const ruleByLineNo = {};
+            rules.forEach(r => { if (r.lineNo) ruleByLineNo[r.lineNo] = r; });
+
+            const rowsHtml = lines.map((line, li) => {
+                const trimmed = line.trim();
+                if (!trimmed) return '';
+                const m = line.match(/^\s*(\d+)\./);
+                if (m) {
+                    const lNo = Number(m[1]);
+                    const rObj = ruleByLineNo[lNo];
+                    const isChk = rObj ? rObj.selected !== false : true;
+                    const isTerm = rObj ? rObj.isTerm : /^\[T&C\]/i.test(line.replace(/^\s*\d+\.\s*/, ''));
+                    return `
+                        <div class="d-flex align-items-start gap-2 px-2 py-1 rounded" style="background:${isChk ? (isTerm ? '#FFFBEB' : '#F0FDFA') : '#F8FAFC'}; border:1px solid ${isChk ? (isTerm ? '#FDE68A' : '#99F6E4') : '#E2E8F0'}; opacity:${isChk ? '1' : '0.6'};">
+                            <input type="checkbox" style="margin-top:5px; flex-shrink:0;" ${isChk ? 'checked' : ''} onchange="toggleLogicRuleByLineNo('${pCode}', ${lNo}, this.checked)">
+                            <input type="text" class="excel-cell-input" style="height:auto; min-height:26px; padding:2px 6px; font-size:11.5px; line-height:1.4; background:transparent; flex:1;" value="${line.replace(/"/g, '&quot;')}" oninput="updateLogicUraianLine('${pCode}', ${li}, this.value)">
+                        </div>
+                    `;
+                }
+                const isSection = /^===/.test(trimmed);
+                return `<div class="${isSection ? 'fw-bold text-dark mt-2' : 'text-muted'}" style="font-size:${isSection ? '11px' : '10.5px'}; padding:0 4px;">${trimmed.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>`;
+            }).join('');
+
+            return `
+                <div style="border:1px solid #E2E8F0; border-radius:6px; background:#FFFFFF; overflow:hidden; min-width:460px;">
+                    ${toolbarHtml}
+                    <div style="max-height:250px; overflow-y:auto; padding:8px; display:flex; flex-direction:column; gap:5px;">
+                        ${rowsHtml}
                     </div>
                 </div>
             `;
@@ -4769,10 +4818,7 @@
                             ${entry.fileUrl ? `<img src="${entry.fileUrl}" alt="Preview" style="margin-top:6px; max-width:100%; max-height:70px; border-radius:6px; border:1px solid #E2E8F0; object-fit:cover;">` : ''}
                         </td>
                         <td style="vertical-align: top; padding: 8px;">
-                            <div class="d-flex gap-2 align-items-stretch">
-                                <textarea id="logicUraian_${p.code}" class="excel-cell-input" rows="9" style="flex:1; min-width:340px; height:auto; min-height:220px; padding:8px 10px; font-size:11.5px; line-height:1.5; white-space:pre-wrap; resize:vertical; border:1px solid #E2E8F0; border-radius:6px; background:#FFFFFF;" placeholder="Upload Quotation untuk membaca otomatis isi &amp; Terms &amp; Conditions gambar..." oninput="projectLogicMaster['${p.code}'].uraian=this.value; syncLogicChecklistFromUraian('${p.code}')">${String(entry.uraian || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</textarea>
-                                <div id="logicChecklist_${p.code}" style="width:175px; flex-shrink:0;">${buildLogicChecklistHtml(p.code, entry)}</div>
-                            </div>
+                            <div id="logicUraianBox_${p.code}">${buildLogicUraianInlineHtml(p.code, entry)}</div>
                         </td>
                         <td style="vertical-align: top; padding: 10px; text-align: center;">
                             <div class="d-flex gap-1 justify-content-center">
