@@ -4366,9 +4366,17 @@
 
             out.push('');
             out.push('=== 2. TERMS & CONDITIONS (RELEVAN TAGIHAN) ===');
-            const uniqueTerms = [...new Set(termsList)];
-            if (uniqueTerms.length) {
-                uniqueTerms.forEach(t => out.push(`- ${t}`));
+            const cleanTerms = [...new Set(
+                termsList
+                    .map(t => t.replace(/^[-•>\s]+/, '').trim())
+                    .filter(t => t && !/^(terms\s*&?\s*conditions?|term\s*&?\s*condition|syarat\s*&?\s*ketentuan|notes?|catatan)\s*:?$/i.test(t))
+            )];
+            if (cleanTerms.length) {
+                let termNo = itemRules.length + 1;
+                cleanTerms.forEach(t => {
+                    out.push(`${termNo}. [T&C] ${t}`);
+                    termNo++;
+                });
             } else {
                 out.push('- Tidak ada Terms & Conditions khusus (PPN / Minimum / If Exceed) yang terbaca.');
             }
@@ -4473,10 +4481,29 @@
         function parseRulesFromUraian(uraianText) {
             const lines = String(uraianText || '').split(/\r?\n/).filter(l => /^\s*\d+\./.test(l));
             const parsed = [];
-            lines.forEach(line => {
+            lines.forEach((line, idx) => {
+                const numMatch = line.match(/^\s*(\d+)\./);
+                const lineNo = numMatch ? Number(numMatch[1]) : (idx + 1);
                 const clean = line.replace(/^\s*\d+\.\s*/, '');
                 const parts = clean.split('|').map(s => s.trim());
                 const itemName = parts[0] || 'Item Quotation';
+                const isTerm = /^\[T&C\]/i.test(itemName);
+                if (isTerm) {
+                    parsed.push({
+                        lineNo,
+                        item: itemName,
+                        category: 't&c',
+                        categorySource: 'auto',
+                        unitPrice: 0,
+                        qty: 0,
+                        rawCount: 0,
+                        detectedMin: 0,
+                        isAuto: false,
+                        isTerm: true,
+                        selected: true
+                    });
+                    return;
+                }
                 const catPart = (parts.find(p => /^Category:/i.test(p)) || '').toLowerCase();
                 let category = detectWabaCategoryFromText(itemName) || 'manual';
                 if (catPart.includes('marketing')) category = 'marketing';
@@ -4501,6 +4528,7 @@
                 const initQty = parsedMinQty > 0 ? parsedMinQty : (qm ? (Number(qm[1].replace(/[.,]/g, '')) || 0) : (category === 'manual' ? 1 : 0));
 
                 parsed.push({
+                    lineNo,
                     item: itemName,
                     category,
                     categorySource: detectWabaCategoryFromText(itemName) ? 'auto' : 'manual',
@@ -4509,6 +4537,7 @@
                     rawCount: 0,
                     detectedMin: parsedMinQty,
                     isAuto: category !== 'manual',
+                    isTerm: false,
                     selected: true
                 });
             });
@@ -4567,11 +4596,11 @@
                         ${rules.map((r, ri) => {
                             const isChk = r.selected !== false;
                             const safeTitle = String(r.item || '').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-                            const priceTxt = r.unitPrice < 0 ? `-Rp ${fmtIdr(Math.abs(r.unitPrice))}` : `Rp ${fmtIdr(r.unitPrice)}`;
+                            const priceTxt = r.isTerm ? 'Terms & Conditions' : (r.unitPrice < 0 ? `-Rp ${fmtIdr(Math.abs(r.unitPrice))}` : `Rp ${fmtIdr(r.unitPrice)}`);
                             return `
                                 <label class="d-flex align-items-center gap-2 px-2 py-1 rounded mb-0" title="${safeTitle} (${priceTxt})" style="background:${isChk ? '#FFFFFF' : '#F1F5F9'}; border:1px solid ${isChk ? '#99F6E4' : '#E2E8F0'}; cursor:pointer; font-size:11px; opacity:${isChk ? '1' : '0.6'};">
                                     <input type="checkbox" ${isChk ? 'checked' : ''} onchange="toggleLogicRuleSelection('${pCode}', ${ri}, this.checked)">
-                                    <span class="fw-bold" style="color:${isChk ? '#0F766E' : '#64748B'}; white-space:nowrap;">No. ${ri + 1}</span>
+                                    <span class="fw-bold" style="color:${isChk ? '#0F766E' : '#64748B'}; white-space:nowrap;">No. ${r.lineNo || (ri + 1)}</span>
                                     <span class="text-truncate text-muted" style="font-size:10px; max-width:95px;">${safeTitle}</span>
                                 </label>
                             `;
@@ -4630,13 +4659,15 @@
                 }
                 const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
                 entry.backendSyncedAt = `Synced @ ${nowStr}`;
+                const itemOnlyRules = selectedRules.filter(r => !r.isTerm);
+                entry.activeTerms = selectedRules.filter(r => r.isTerm).map(r => r.item);
                 const activeProject = PROJECTS[state.projectIndex];
-                if (activeProject && activeProject.code === pCode) {
-                    wabaQuoteRows = selectedRules.map(r => ({ ...r }));
+                if (activeProject && activeProject.code === pCode && itemOnlyRules.length) {
+                    wabaQuoteRows = itemOnlyRules.map(r => ({ ...r }));
                     syncWabaQtyFromRaw();
                     renderWabaTable();
                 }
-                showToast(`Validasi YES: ${selectedRules.length} item logic [${pCode}] langsung di-push ke Backend & Input Data!`);
+                showToast(`Validasi YES: ${selectedRules.length} poin logic & T&C [${pCode}] langsung di-push ke Backend & Input Data!`);
             } else {
                 entry.backendSyncedAt = 'Hold (Rejected)';
                 showToast(`Validasi NO: Logic [${pCode}] ditahan, silakan revisi Uraian Logic.`);
