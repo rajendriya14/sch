@@ -4235,14 +4235,23 @@
                 .filter(Boolean);
 
             const titleLine = rawLines.find(l => /^title\s*:/i.test(l)) || '';
-            const refLine = rawLines.find(l => /^ref\s*no\s*:/i.test(l)) || '';
             const itemRules = [];
             const termsList = [];
             let inTermsSection = false;
+            let billingScope = '';
+
+            const isNoiseLine = (l) => {
+                const low = l.toLowerCase();
+                return /^(no\b|unit price|qty\b|amount\b|quotation\b|attn:|from:|date\s*:|ref\s*no|currency|transcosmos|sales\s*&?\s*marketing|mandiri\s+inhealth|jl\.\s*prof|mega\s+kuningan|jakarta|tel:|fax:|total\s+waba\s+set\s*up)/i.test(low)
+                    || /\b(floor|kav\b|indonesia\b)\b/i.test(low) && !/(marketing|utility|authentication|service|setup|discount|server|ppn|tax|minimum|exceed)/i.test(low);
+            };
 
             for (let idx = 0; idx < rawLines.length; idx++) {
                 const line = rawLines[idx];
                 const low = line.toLowerCase();
+
+                if (/one time cost|\(otc\)/i.test(low)) billingScope = 'OTC (One Time Cost)';
+                else if (/monthly fee/i.test(low)) billingScope = 'Monthly Fee';
 
                 if (/^(terms\s*&?\s*conditions?|term\s*&?\s*condition|syarat\s*&?\s*ketentuan|notes?\s*:|catatan\s*:)/i.test(line)) {
                     inTermsSection = true;
@@ -4250,34 +4259,28 @@
                     continue;
                 }
                 if (inTermsSection) {
-                    termsList.push(line);
+                    if (!isNoiseLine(line)) termsList.push(line);
                     continue;
                 }
 
-                // Deteksi baris syarat/ketentuan di luar section khusus
-                if (/^(if exceed|minimum|min\s*rp|total\s+waba|note:|validity|payment|ppn|tax|exclude|include)/i.test(low)) {
+                // Utamakan Terms & Conditions yang berdampak ke tagihan / pajak / minimum
+                if (/^(if exceed|minimum|min\s*rp|total\s+waba.*min|validity|payment|ppn|tax|exclude|include)/i.test(low) || /\b(exclude|include)\s+ppn\b/i.test(low)) {
                     termsList.push(line);
-                    // Jika "if exceed" merujuk ke item sebelumnya, kaitkan ke rule terakhir
                     if (/if exceed/i.test(low) && itemRules.length) {
                         const prev = itemRules[itemRules.length - 1];
-                        if (!prev.note) prev.note = line;
-                        else prev.note += '; ' + line;
+                        prev.note = prev.note ? `${prev.note}; ${line}` : line;
                     }
                     continue;
                 }
 
-                // Skip header tabel & metadata umum
-                if (/^(no\b|unit price|qty\b|amount\b|quotation|attn:|from:|date\s*:|ref\s*no|title\s*:|currency)/i.test(low)) {
-                    continue;
-                }
+                if (isNoiseLine(line)) continue;
 
-                // Cari angka harga/qty di baris item
+                // Cari angka harga/qty di baris item (Wajib: Item + Unit Price / Qty / Charge as usage)
                 const hasChargeAsUsage = /charge\s+as\s+usage/i.test(low);
                 const numTokens = line.match(/-?\d{1,3}(?:[.,]\d{3})+|-?\d+/g) || [];
                 const isKnownItem = /(setup|integration|discount|server|marketing|utility|authentication|auth|inbound|service|overtime|telco|mandays)/i.test(low);
 
                 if ((numTokens.length >= 1 && isKnownItem) || numTokens.length >= 2) {
-                    // Bersihkan prefix huruf/angka tabel (mis. "a ", "b ", "1 ")
                     let itemName = line
                         .replace(/^(?:[a-e]|\d+)\s+(?=[A-Za-z])/i, '')
                         .replace(/\s+charge\s+as\s+usage.*$/i, '')
@@ -4285,7 +4288,6 @@
                         .trim();
                     if (!itemName) itemName = line;
 
-                    // Cek apakah baris berikutnya adalah "If exceed..." atau detail lanjutan
                     let extraNote = '';
                     if (idx + 1 < rawLines.length && /^if exceed/i.test(rawLines[idx + 1])) {
                         extraNote = rawLines[idx + 1];
@@ -4302,10 +4304,7 @@
                         qtyVal = 0;
                         minQty = 0;
                         extraNote = extraNote ? `${extraNote}; Charge as usage` : 'Charge as usage (tanpa minimum)';
-                    } else if (nums.length >= 3) {
-                        unitPrice = nums[0];
-                        qtyVal = Math.abs(nums[1]);
-                    } else if (nums.length === 2) {
+                    } else if (nums.length >= 2) {
                         unitPrice = nums[0];
                         qtyVal = Math.abs(nums[1]);
                     }
@@ -4315,7 +4314,6 @@
                     if (textMin > 0) {
                         minQty = textMin;
                     } else if (cat !== 'manual' && !hasChargeAsUsage && qtyVal >= 100) {
-                        // Pada Quotation WABA, Qty 1.000 + "If exceed..." menandakan minimum 1000
                         minQty = qtyVal;
                         if (!/minimum/i.test(itemName)) itemName += ` (minimum ${minQty} traffic)`;
                     }
@@ -4327,20 +4325,20 @@
                         qty: hasChargeAsUsage ? 0 : (minQty || qtyVal || 1),
                         minQty,
                         chargeAsUsage: hasChargeAsUsage,
+                        scope: billingScope || (cat === 'manual' ? 'OTC / Fixed' : 'Monthly'),
                         note: extraNote
                     });
                 }
             }
 
             const out = [
-                `[HASIL BACA GAMBAR QUOTATION (OCR) — ${pObj.name.toUpperCase()}]`,
+                `[LOGIC TERFILTER (WAJIB BACA) — ${pObj.name.toUpperCase()}]`,
                 `Source File: ${fileName}`
             ];
-            if (refLine) out.push(refLine);
             if (titleLine) out.push(titleLine);
 
             out.push('');
-            out.push('=== LOGIC ITEM & HARGA (BACKEND SPEC) ===');
+            out.push('=== 1. ITEM, HARGA & ATURAN QTY (WAJIB) ===');
             if (itemRules.length) {
                 itemRules.forEach((r, idx) => {
                     const catLabel = r.category === 'marketing'
@@ -4351,31 +4349,29 @@
                                 ? 'Authentication (OUTBOUND: Category=AUTHENTICATION, Status=delivered/read)'
                                 : r.category === 'service'
                                     ? 'Service (INBOUND: Status=received / 1-sheet Category=SERVICE)'
-                                    : 'Manual (OTC / Fixed)';
+                                    : `Manual (${r.scope})`;
                     const priceStr = r.unitPrice < 0 ? `-Rp ${fmtIdr(Math.abs(r.unitPrice))}` : `Rp ${fmtIdr(r.unitPrice)}`;
+                    const checkWarn = r.unitPrice === 0 ? ' [PERLU CEK: Unit Price 0]' : '';
                     const qtyRule = r.chargeAsUsage
                         ? 'Min Qty: 0 (charge as usage) | Formula: raw_count * Unit Price'
                         : (r.minQty > 0
                             ? `Min Qty: ${r.minQty} | Formula: MAX(${r.minQty}, raw_count) * Unit Price`
                             : `Qty: ${r.qty} | Formula: Qty * Unit Price`);
                     const noteStr = r.note ? ` | T&C: ${r.note}` : '';
-                    out.push(`${idx + 1}. ${r.item} | Category: ${catLabel} | Unit Price: ${priceStr} | ${qtyRule}${noteStr}`);
+                    out.push(`${idx + 1}. ${r.item} | Category: ${catLabel} | Unit Price: ${priceStr}${checkWarn} | ${qtyRule}${noteStr}`);
                 });
             } else {
-                out.push('(Belum ada baris harga terstruktur yang terbaca otomatis. Cek teks OCR di bawah dan lengkapi baris nomor 1., 2., dst.)');
+                out.push('[PERLU CEK] Belum ada item & harga wajib yang terbaca otomatis dari gambar. Silakan input/koreksi manual di sini (format: 1. Nama Item | Category: ... | Unit Price: Rp ... | Min Qty: ...).');
             }
 
             out.push('');
-            out.push('=== TERMS & CONDITIONS TERBACA ===');
-            if (termsList.length) {
-                termsList.forEach(t => out.push(`- ${t}`));
+            out.push('=== 2. TERMS & CONDITIONS (RELEVAN TAGIHAN) ===');
+            const uniqueTerms = [...new Set(termsList)];
+            if (uniqueTerms.length) {
+                uniqueTerms.forEach(t => out.push(`- ${t}`));
             } else {
-                out.push('- Tidak ada blok Terms & Conditions eksplisit yang terbaca pada gambar.');
+                out.push('- Tidak ada Terms & Conditions khusus (PPN / Minimum / If Exceed) yang terbaca.');
             }
-
-            out.push('');
-            out.push('=== RAW OCR TEXT ===');
-            out.push(rawLines.slice(0, 35).join('\n') || '(Teks tidak terbaca dari gambar)');
             return out.join('\n');
         }
 
