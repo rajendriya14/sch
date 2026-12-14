@@ -4705,11 +4705,23 @@
         }
 
         function clearLogicRowData(pCode) {
+            const prevEntry = projectLogicMaster[pCode];
+            const wasActiveInBackend = prevEntry && (prevEntry.validation === 'YES' || Array.isArray(prevEntry.prevWabaRows));
+            if (wasActiveInBackend) {
+                const activeProject = PROJECTS[state.projectIndex];
+                if (activeProject && activeProject.code === pCode) {
+                    wabaQuoteRows = Array.isArray(prevEntry.prevWabaRows) ? prevEntry.prevWabaRows.map(r => ({ ...r })) : [];
+                    syncWabaQtyFromRaw();
+                    renderWabaTable();
+                }
+            }
             projectLogicMaster[pCode] = { fileName: '', fileUrl: '', uraian: '', validation: '', backendSyncedAt: '', rules: [] };
             const inp = document.getElementById(`logicFile_${pCode}`);
             if (inp) inp.value = '';
             renderLogicMasterTable();
-            showToast(`Seluruh data logic [${pCode}] berhasil dihapus/reset.`);
+            showToast(wasActiveInBackend
+                ? `Data logic [${pCode}] & sinkronisasi Backend/Input Data berhasil dihapus.`
+                : `Seluruh data logic [${pCode}] berhasil dihapus/reset.`);
         }
 
         function renderLogicMasterTable() {
