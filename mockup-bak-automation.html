@@ -5601,6 +5601,17 @@
             return { totalNominal, totalHours, matchedCount, nomIdx, hrsIdx, filterIdx, rule };
         }
 
+        function updateOtLogicField(pCode, field, val) {
+            const entry = overtimeLogicMaster[pCode];
+            if (!entry) return;
+            entry[field] = val;
+            const prevEl = document.getElementById(`otRulePreview_${pCode}`);
+            if (prevEl) {
+                const fDesc = (entry.filterCol && entry.filterVal) ? `WHERE ${entry.filterCol} = "${entry.filterVal}"` : 'Semua Baris';
+                prevEl.textContent = `Logic: SUM([${entry.nominalCol || 'Nominal'}]) ${fDesc} → Reflect Revenue`;
+            }
+        }
+
         function validateOtLogic(pCode, decision) {
             const entry = overtimeLogicMaster[pCode];
             if (!entry) return;
@@ -5686,20 +5697,20 @@
                             <div class="row g-2 mb-2">
                                 <div class="col-md-4">
                                     <label class="bak-micro-label mb-1">KOLOM NOMINAL ACUAN</label>
-                                    <input type="text" class="bak-field-input" style="height:30px; font-size:11.5px;" value="${String(entry.nominalCol || '').replace(/"/g, '&quot;')}" placeholder="Nominal / Amount / Total" oninput="overtimeLogicMaster['${p.code}'].nominalCol=this.value; document.getElementById('otRulePreview_${p.code}').textContent='Logic: SUM(['+(this.value||'Nominal')+']) '+(overtimeLogicMaster['${p.code}'].filterCol && overtimeLogicMaster['${p.code}'].filterVal ? 'WHERE '+overtimeLogicMaster['${p.code}'].filterCol+' = \"'+overtimeLogicMaster['${p.code}'].filterVal+'\"' : 'Semua Baris')+' → Reflect Revenue'">
+                                    <input type="text" class="bak-field-input" style="height:30px; font-size:11.5px;" value="${String(entry.nominalCol || '').replace(/"/g, '&quot;')}" placeholder="Nominal / Amount / Total" oninput="updateOtLogicField('${p.code}', 'nominalCol', this.value)">
                                 </div>
                                 <div class="col-md-4">
                                     <label class="bak-micro-label mb-1">FILTER KOLOM (OPSIONAL)</label>
-                                    <input type="text" class="bak-field-input" style="height:30px; font-size:11.5px;" value="${String(entry.filterCol || '').replace(/"/g, '&quot;')}" placeholder="Contoh: Status OT" oninput="overtimeLogicMaster['${p.code}'].filterCol=this.value">
+                                    <input type="text" class="bak-field-input" style="height:30px; font-size:11.5px;" value="${String(entry.filterCol || '').replace(/"/g, '&quot;')}" placeholder="Contoh: Status OT" oninput="updateOtLogicField('${p.code}', 'filterCol', this.value)">
                                 </div>
                                 <div class="col-md-4">
                                     <label class="bak-micro-label mb-1">NILAI FILTER (OPSIONAL)</label>
-                                    <input type="text" class="bak-field-input" style="height:30px; font-size:11.5px;" value="${String(entry.filterVal || '').replace(/"/g, '&quot;')}" placeholder="Contoh: Implemented" oninput="overtimeLogicMaster['${p.code}'].filterVal=this.value">
+                                    <input type="text" class="bak-field-input" style="height:30px; font-size:11.5px;" value="${String(entry.filterVal || '').replace(/"/g, '&quot;')}" placeholder="Contoh: Implemented" oninput="updateOtLogicField('${p.code}', 'filterVal', this.value)">
                                 </div>
                             </div>
                             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                                 <label class="d-flex align-items-center gap-1 mb-0" style="font-size:11px; cursor:pointer;">
-                                    <input type="checkbox" ${entry.skipTotalRow !== false ? 'checked' : ''} onchange="overtimeLogicMaster['${p.code}'].skipTotalRow=this.checked">
+                                    <input type="checkbox" ${entry.skipTotalRow !== false ? 'checked' : ''} onchange="updateOtLogicField('${p.code}', 'skipTotalRow', this.checked)">
                                     <span>Auto-skip baris TOTAL / GRAND TOTAL</span>
                                 </label>
                                 <span id="otRulePreview_${p.code}" class="badge bg-light text-dark border" style="font-size:10.5px; font-weight:600;">
