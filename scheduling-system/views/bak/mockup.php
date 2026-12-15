@@ -5545,11 +5545,13 @@
             let s = String(val ?? '').trim();
             if (!s) return 0;
             const neg = /^-/.test(s) || /\(.*\)/.test(s);
-            s = s.replace(/rp/ig, '').replace(/[()]/g, '').trim();
-            s = s.replace(/[.,]00$/, '');
-            // Handle 69.000 or 69,000 -> strip thousand separators when followed by 3 digits
-            if (/^\d{1,3}([.,]\d{3})+$/.test(s)) {
-                s = s.replace(/[.,]/g, '');
+            s = s.replace(/rp\.?/ig, '').replace(/[()]/g, '').trim();
+            if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) {
+                s = s.replace(/,/g, '');
+            } else if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) {
+                s = s.replace(/\./g, '').replace(',', '.');
+            } else if (/^\d+,\d{1,2}$/.test(s)) {
+                s = s.replace(',', '.');
             } else {
                 s = s.replace(/[^0-9.-]/g, '');
             }
@@ -6000,6 +6002,30 @@
             showToast('Data Overtime berhasil di-paste dari Excel');
         }
 
+        function findOvertimeHeaderRowIndex(allRows) {
+            let bestIdx = 0;
+            let bestScore = -1;
+            const limit = Math.min(allRows.length, 25);
+            const kwRe = /^(no\.?|#|nik|employee\s*id|name|nama|title|position|date|tanggal|shift|code\s*shift|hours|jam|amount|nominal|total(\s*overtime)?|fix\s*income|remarks)$/i;
+            for (let r = 0; r < limit; r++) {
+                const row = allRows[r] || [];
+                const nonEmpty = row.filter(c => String(c ?? '').trim() !== '');
+                if (nonEmpty.length < 3) continue;
+                let score = nonEmpty.length;
+                nonEmpty.forEach(c => {
+                    const txt = String(c).replace(/\s+/g, ' ').trim();
+                    if (kwRe.test(txt) || /(total\s*overtime|nominal|amount|date|name|nik|remarks)/i.test(txt)) {
+                        score += 5;
+                    }
+                });
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestIdx = r;
+                }
+            }
+            return bestIdx;
+        }
+
         function importOvertimeExcel(input) {
             if (!input.files || !input.files[0]) return;
             const file = input.files[0];
@@ -6008,20 +6034,58 @@
             reader.onload = ev => {
                 const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
                 const ws = wb.Sheets[wb.SheetNames[0]];
-                const raw = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' })
-                    .filter(r => r && r.some(c => String(c).trim() !== ''));
-                if (!raw.length) { input.value = ''; return; }
-                const rawHdr = raw[0].map(h => String(h || '').trim());
-                const hasNoCol = /^(no\.?|#)$/i.test(rawHdr[0]);
-                overtimeHeaders = (hasNoCol ? rawHdr.slice(1) : rawHdr).map((h, i) => h || `Kolom ${i + 1}`);
-                overtimeRows = raw.slice(1).map(r => {
+                const allRows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
+                if (!allRows.length) { input.value = ''; return; }
+
+                const hdrIdx = findOvertimeHeaderRowIndex(allRows);
+                const merges = ws['!merges'] || [];
+                let dataStartIdx = hdrIdx + 1;
+
+                // Bangun header dengan memperhitungkan Merge & Cell (misal Total Overtime span 2 kolom: Rp. + angka)
+                const rawHdrRow = (allRows[hdrIdx] || []).map(h => String(h || '').replace(/\s+/g, ' ').trim());
+                let maxCol = rawHdrRow.length;
+                merges.forEach(m => {
+                    if (m.s.r <= hdrIdx && m.e.r >= hdrIdx) {
+                        if (m.e.r + 1 > dataStartIdx) dataStartIdx = m.e.r + 1;
+                        if (m.e.c + 1 > maxCol) maxCol = m.e.c + 1;
+                    }
+                });
+
+                const sampleDataRows = allRows.slice(dataStartIdx).filter(r => r && r.some(c => String(c ?? '').trim() !== '')).slice(0, 8);
+                const resolvedHdr = [];
+                for (let c = 0; c < maxCol; c++) resolvedHdr.push(rawHdrRow[c] || '');
+
+                merges.forEach(m => {
+                    if (m.s.r <= hdrIdx && m.e.r >= hdrIdx) {
+                        const baseText = String((allRows[m.s.r] && allRows[m.s.r][m.s.c]) || '').replace(/\s+/g, ' ').trim();
+                        if (!baseText) return;
+                        if (m.e.c > m.s.c) {
+                            // Cek apakah kolom pertama berisi "Rp." dan kolom kedua berisi nominal angka
+                            const firstIsCurr = sampleDataRows.some(r => /^rp\.?$/i.test(String(r[m.s.c] || '').trim()));
+                            const secondIsNum = sampleDataRows.some(r => /\d/.test(String(r[m.s.c + 1] || '')));
+                            if (firstIsCurr && secondIsNum) {
+                                resolvedHdr[m.s.c] = `${baseText} (Curr)`;
+                                resolvedHdr[m.s.c + 1] = baseText;
+                            } else {
+                                for (let cc = m.s.c; cc <= m.e.c; cc++) resolvedHdr[cc] = baseText;
+                            }
+                        } else {
+                            resolvedHdr[m.s.c] = baseText;
+                        }
+                    }
+                });
+
+                const dataRows = allRows.slice(dataStartIdx).filter(r => r && r.some(c => String(c ?? '').trim() !== ''));
+                const hasNoCol = /^(no\.?|#)$/i.test(resolvedHdr[0] || '');
+                overtimeHeaders = (hasNoCol ? resolvedHdr.slice(1) : resolvedHdr).map((h, i) => h || `Kolom ${i + 1}`);
+                overtimeRows = dataRows.map(r => {
                     const cells = hasNoCol ? r.slice(1) : r;
                     return overtimeHeaders.map((_, ci) => String(cells[ci] ?? '').trim());
                 });
                 if (!overtimeRows.length) overtimeRows.push(overtimeHeaders.map(() => ''));
                 renderOvertimeTable();
                 if (typeof renderRevenueTable === 'function') renderRevenueTable();
-                showToast(`File "${file.name}" (${overtimeHeaders.length} kolom, ${overtimeRows.length} baris) di-import & di-sum ke Revenue!`);
+                showToast(`File "${file.name}" (Header baris ${hdrIdx + 1}, ${overtimeHeaders.length} kolom, ${overtimeRows.length} baris) di-import & di-sum ke Revenue!`);
                 input.value = '';
             };
             reader.readAsArrayBuffer(file);
