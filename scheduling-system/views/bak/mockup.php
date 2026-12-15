@@ -1681,6 +1681,9 @@
                                 </button>
                             </div>
                             <input type="file" id="otExcelInput" accept=".xlsx,.xls,.csv" style="display: none;" onchange="importOvertimeExcel(this)">
+                            <button type="button" class="btn-outline-soft" id="otBtnSyncBackend" style="height: 30px; font-size: 12px; border-color:#0D9488; color:#0F766E;" onclick="syncOvertimeFromBackendModel()" title="Ambil data ter-freeze Model Sumber Overtime dari Backend &amp; konversi otomatis ke format Mock Up OT 2">
+                                <i class="bi bi-cloud-download me-1"></i>Sync Backend (Sumber OT)
+                            </button>
                             <button type="button" class="btn-upload-att" id="otBtnImportExcel" style="height: 30px; font-size: 12px;" onclick="triggerOvertimeExcelImport()">
                                 <i class="bi bi-file-earmark-excel"></i> Import Excel
                             </button>
@@ -1707,7 +1710,10 @@
                                 <div class="mt-3 mx-auto" style="max-width: 440px;">
                                     <textarea id="otPasteCatcher" rows="2" class="form-control form-control-sm text-center" style="font-size:11.5px; border:1px dashed #14B8A6; background:#F0FDFA; resize:none;" placeholder="Klik kotak ini lalu tekan Ctrl+V untuk Paste langsung dari Excel..." onpaste="handleOvertimePaste(event, 0, 0)" oninput="this.value=''"></textarea>
                                 </div>
-                                <div class="d-flex justify-content-center gap-2 mt-3">
+                                <div class="d-flex justify-content-center gap-2 mt-3 flex-wrap">
+                                    <button type="button" class="btn-outline-soft" style="height:30px; font-size:12px; border-color:#0D9488; color:#0F766E;" onclick="event.stopPropagation(); syncOvertimeFromBackendModel()">
+                                        <i class="bi bi-cloud-download me-1"></i>Sync Backend (Model Sumber OT)
+                                    </button>
                                     <button type="button" class="btn-upload-att" style="height:30px; font-size:12px;" onclick="event.stopPropagation(); triggerOvertimeExcelImport()">
                                         <i class="bi bi-file-earmark-excel"></i> Pilih File Excel
                                     </button>
@@ -5827,6 +5833,79 @@
             if (typeof switchMainTab === 'function') switchMainTab('library');
             if (typeof switchLibSubMenu === 'function') switchLibSubMenu('logic');
             if (typeof switchLogicFileTab === 'function') switchLogicFileTab('overtime');
+        }
+
+        // Data ter-freeze dari Backend ("Model Sumber Overtime.xlsx": 30 hari periode 16 Sep - 15 Oct 2026)
+        const FROZEN_MODEL_SUMBER_OT = [
+            { nik: '2261287', name: 'Julian Aldi Pramono', title: 'Staff HR HO', date: '16-Sep-2026', shift: 'P15', splHours: 3.0, fixIncome: 5730000 },
+            { nik: '2261287', name: 'Julian Aldi Pramono', title: 'Staff HR HO', date: '17-Sep-2026', shift: 'P15', splHours: 3.0, fixIncome: 5730000 },
+            { nik: '2261287', name: 'Julian Aldi Pramono', title: 'Staff HR HO', date: '18-Sep-2026', shift: 'P15A', splHours: 0, fixIncome: 5730000 },
+            { nik: '2261287', name: 'Julian Aldi Pramono', title: 'Staff HR HO', date: '19-Sep-2026', shift: 'Day Off', splHours: 8.0, fixIncome: 5730000 },
+            { nik: '2261287', name: 'Julian Aldi Pramono', title: 'Staff HR HO', date: '20-Sep-2026', shift: 'Day Off', splHours: 0, fixIncome: 5730000 },
+            { nik: '2261287', name: 'Julian Aldi Pramono', title: 'Staff HR HO', date: '21-Sep-2026', shift: 'P15', splHours: 0, fixIncome: 5730000 },
+            { nik: '2261287', name: 'Julian Aldi Pramono', title: 'Staff HR HO', date: '22-Sep-2026', shift: 'P15', splHours: 0, fixIncome: 5730000 },
+            { nik: '2261287', name: 'Julian Aldi Pramono', title: 'Staff HR HO', date: '23-Sep-2026', shift: 'P15', splHours: 1.5, fixIncome: 5730000 },
+            { nik: '2261287', name: 'Julian Aldi Pramono', title: 'Staff HR HO', date: '24-Sep-2026', shift: 'P15', splHours: 0.5, fixIncome: 5730000 },
+            { nik: '2261287', name: 'Julian Aldi Pramono', title: 'Staff HR HO', date: '25-Sep-2026', shift: 'P15A', splHours: 0, fixIncome: 5730000 },
+            { nik: '2261287', name: 'Julian Aldi Pramono', title: 'Staff HR HO', date: '26-Sep-2026', shift: 'Day Off', splHours: 8.0, fixIncome: 5730000 },
+            { nik: '2261287', name: 'Julian Aldi Pramono', title: 'Staff HR HO', date: '27-Sep-2026', shift: 'Day Off', splHours: 0, fixIncome: 5730000 },
+            { nik: '2261287', name: 'Julian Aldi Pramono', title: 'Staff HR HO', date: '28-Sep-2026', shift: 'P15', splHours: 2.0, fixIncome: 5730000 },
+            { nik: '2261287', name: 'Julian Aldi Pramono', title: 'Staff HR HO', date: '29-Sep-2026', shift: 'P15', splHours: 0, fixIncome: 5730000 },
+            { nik: '2261287', name: 'Julian Aldi Pramono', title: 'Staff HR HO', date: '30-Sep-2026', shift: 'P15', splHours: 1.0, fixIncome: 5730000 },
+            { nik: '2261287', name: 'Julian Aldi Pramono', title: 'Staff HR HO', date: '01-Oct-2026', shift: 'P15', splHours: 3.0, fixIncome: 5730000 },
+            { nik: '2261287', name: 'Julian Aldi Pramono', title: 'Staff HR HO', date: '02-Oct-2026', shift: 'P15A', splHours: 1.5, fixIncome: 5730000 },
+            { nik: '2261287', name: 'Julian Aldi Pramono', title: 'Staff HR HO', date: '03-Oct-2026', shift: 'Day Off', splHours: 8.0, fixIncome: 5730000 },
+            { nik: '2261287', name: 'Julian Aldi Pramono', title: 'Staff HR HO', date: '04-Oct-2026', shift: 'Day Off', splHours: 0, fixIncome: 5730000 },
+            { nik: '2261287', name: 'Julian Aldi Pramono', title: 'Staff HR HO', date: '05-Oct-2026', shift: 'P15', splHours: 3.0, fixIncome: 5730000 },
+            { nik: '2261287', name: 'Julian Aldi Pramono', title: 'Staff HR HO', date: '06-Oct-2026', shift: 'P15', splHours: 0, fixIncome: 5730000 },
+            { nik: '2261287', name: 'Julian Aldi Pramono', title: 'Staff HR HO', date: '07-Oct-2026', shift: 'P15', splHours: 2.0, fixIncome: 5730000 },
+            { nik: '2261287', name: 'Julian Aldi Pramono', title: 'Staff HR HO', date: '08-Oct-2026', shift: 'P15', splHours: 2.5, fixIncome: 5730000 },
+            { nik: '2261287', name: 'Julian Aldi Pramono', title: 'Staff HR HO', date: '09-Oct-2026', shift: 'P15A', splHours: 2.5, fixIncome: 5730000 },
+            { nik: '2261287', name: 'Julian Aldi Pramono', title: 'Staff HR HO', date: '10-Oct-2026', shift: 'Day Off', splHours: 8.0, fixIncome: 5730000 },
+            { nik: '2261287', name: 'Julian Aldi Pramono', title: 'Staff HR HO', date: '11-Oct-2026', shift: 'Day Off', splHours: 0, fixIncome: 5730000 },
+            { nik: '2261287', name: 'Julian Aldi Pramono', title: 'Staff HR HO', date: '12-Oct-2026', shift: 'P15', splHours: 2.5, fixIncome: 5730000 },
+            { nik: '2261287', name: 'Julian Aldi Pramono', title: 'Staff HR HO', date: '13-Oct-2026', shift: 'P15', splHours: 2.0, fixIncome: 5730000 },
+            { nik: '2261287', name: 'Julian Aldi Pramono', title: 'Staff HR HO', date: '14-Oct-2026', shift: 'P15', splHours: 0, fixIncome: 5730000 },
+            { nik: '2261287', name: 'Julian Aldi Pramono', title: 'Staff HR HO', date: '15-Oct-2026', shift: 'P15', splHours: 2.5, fixIncome: 5730000 }
+        ];
+
+        function formatOtHoursHHMM(decHours) {
+            const totalMin = Math.round((Number(decHours) || 0) * 60);
+            const h = String(Math.floor(totalMin / 60)).padStart(2, '0');
+            const m = String(totalMin % 60).padStart(2, '0');
+            return `${h}:${m}`;
+        }
+
+        function syncOvertimeFromBackendModel() {
+            if (!ensureOvertimeLibraryRule()) return;
+            const otItems = FROZEN_MODEL_SUMBER_OT.filter(r => (Number(r.splHours) || 0) > 0);
+            overtimeHeaders = ['NIK', 'Name', 'Title', 'Date (DD/MM/YYYY)', 'Fix Income', 'Code Shift', 'Total Jam Lembur', '1st Hour', '1st Hour Amount', '2nd hour onward', '2nd Hour Amount', 'Total Overtime', 'Remarks'];
+            overtimeRows = otItems.map(r => {
+                const isDayOff = r.shift.toLowerCase() === 'day off';
+                const h1 = isDayOff ? 0 : Math.min(1, r.splHours);
+                const h2 = isDayOff ? r.splHours : Math.max(0, r.splHours - h1);
+                const amt1 = Math.round((h1 * 1.5 * (r.fixIncome / 173)) * 100) / 100;
+                const amt2 = Math.round((h2 * 2 * (r.fixIncome / 173)) * 100) / 100;
+                const totalOt = Math.round((amt1 + amt2) * 100) / 100;
+                return [
+                    r.nik,
+                    r.name,
+                    r.title,
+                    r.date,
+                    fmtIdr(r.fixIncome),
+                    r.shift,
+                    formatOtHoursHHMM(r.splHours),
+                    h1 > 0 ? formatOtHoursHHMM(h1) : '',
+                    amt1.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+                    formatOtHoursHHMM(h2),
+                    amt2.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+                    totalOt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+                    ''
+                ];
+            });
+            renderOvertimeTable();
+            if (typeof renderRevenueTable === 'function') renderRevenueTable();
+            showToast(`Sync Backend berhasil: ${otItems.length} baris lembur dari Model Sumber Overtime dihitung otomatis ke Mock Up OT 2 & SUM Total Overtime ke Revenue!`);
         }
 
         function triggerOvertimeExcelImport() {
