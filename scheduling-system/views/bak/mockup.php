@@ -5546,6 +5546,7 @@
             if (!s) return 0;
             const neg = /^-/.test(s) || /\(.*\)/.test(s);
             s = s.replace(/rp/ig, '').replace(/[()]/g, '').trim();
+            s = s.replace(/[.,]00$/, '');
             // Handle 69.000 or 69,000 -> strip thousand separators when followed by 3 digits
             if (/^\d{1,3}([.,]\d{3})+$/.test(s)) {
                 s = s.replace(/[.,]/g, '');
@@ -5586,7 +5587,7 @@
             overtimeRows.forEach(row => {
                 if (!Array.isArray(row)) return;
                 if (rule.skipTotalRow !== false) {
-                    const isTotalRow = row.slice(0, 3).some(c => /^(grand\s*)?(sub)?total\b/i.test(String(c || '').trim()));
+                    const isTotalRow = row.some((c, ci) => ci !== nomIdx && /^(grand\s*)?(sub)?total(\s+(overtime|keseluruhan|all|amount|biaya|nominal))?$/i.test(String(c || '').trim()));
                     if (isTotalRow) return;
                 }
                 if (filterIdx >= 0 && targetFilter) {
