@@ -3055,9 +3055,9 @@
         ];
 
         const projectSupportMap = {
-            '031102': ['Database HC', 'Telco', 'Traffic WABA'],
+            '031102': ['Database HC', 'Telco', 'Traffic WABA', 'Overtime'],
             '039301': ['Database HC', 'Overtime', 'KPI Support File'],
-            '033106': ['Database HC', 'Telco'],
+            '033106': ['Database HC', 'Telco', 'Overtime'],
             '022988': ['Database HC', 'Allowance', 'Overtime']
         };
 
@@ -5615,6 +5615,14 @@
         function validateOtLogic(pCode, decision) {
             const entry = overtimeLogicMaster[pCode];
             if (!entry) return;
+            const nomEl = document.getElementById(`otNomColInput_${pCode}`);
+            const fColEl = document.getElementById(`otFilterColInput_${pCode}`);
+            const fValEl = document.getElementById(`otFilterValInput_${pCode}`);
+            const skipEl = document.getElementById(`otSkipTotalChk_${pCode}`);
+            if (nomEl) entry.nominalCol = nomEl.value;
+            if (fColEl) entry.filterCol = fColEl.value;
+            if (fValEl) entry.filterVal = fValEl.value;
+            if (skipEl) entry.skipTotalRow = skipEl.checked;
             if (decision === 'YES' && !String(entry.nominalCol || '').trim()) {
                 showToast('Isi nama Kolom Nominal acuan terlebih dahulu sebelum klik YES');
                 return;
@@ -5697,20 +5705,20 @@
                             <div class="row g-2 mb-2">
                                 <div class="col-md-4">
                                     <label class="bak-micro-label mb-1">KOLOM NOMINAL ACUAN</label>
-                                    <input type="text" class="bak-field-input" style="height:30px; font-size:11.5px;" value="${String(entry.nominalCol || '').replace(/"/g, '&quot;')}" placeholder="Nominal / Amount / Total" oninput="updateOtLogicField('${p.code}', 'nominalCol', this.value)">
+                                    <input type="text" id="otNomColInput_${p.code}" class="bak-field-input" style="height:30px; font-size:11.5px;" value="${String(entry.nominalCol || '').replace(/"/g, '&quot;')}" placeholder="Nominal / Amount / Total" oninput="updateOtLogicField('${p.code}', 'nominalCol', this.value)" onchange="updateOtLogicField('${p.code}', 'nominalCol', this.value)">
                                 </div>
                                 <div class="col-md-4">
                                     <label class="bak-micro-label mb-1">FILTER KOLOM (OPSIONAL)</label>
-                                    <input type="text" class="bak-field-input" style="height:30px; font-size:11.5px;" value="${String(entry.filterCol || '').replace(/"/g, '&quot;')}" placeholder="Contoh: Status OT" oninput="updateOtLogicField('${p.code}', 'filterCol', this.value)">
+                                    <input type="text" id="otFilterColInput_${p.code}" class="bak-field-input" style="height:30px; font-size:11.5px;" value="${String(entry.filterCol || '').replace(/"/g, '&quot;')}" placeholder="Contoh: Status OT" oninput="updateOtLogicField('${p.code}', 'filterCol', this.value)" onchange="updateOtLogicField('${p.code}', 'filterCol', this.value)">
                                 </div>
                                 <div class="col-md-4">
                                     <label class="bak-micro-label mb-1">NILAI FILTER (OPSIONAL)</label>
-                                    <input type="text" class="bak-field-input" style="height:30px; font-size:11.5px;" value="${String(entry.filterVal || '').replace(/"/g, '&quot;')}" placeholder="Contoh: Implemented" oninput="updateOtLogicField('${p.code}', 'filterVal', this.value)">
+                                    <input type="text" id="otFilterValInput_${p.code}" class="bak-field-input" style="height:30px; font-size:11.5px;" value="${String(entry.filterVal || '').replace(/"/g, '&quot;')}" placeholder="Contoh: Implemented" oninput="updateOtLogicField('${p.code}', 'filterVal', this.value)" onchange="updateOtLogicField('${p.code}', 'filterVal', this.value)">
                                 </div>
                             </div>
                             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                                 <label class="d-flex align-items-center gap-1 mb-0" style="font-size:11px; cursor:pointer;">
-                                    <input type="checkbox" ${entry.skipTotalRow !== false ? 'checked' : ''} onchange="updateOtLogicField('${p.code}', 'skipTotalRow', this.checked)">
+                                    <input type="checkbox" id="otSkipTotalChk_${p.code}" ${entry.skipTotalRow !== false ? 'checked' : ''} onchange="updateOtLogicField('${p.code}', 'skipTotalRow', this.checked)">
                                     <span>Auto-skip baris TOTAL / GRAND TOTAL</span>
                                 </label>
                                 <span id="otRulePreview_${p.code}" class="badge bg-light text-dark border" style="font-size:10.5px; font-weight:600;">
