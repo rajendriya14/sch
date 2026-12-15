@@ -5611,7 +5611,7 @@
 
         function computeOvertimeSummary() {
             const rule = getActiveOvertimeRule();
-            const nomIdx = resolveOvertimeColIndex(overtimeHeaders, rule.nominalCol, /\b(nominal|amount|total|biaya|harga|ot\s*fee)\b/i);
+            const nomIdx = resolveOvertimeColIndex(overtimeHeaders, rule.nominalCol, /\b(total\s*overtime|nominal|amount|total\s*biaya|harga|ot\s*fee)\b/i);
             const hrsIdx = resolveOvertimeColIndex(overtimeHeaders, 'Total (Hours)', /\b(hours|jam|total\s*\(hours\)|durasi)\b/i);
             const filterIdx = rule.filterCol ? resolveOvertimeColIndex(overtimeHeaders, rule.filterCol, null) : -1;
             const targetFilter = String(rule.filterVal || '').trim().toLowerCase();
@@ -5877,7 +5877,6 @@
         }
 
         function syncOvertimeFromBackendModel() {
-            if (!ensureOvertimeLibraryRule()) return;
             const otItems = FROZEN_MODEL_SUMBER_OT.filter(r => (Number(r.splHours) || 0) > 0);
             overtimeHeaders = ['NIK', 'Name', 'Title', 'Date (DD/MM/YYYY)', 'Fix Income', 'Code Shift', 'Total Jam Lembur', '1st Hour', '1st Hour Amount', '2nd hour onward', '2nd Hour Amount', 'Total Overtime', 'Remarks'];
             overtimeRows = otItems.map(r => {
