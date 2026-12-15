@@ -2264,7 +2264,7 @@
                                         <span class="dot-green"></span>
                                         <span class="lines-title">Master Logic Overtime per Project</span>
                                         <span class="lines-divider">|</span>
-                                        <span class="badge-items" id="otLogicActiveBadge">1 aktif di Backend</span>
+                                        <span class="badge-items" id="otLogicActiveBadge">0 aktif di Backend</span>
                                     </div>
                                     <span class="badge-currency">SUM NOMINAL &rarr; REVENUE</span>
                                 </div>
@@ -5528,10 +5528,10 @@
         let overtimeRows = [];
 
         const overtimeLogicMaster = {
-            '031102': { nominalCol: 'Nominal', filterCol: 'Status OT', filterVal: 'Implemented', skipTotalRow: true, validation: 'YES', backendSyncedAt: 'Synced (Active)' },
-            '039301': { nominalCol: 'Nominal', filterCol: '', filterVal: '', skipTotalRow: true, validation: '', backendSyncedAt: '' },
-            '033106': { nominalCol: 'Nominal', filterCol: 'Status OT', filterVal: 'Implemented', skipTotalRow: true, validation: '', backendSyncedAt: '' },
-            '022988': { nominalCol: 'Amount', filterCol: '', filterVal: '', skipTotalRow: true, validation: '', backendSyncedAt: '' }
+            '031102': { nominalCol: '', filterCol: '', filterVal: '', skipTotalRow: true, validation: '', backendSyncedAt: '' },
+            '039301': { nominalCol: '', filterCol: '', filterVal: '', skipTotalRow: true, validation: '', backendSyncedAt: '' },
+            '033106': { nominalCol: '', filterCol: '', filterVal: '', skipTotalRow: true, validation: '', backendSyncedAt: '' },
+            '022988': { nominalCol: '', filterCol: '', filterVal: '', skipTotalRow: true, validation: '', backendSyncedAt: '' }
         };
 
         function getActiveOvertimeRule() {
@@ -5540,7 +5540,7 @@
             if (entry && entry.validation === 'YES') {
                 return entry;
             }
-            return { nominalCol: 'Nominal', filterCol: 'Status OT', filterVal: 'Implemented', skipTotalRow: true };
+            return { nominalCol: '', filterCol: '', filterVal: '', skipTotalRow: true };
         }
 
         function parseOvertimeNumber(val) {
@@ -5614,7 +5614,9 @@
             const prevEl = document.getElementById(`otRulePreview_${pCode}`);
             if (prevEl) {
                 const fDesc = (entry.filterCol && entry.filterVal) ? `WHERE ${entry.filterCol} = "${entry.filterVal}"` : 'Semua Baris';
-                prevEl.textContent = `Logic: SUM([${entry.nominalCol || 'Nominal'}]) ${fDesc} → Reflect Revenue`;
+                prevEl.textContent = entry.nominalCol
+                    ? `Logic: SUM([${entry.nominalCol}]) ${fDesc} → Reflect Revenue`
+                    : 'Logic: (Isi Kolom Nominal Acuan terlebih dahulu)';
             }
         }
 
@@ -5668,9 +5670,7 @@
             const prev = overtimeLogicMaster[pCode] || {};
             const isRunning = prev.validation === 'YES';
             overtimeLogicMaster[pCode] = {
-                fileName: '',
-                fileUrl: '',
-                nominalCol: 'Nominal',
+                nominalCol: '',
                 filterCol: '',
                 filterVal: '',
                 skipTotalRow: true,
@@ -5688,7 +5688,7 @@
             if (!tbody) return;
             let activeCount = 0;
             tbody.innerHTML = PROJECTS.map(p => {
-                const entry = overtimeLogicMaster[p.code] || (overtimeLogicMaster[p.code] = { fileName: '', fileUrl: '', nominalCol: 'Nominal', filterCol: '', filterVal: '', skipTotalRow: true, validation: '', backendSyncedAt: '' });
+                const entry = overtimeLogicMaster[p.code] || (overtimeLogicMaster[p.code] = { nominalCol: '', filterCol: '', filterVal: '', skipTotalRow: true, validation: '', backendSyncedAt: '' });
                 if (entry.validation === 'YES') activeCount++;
                 const isYes = entry.validation === 'YES';
                 const isNo = entry.validation === 'NO';
@@ -5728,7 +5728,7 @@
                                     <span>Auto-skip baris TOTAL / GRAND TOTAL</span>
                                 </label>
                                 <span id="otRulePreview_${p.code}" class="badge bg-light text-dark border" style="font-size:10.5px; font-weight:600;">
-                                    Logic: SUM([${entry.nominalCol || 'Nominal'}]) ${filterDesc} &rarr; Reflect Revenue
+                                    ${entry.nominalCol ? `Logic: SUM([${entry.nominalCol}]) ${filterDesc} &rarr; Reflect Revenue` : 'Logic: (Isi Kolom Nominal Acuan terlebih dahulu)'}
                                 </span>
                             </div>
                         </td>
@@ -5813,7 +5813,7 @@
                     <div>
                         <i class="bi bi-cpu text-success me-1"></i>
                         <span class="text-muted">Acuan Hitung dari Library:</span>
-                        <strong class="text-dark">SUM Kolom [${rule.nominalCol || 'Nominal'}]</strong>${filterTxt}
+                        ${rule.nominalCol ? `<strong class="text-dark">SUM Kolom [${rule.nominalCol}]</strong>${filterTxt}` : `<strong class="text-muted">Belum diset di Library (Auto-detect Nominal/Amount/Total)</strong>`}
                     </div>
                     ${overtimeHeaders.length ? `<button type="button" class="btn btn-sm btn-outline-secondary" style="font-size:10.5px; padding:1px 8px;" onclick="addOvertimeColumn()"><i class="bi bi-plus me-1"></i>Tambah Kolom</button>` : ''}
                 `;
