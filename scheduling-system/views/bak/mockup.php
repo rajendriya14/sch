@@ -2203,8 +2203,21 @@
                                 </div>
                                 <span class="badge-items" id="logicActiveCountBadge">1 aktif di Backend</span>
                             </div>
+                            <div class="d-flex align-items-center gap-2 flex-wrap mt-3 pt-2 border-top">
+                                <span class="bak-micro-label mb-0 me-1">SUPPORT FILE LOGIC &gt;</span>
+                                <button type="button" class="nav-pill-btn active" id="logicTabBtnWaba" onclick="switchLogicFileTab('waba')">
+                                    <i class="bi bi-whatsapp me-1"></i>Traffic WABA
+                                </button>
+                                <button type="button" class="nav-pill-btn" id="logicTabBtnOvertime" onclick="switchLogicFileTab('overtime')">
+                                    <i class="bi bi-clock-history me-1"></i>Overtime
+                                </button>
+                                <button type="button" class="nav-pill-btn" id="logicTabBtnTelco" onclick="switchLogicFileTab('telco')">
+                                    <i class="bi bi-telephone me-1"></i>Telco
+                                </button>
+                            </div>
                         </div>
 
+                        <div id="logicTabPanelWaba">
                         <div class="lines-card">
                             <div class="lines-card-header">
                                 <div class="lines-title-group">
@@ -2235,6 +2248,39 @@
                                     </thead>
                                     <tbody id="logicMasterBody"></tbody>
                                 </table>
+                            </div>
+                        </div>
+                        </div>
+
+                        <div id="logicTabPanelOvertime" style="display: none;">
+                            <div class="lines-card">
+                                <div class="lines-card-header">
+                                    <div class="lines-title-group">
+                                        <span class="dot-green"></span>
+                                        <span class="lines-title">Master Logic Overtime per Project</span>
+                                    </div>
+                                    <span class="badge-items">Coming Soon</span>
+                                </div>
+                                <div class="p-4 text-center text-muted" style="font-size: 12.5px;">
+                                    <i class="bi bi-clock-history fs-4 d-block mb-2 text-secondary"></i>
+                                    Area khusus pengaturan logic <strong>Overtime</strong> per Project (mis. rate jam lembur workday/holiday &amp; validasi Backend) akan ditempatkan di tab ini.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="logicTabPanelTelco" style="display: none;">
+                            <div class="lines-card">
+                                <div class="lines-card-header">
+                                    <div class="lines-title-group">
+                                        <span class="dot-green"></span>
+                                        <span class="lines-title">Master Logic Telco per Project</span>
+                                    </div>
+                                    <span class="badge-items">Coming Soon</span>
+                                </div>
+                                <div class="p-4 text-center text-muted" style="font-size: 12.5px;">
+                                    <i class="bi bi-telephone fs-4 d-block mb-2 text-secondary"></i>
+                                    Area khusus pengaturan logic <strong>Telco</strong> per Project (mis. tarif per durasi/CDR &amp; validasi Backend) akan ditempatkan di tab ini.
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -4187,6 +4233,16 @@
             document.getElementById('libSubPanelLogic').style.display = sub === 'logic' ? 'block' : 'none';
             if (sub === 'support') renderSupportMasterTable();
             if (sub === 'logic') renderLogicMasterTable();
+        }
+
+        function switchLogicFileTab(tab) {
+            ['waba', 'overtime', 'telco'].forEach(k => {
+                const cap = k.charAt(0).toUpperCase() + k.slice(1);
+                const btn = document.getElementById('logicTabBtn' + cap);
+                const pnl = document.getElementById('logicTabPanel' + cap);
+                if (btn) btn.classList.toggle('active', k === tab);
+                if (pnl) pnl.style.display = k === tab ? 'block' : 'none';
+            });
         }
 
         const projectLogicMaster = {
