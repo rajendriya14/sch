@@ -1666,7 +1666,7 @@
                     <div class="lines-card-header flex-wrap gap-2">
                         <div class="lines-title-group">
                             <span class="dot-green"></span>
-                            <span class="lines-title">Overtime</span>
+                            <span class="lines-title">Unique Overview</span>
                             <span class="lines-divider">|</span>
                             <span class="badge-items" id="otRowCountBadge">0 rows</span>
                             <span class="badge-mode" id="otModeBadge">Format Dinamis</span>
@@ -5557,6 +5557,7 @@
         let overtimeUploadedFile = null;
         let overtimeHeaders = [];
         let overtimeRows = [];
+        let overtimeUniqueRows = [];
 
         const overtimeLogicMaster = {
             '031102': { nominalCol: '', filterCol: '', filterVal: '', skipTotalRow: true, validation: '', backendSyncedAt: '' },
@@ -5611,8 +5612,20 @@
 
         function computeOvertimeSummary() {
             const rule = getActiveOvertimeRule();
-            const nomIdx = resolveOvertimeColIndex(overtimeHeaders, rule.nominalCol, /\b(total\s*overtime|nominal|amount|total\s*biaya|harga|ot\s*fee)\b/i);
-            const hrsIdx = resolveOvertimeColIndex(overtimeHeaders, 'Total (Hours)', /\b(hours|jam|total\s*\(hours\)|durasi)\b/i);
+            let nomIdx = -1;
+            if (rule.nominalCol) {
+                nomIdx = resolveOvertimeColIndex(overtimeHeaders, rule.nominalCol, null);
+            }
+            if (nomIdx < 0) {
+                nomIdx = resolveOvertimeColIndex(overtimeHeaders, 'Total Overtime', /^total\s*overtime$/i);
+            }
+            if (nomIdx < 0) {
+                nomIdx = resolveOvertimeColIndex(overtimeHeaders, '', /^(nominal|amount|total\s*biaya|grand\s*total|ot\s*fee)$/i);
+            }
+            if (nomIdx < 0) {
+                nomIdx = resolveOvertimeColIndex(overtimeHeaders, '', /\b(total\s*overtime|nominal|grand\s*total|ot\s*fee|biaya|harga)\b/i);
+            }
+            const hrsIdx = resolveOvertimeColIndex(overtimeHeaders, 'Total Jam Lembur', /\b(total\s*jam\s*lembur|hours|jam|total\s*\(hours\)|durasi)\b/i);
             const filterIdx = rule.filterCol ? resolveOvertimeColIndex(overtimeHeaders, rule.filterCol, null) : -1;
             const targetFilter = String(rule.filterVal || '').trim().toLowerCase();
 
@@ -6021,22 +6034,26 @@
             return `${h}:${m}`;
         }
 
-        function syncOvertimeFromBackendModel() {
-            const otItems = FROZEN_MODEL_SUMBER_OT.filter(r => (Number(r.splHours) || 0) > 0);
-            overtimeHeaders = ['NIK', 'Name', 'Title', 'Date (DD/MM/YYYY)', 'Fix Income', 'Code Shift', 'Total Jam Lembur', '1st Hour', '1st Hour Amount', '2nd hour onward', '2nd Hour Amount', 'Total Overtime', 'Remarks'];
-            overtimeRows = otItems.map(r => {
+        function buildOvertimeDetailRowsFromUnique(otItems) {
+            const fixByNik = {};
+            overtimeUniqueRows.forEach(u => {
+                fixByNik[`${u.nik}|${u.name}`] = Number(u.fixIncome) || 0;
+            });
+            return otItems.map(r => {
+                const key = `${r.nik}|${r.name}`;
+                const fix = Object.prototype.hasOwnProperty.call(fixByNik, key) ? fixByNik[key] : (Number(r.fixIncome) || 0);
                 const isDayOff = r.shift.toLowerCase() === 'day off';
                 const h1 = isDayOff ? 0 : Math.min(1, r.splHours);
                 const h2 = isDayOff ? r.splHours : Math.max(0, r.splHours - h1);
-                const amt1 = Math.round((h1 * 1.5 * (r.fixIncome / 173)) * 100) / 100;
-                const amt2 = Math.round((h2 * 2 * (r.fixIncome / 173)) * 100) / 100;
+                const amt1 = Math.round((h1 * 1.5 * (fix / 173)) * 100) / 100;
+                const amt2 = Math.round((h2 * 2 * (fix / 173)) * 100) / 100;
                 const totalOt = Math.round((amt1 + amt2) * 100) / 100;
                 return [
                     r.nik,
                     r.name,
                     r.title,
                     r.date,
-                    fmtIdr(r.fixIncome),
+                    fmtIdr(fix),
                     r.shift,
                     formatOtHoursHHMM(r.splHours),
                     h1 > 0 ? formatOtHoursHHMM(h1) : '',
@@ -6047,9 +6064,130 @@
                     ''
                 ];
             });
+        }
+
+        function updateUniqueFixIncome(idx, val) {
+            if (!overtimeUniqueRows[idx]) return;
+            const newFix = Number(val) || 0;
+            const target = overtimeUniqueRows[idx];
+            target.fixIncome = newFix;
+
+            // Reflect Fix Income baru ke seluruh baris Preview Data Overtime milik karyawan tsb
+            const otItems = FROZEN_MODEL_SUMBER_OT.filter(r => (Number(r.splHours) || 0) > 0);
+            if (overtimeRows.length === otItems.length && overtimeHeaders.includes('Total Overtime')) {
+                overtimeRows = buildOvertimeDetailRowsFromUnique(otItems);
+            } else {
+                const nikIdx = resolveOvertimeColIndex(overtimeHeaders, 'NIK', /^nik$/i);
+                const nameIdx = resolveOvertimeColIndex(overtimeHeaders, 'Name', /^(name|nama)$/i);
+                const fixIdx = resolveOvertimeColIndex(overtimeHeaders, 'Fix Income', /fix\s*income/i);
+                const shiftIdx = resolveOvertimeColIndex(overtimeHeaders, 'Code Shift', /shift/i);
+                const hrsIdx = resolveOvertimeColIndex(overtimeHeaders, 'Total Jam Lembur', /total\s*jam|hours/i);
+                const a1Idx = resolveOvertimeColIndex(overtimeHeaders, '1st Hour Amount', /1st\s*hour\s*amount/i);
+                const a2Idx = resolveOvertimeColIndex(overtimeHeaders, '2nd Hour Amount', /2nd\s*hour\s*amount/i);
+                const totIdx = resolveOvertimeColIndex(overtimeHeaders, 'Total Overtime', /^total\s*overtime$/i);
+
+                overtimeRows.forEach(row => {
+                    const matchNik = nikIdx >= 0 ? String(row[nikIdx] || '').trim() === target.nik : true;
+                    const matchName = nameIdx >= 0 ? String(row[nameIdx] || '').trim() === target.name : true;
+                    if (!matchNik || !matchName) return;
+                    if (fixIdx >= 0) row[fixIdx] = fmtIdr(newFix);
+                    if (hrsIdx >= 0 && totIdx >= 0) {
+                        const hhmm = String(row[hrsIdx] || '0:0').split(':');
+                        const decH = hhmm.length === 2 ? ((Number(hhmm[0]) || 0) + (Number(hhmm[1]) || 0) / 60) : parseOvertimeNumber(row[hrsIdx]);
+                        const isDayOff = shiftIdx >= 0 && String(row[shiftIdx] || '').toLowerCase() === 'day off';
+                        const h1 = isDayOff ? 0 : Math.min(1, decH);
+                        const h2 = isDayOff ? decH : Math.max(0, decH - h1);
+                        const amt1 = Math.round((h1 * 1.5 * (newFix / 173)) * 100) / 100;
+                        const amt2 = Math.round((h2 * 2 * (newFix / 173)) * 100) / 100;
+                        const totalOt = Math.round((amt1 + amt2) * 100) / 100;
+                        if (a1Idx >= 0) row[a1Idx] = amt1.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                        if (a2Idx >= 0) row[a2Idx] = amt2.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                        row[totIdx] = totalOt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    }
+                });
+            }
+
+            const totFix = overtimeUniqueRows.reduce((s, u) => s + (Number(u.fixIncome) || 0), 0);
+            const uTotEl = document.getElementById('otUniqueTotalFixCell');
+            if (uTotEl) uTotEl.textContent = 'Rp ' + fmtIdr(totFix);
+
+            renderOvertimePreview();
+            if (typeof renderRevenueTable === 'function') renderRevenueTable();
+        }
+
+        function extractUniqueOverviewFromTable() {
+            const nikIdx = resolveOvertimeColIndex(overtimeHeaders, 'NIK', /^nik$/i);
+            const nameIdx = resolveOvertimeColIndex(overtimeHeaders, 'Name', /^(name|nama|fullname)$/i);
+            const titleIdx = resolveOvertimeColIndex(overtimeHeaders, 'Title', /^(title|position)$/i);
+            const dateIdx = resolveOvertimeColIndex(overtimeHeaders, 'Date', /^date/i);
+            const fixIdx = resolveOvertimeColIndex(overtimeHeaders, 'Fix Income', /fix\s*income/i);
+            if (nikIdx < 0 && nameIdx < 0) {
+                overtimeUniqueRows = [];
+                return;
+            }
+            const seen = new Map();
+            overtimeRows.forEach(row => {
+                const nik = nikIdx >= 0 ? String(row[nikIdx] || '').trim() : '';
+                const name = nameIdx >= 0 ? String(row[nameIdx] || '').trim() : '';
+                if (!nik && !name) return;
+                if (/^(grand\s*)?(sub)?total\b/i.test(name) || /^(grand\s*)?(sub)?total\b/i.test(nik)) return;
+                const key = `${nik}|${name}`;
+                const dVal = dateIdx >= 0 ? String(row[dateIdx] || '').trim() : '';
+                if (!seen.has(key)) {
+                    seen.set(key, {
+                        nik: nik || '—',
+                        name: name || '—',
+                        title: titleIdx >= 0 ? (String(row[titleIdx] || '').trim() || '—') : '—',
+                        firstDate: dVal,
+                        lastDate: dVal,
+                        fixIncome: fixIdx >= 0 ? parseOvertimeNumber(row[fixIdx]) : 0
+                    });
+                } else {
+                    const prev = seen.get(key);
+                    if (dVal) prev.lastDate = dVal;
+                }
+            });
+            overtimeUniqueRows = Array.from(seen.values()).map(u => ({
+                nik: u.nik,
+                name: u.name,
+                title: u.title,
+                date: (u.firstDate && u.lastDate && u.firstDate !== u.lastDate) ? `${u.firstDate} – ${u.lastDate}` : (u.firstDate || '—'),
+                fixIncome: u.fixIncome
+            }));
+        }
+
+        function syncOvertimeFromBackendModel() {
+            const otItems = FROZEN_MODEL_SUMBER_OT.filter(r => (Number(r.splHours) || 0) > 0);
+            const seen = new Map();
+            otItems.forEach(r => {
+                const key = `${r.nik}|${r.name}`;
+                if (!seen.has(key)) {
+                    const existing = overtimeUniqueRows.find(u => `${u.nik}|${u.name}` === key);
+                    seen.set(key, {
+                        nik: r.nik,
+                        name: r.name,
+                        title: r.title,
+                        firstDate: r.date,
+                        lastDate: r.date,
+                        fixIncome: existing ? existing.fixIncome : (Number(r.fixIncome) || 0)
+                    });
+                } else {
+                    seen.get(key).lastDate = r.date;
+                }
+            });
+            overtimeUniqueRows = Array.from(seen.values()).map(u => ({
+                nik: u.nik,
+                name: u.name,
+                title: u.title,
+                date: (u.firstDate && u.lastDate && u.firstDate !== u.lastDate) ? `${u.firstDate} – ${u.lastDate}` : u.firstDate,
+                fixIncome: u.fixIncome
+            }));
+
+            overtimeHeaders = ['NIK', 'Name', 'Title', 'Date (DD/MM/YYYY)', 'Fix Income', 'Code Shift', 'Total Jam Lembur', '1st Hour', '1st Hour Amount', '2nd hour onward', '2nd Hour Amount', 'Total Overtime', 'Remarks'];
+            overtimeRows = buildOvertimeDetailRowsFromUnique(otItems);
             renderOvertimeTable();
             if (typeof renderRevenueTable === 'function') renderRevenueTable();
-            showToast(`Sync Backend berhasil: ${otItems.length} baris lembur dari Model Sumber Overtime dihitung otomatis ke Mock Up OT 2 & SUM Total Overtime ke Revenue!`);
+            showToast(`Sync Backend berhasil: ${overtimeUniqueRows.length} karyawan unik di Unique Overview & ${otItems.length} baris di Preview Data Overtime (SUM Total Overtime -> Revenue)!`);
         }
 
         function triggerOvertimeExcelImport() {
@@ -6071,9 +6209,10 @@
         function resetOvertimeTable() {
             overtimeHeaders = [];
             overtimeRows = [];
+            overtimeUniqueRows = [];
             renderOvertimeTable();
             if (typeof renderRevenueTable === 'function') renderRevenueTable();
-            showToast('Tabel Overtime di-reset, siap menerima format Excel baru.');
+            showToast('Tabel Unique Overview & Preview Overtime di-reset.');
         }
 
         function addOvertimeColumn() {
@@ -6119,6 +6258,46 @@
             if (resetBtn) resetBtn.style.display = 'inline-flex';
 
             const sum = computeOvertimeSummary();
+            if (overtimeUniqueRows.length) {
+                thead.innerHTML = `
+                    <tr>
+                        <th style="width: 46px;">No</th>
+                        <th style="width: 110px;">NIK</th>
+                        <th style="text-align: left;">Name</th>
+                        <th style="text-align: left;">Title</th>
+                        <th style="width: 185px;">Date</th>
+                        <th style="width: 170px; background:#ECFDF5; color:#0F766E;">Fix Income (Edit Manual)</th>
+                    </tr>
+                `;
+                let totFix = 0;
+                tbody.innerHTML = overtimeUniqueRows.map((u, ui) => {
+                    totFix += Number(u.fixIncome) || 0;
+                    return `
+                        <tr>
+                            <td class="excel-rownum">${ui + 1}</td>
+                            <td class="font-monospace px-2">${String(u.nik || '').replace(/</g, '&lt;')}</td>
+                            <td class="fw-semibold text-dark px-2">${String(u.name || '').replace(/</g, '&lt;')}</td>
+                            <td class="text-muted px-2">${String(u.title || '').replace(/</g, '&lt;')}</td>
+                            <td class="text-center px-2" style="font-size:11.5px;">${String(u.date || '').replace(/</g, '&lt;')}</td>
+                            <td>
+                                <input type="number" step="any" class="excel-cell-input num fw-bold" style="color:#0F766E;" value="${u.fixIncome}" oninput="updateUniqueFixIncome(${ui}, this.value)">
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+                document.getElementById('otRowCountBadge').textContent = `${overtimeUniqueRows.length} unique`;
+                tfoot.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-end text-muted" style="font-size:11.5px; padding:8px 12px;">
+                            TOTAL FIX INCOME (${overtimeUniqueRows.length} Karyawan Unik) &bull; SUM Acuan Preview: <strong class="text-dark">${sum.nomIdx >= 0 ? overtimeHeaders[sum.nomIdx] : 'Total Overtime'}</strong>
+                        </td>
+                        <td class="text-end fw-bold px-2" style="color:#0F766E;" id="otUniqueTotalFixCell">Rp ${fmtIdr(totFix)}</td>
+                    </tr>
+                `;
+                renderOvertimePreview();
+                return;
+            }
+
             thead.innerHTML = `
                 <tr>
                     <th style="width: 42px;">NO</th>
@@ -6199,12 +6378,12 @@
             }
 
             const sum = computeOvertimeSummary();
-            const bodyRows = overtimeRows.slice(0, 100).map((r, i) => `
+            const bodyRows = overtimeRows.slice(0, 200).map((r, i) => `
                 <tr>
                     <td class="text-muted">${i + 1}</td>
                     ${overtimeHeaders.map((_, ci) => {
                         const val = r[ci] ?? '';
-                        if (ci === sum.nomIdx) return `<td class="td-actual">Rp ${fmtIdr(parseOvertimeNumber(val))}</td>`;
+                        if (ci === sum.nomIdx) return `<td class="td-actual fw-bold">Rp ${fmtIdr(parseOvertimeNumber(val))}</td>`;
                         if (ci === sum.hrsIdx) return `<td class="td-num">${val || 0}</td>`;
                         return `<td>${String(val || '—').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</td>`;
                     }).join('')}
@@ -6212,13 +6391,13 @@
             `).join('');
 
             cntBadge.textContent = `${overtimeRows.length} rows`;
-            badge.textContent = `Total SUM: Rp ${fmtIdr(sum.totalNominal)}`;
+            badge.textContent = `SUM ${sum.nomIdx >= 0 ? overtimeHeaders[sum.nomIdx] : 'Total Overtime'}: Rp ${fmtIdr(sum.totalNominal)}`;
             wrap.innerHTML = `
                 <table class="lines-table">
                     <thead>
                         <tr>
                             <th>NO</th>
-                            ${overtimeHeaders.map((h, ci) => `<th class="${ci === sum.nomIdx || ci === sum.hrsIdx ? 'th-num' : ''}">${String(h || '').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</th>`).join('')}
+                            ${overtimeHeaders.map((h, ci) => `<th class="${ci === sum.nomIdx || ci === sum.hrsIdx ? 'th-num' : ''}" style="${ci === sum.nomIdx ? 'background:#ECFDF5; color:#0F766E;' : ''}">${String(h || '').replace(/</g, '&lt;').replace(/>/g, '&gt;')}${ci === sum.nomIdx ? ' <span class="badge bg-success-subtle text-success" style="font-size:9px;">SUM</span>' : ''}</th>`).join('')}
                         </tr>
                     </thead>
                     <tbody>${bodyRows}</tbody>
@@ -6330,6 +6509,7 @@
                     return overtimeHeaders.map((_, ci) => rowCells[ci] ?? '');
                 });
                 if (!overtimeRows.length) overtimeRows.push(overtimeHeaders.map(() => ''));
+                extractUniqueOverviewFromTable();
                 renderOvertimeTable();
                 if (typeof renderRevenueTable === 'function') renderRevenueTable();
                 showToast(`Format tabel Overtime (${overtimeHeaders.length} kolom, ${overtimeRows.length} baris) di-paste dari Excel`);
@@ -6435,6 +6615,7 @@
                     return overtimeHeaders.map((_, ci) => String(cells[ci] ?? '').trim());
                 });
                 if (!overtimeRows.length) overtimeRows.push(overtimeHeaders.map(() => ''));
+                extractUniqueOverviewFromTable();
                 renderOvertimeTable();
                 if (typeof renderRevenueTable === 'function') renderRevenueTable();
                 showToast(`File "${file.name}" (Header baris ${hdrIdx + 1}, ${overtimeHeaders.length} kolom, ${overtimeRows.length} baris) di-import & di-sum ke Revenue!`);
