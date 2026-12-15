@@ -1700,10 +1700,13 @@
                     <div id="otManualBox">
                         <div id="otActiveRuleBanner" class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2" style="background:#F8FAFC; font-size:11.5px;"></div>
                         <div id="otEmptyPasteZone" class="p-4" style="display:none;">
-                            <div class="drop-zone" tabindex="0" onpaste="handleOvertimePaste(event, 0, 0)" onclick="this.focus()" ondragover="handleDropZoneDragOver(event, this)" ondragleave="handleDropZoneDragLeave(event, this)" ondrop="handleDropZoneDrop(event, this, importOvertimeExcel)">
+                            <div class="drop-zone" onclick="document.getElementById('otPasteCatcher').focus()" ondragover="handleDropZoneDragOver(event, this)" ondragleave="handleDropZoneDragLeave(event, this)" ondrop="handleDropZoneDrop(event, this, importOvertimeExcel)">
                                 <i class="bi bi-table text-success" style="font-size: 28px;"></i>
                                 <div class="fw-bold text-dark mt-2">Belum ada format tabel Overtime — Import Excel atau Paste (Ctrl+V) di sini</div>
                                 <div class="text-muted mt-1" style="font-size: 12px;">Header &amp; jumlah kolom akan otomatis menyesuaikan format file Overtime project Anda, lalu kolom acuan dari <strong>Library</strong> akan otomatis di-SUM ke <strong>Revenue</strong>.</div>
+                                <div class="mt-3 mx-auto" style="max-width: 440px;">
+                                    <textarea id="otPasteCatcher" rows="2" class="form-control form-control-sm text-center" style="font-size:11.5px; border:1px dashed #14B8A6; background:#F0FDFA; resize:none;" placeholder="Klik kotak ini lalu tekan Ctrl+V untuk Paste langsung dari Excel..." onpaste="handleOvertimePaste(event, 0, 0)" oninput="this.value=''"></textarea>
+                                </div>
                                 <div class="d-flex justify-content-center gap-2 mt-3">
                                     <button type="button" class="btn-upload-att" style="height:30px; font-size:12px;" onclick="event.stopPropagation(); document.getElementById('otExcelInput').click()">
                                         <i class="bi bi-file-earmark-excel"></i> Pilih File Excel
@@ -5960,23 +5963,84 @@
             else renderOvertimeTable();
         }
 
+        function parseExcelClipboardTsv(text) {
+            const rows = [];
+            let curRow = [];
+            let curVal = '';
+            let inQuotes = false;
+            const s = String(text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+            for (let i = 0; i < s.length; i++) {
+                const ch = s[i];
+                if (inQuotes) {
+                    if (ch === '"' && s[i + 1] === '"') {
+                        curVal += '"';
+                        i++;
+                    } else if (ch === '"') {
+                        inQuotes = false;
+                    } else {
+                        curVal += ch;
+                    }
+                } else {
+                    if (ch === '"') {
+                        inQuotes = true;
+                    } else if (ch === '\t') {
+                        curRow.push(curVal.replace(/\s+/g, ' ').trim());
+                        curVal = '';
+                    } else if (ch === '\n') {
+                        curRow.push(curVal.replace(/\s+/g, ' ').trim());
+                        if (curRow.some(c => c !== '')) rows.push(curRow);
+                        curRow = [];
+                        curVal = '';
+                    } else {
+                        curVal += ch;
+                    }
+                }
+            }
+            curRow.push(curVal.replace(/\s+/g, ' ').trim());
+            if (curRow.some(c => c !== '')) rows.push(curRow);
+            return rows;
+        }
+
         function handleOvertimePaste(e, startRow, startCol) {
             const text = (e.clipboardData || window.clipboardData).getData('text');
             if (!text || (!text.includes('\t') && !text.includes('\n'))) return;
             e.preventDefault();
-            const lines = text.replace(/\r/g, '').split('\n').filter(l => l.trim() !== '');
-            if (!lines.length) return;
+            const parsedRows = parseExcelClipboardTsv(text);
+            if (!parsedRows.length) return;
 
-            const firstCells = lines[0].split('\t').map(s => s.trim());
             const isEmptyInit = !overtimeHeaders.length;
-            const looksLikeHeader = isEmptyInit || (startRow === 0 && startCol === 0 && firstCells.some(c => /\b(name|nama|nominal|amount|total|position|channel|date|status)\b/i.test(c)));
+            const hdrIdx = isEmptyInit ? findOvertimeHeaderRowIndex(parsedRows) : 0;
+            const firstCells = parsedRows[hdrIdx] || [];
+            const looksLikeHeader = isEmptyInit || (startRow === 0 && startCol === 0 && firstCells.some(c => /\b(no\.?|nik|name|nama|nominal|amount|total|position|channel|date|status|remarks)\b/i.test(c)));
             if (looksLikeHeader) {
-                const hasNoCol = /^(no\.?|#)$/i.test(firstCells[0]);
-                overtimeHeaders = (hasNoCol ? firstCells.slice(1) : firstCells).map((h, i) => h || `Kolom ${i + 1}`);
-                overtimeRows = lines.slice(1).map(l => {
-                    let cells = l.split('\t').map(s => s.trim());
-                    if (hasNoCol) cells = cells.slice(1);
-                    return overtimeHeaders.map((_, ci) => cells[ci] ?? '');
+                let dataStartIdx = hdrIdx + 1;
+                // Skip sub-header row kosong jika ada merge vertikal di Excel
+                if (parsedRows[dataStartIdx]) {
+                    const nextNonEmpty = parsedRows[dataStartIdx].filter(c => c !== '').length;
+                    if (nextNonEmpty > 0 && nextNonEmpty < Math.max(3, Math.floor(firstCells.filter(Boolean).length / 2)) && !/^\d+$/.test(parsedRows[dataStartIdx][0] || '')) {
+                        dataStartIdx++;
+                    }
+                }
+                const sampleData = parsedRows.slice(dataStartIdx, dataStartIdx + 8);
+                const maxC = Math.max(firstCells.length, ...sampleData.map(r => r.length));
+                const resolvedHdr = [];
+                for (let c = 0; c < maxC; c++) resolvedHdr.push(firstCells[c] || '');
+                // Deteksi merge header 2 kolom (mis. Total Overtime -> kolom kiri Rp., kolom kanan angka)
+                for (let c = 1; c < maxC; c++) {
+                    if (!resolvedHdr[c] && resolvedHdr[c - 1]) {
+                        const prevIsCurr = sampleData.some(r => /^rp\.?$/i.test(String(r[c - 1] || '').trim()));
+                        const curIsNum = sampleData.some(r => /\d/.test(String(r[c] || '')));
+                        if (prevIsCurr && curIsNum) {
+                            resolvedHdr[c] = resolvedHdr[c - 1];
+                            resolvedHdr[c - 1] = `${resolvedHdr[c - 1]} (Curr)`;
+                        }
+                    }
+                }
+                const hasNoCol = /^(no\.?|#)$/i.test(resolvedHdr[0] || '');
+                overtimeHeaders = (hasNoCol ? resolvedHdr.slice(1) : resolvedHdr).map((h, i) => h || `Kolom ${i + 1}`);
+                overtimeRows = parsedRows.slice(dataStartIdx).map(cells => {
+                    const rowCells = hasNoCol ? cells.slice(1) : cells;
+                    return overtimeHeaders.map((_, ci) => rowCells[ci] ?? '');
                 });
                 if (!overtimeRows.length) overtimeRows.push(overtimeHeaders.map(() => ''));
                 renderOvertimeTable();
@@ -5985,20 +6049,20 @@
                 return;
             }
 
-            for (let i = 0; i < lines.length; i++) {
+            for (let i = 0; i < parsedRows.length; i++) {
                 const tr = startRow + i;
                 while (overtimeRows.length <= tr) {
                     overtimeRows.push(overtimeHeaders.map(() => ''));
                 }
-                const cells = lines[i].split('\t');
-                cells.forEach((val, cOff) => {
+                parsedRows[i].forEach((val, cOff) => {
                     const tc = startCol + cOff;
                     if (tc < overtimeHeaders.length) {
-                        overtimeRows[tr][tc] = val.trim();
+                        overtimeRows[tr][tc] = val;
                     }
                 });
             }
             renderOvertimeTable();
+            if (typeof renderRevenueTable === 'function') renderRevenueTable();
             showToast('Data Overtime berhasil di-paste dari Excel');
         }
 
