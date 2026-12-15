@@ -1668,13 +1668,13 @@
                             <span class="dot-green"></span>
                             <span class="lines-title">Overtime</span>
                             <span class="lines-divider">|</span>
-                            <span class="badge-items" id="otRowCountBadge">2 rows</span>
-                            <span class="badge-mode" id="otModeBadge">Input Manual</span>
+                            <span class="badge-items" id="otRowCountBadge">0 rows</span>
+                            <span class="badge-mode" id="otModeBadge">Format Dinamis</span>
                         </div>
                         <div class="d-flex align-items-center gap-2 flex-wrap">
                             <div class="mode-segmented">
                                 <button type="button" class="mode-seg-btn active" id="otBtnManual" onclick="setOvertimeMode('manual')">
-                                    <i class="bi bi-table"></i> Input Manual
+                                    <i class="bi bi-table"></i> Input Tabel / Paste
                                 </button>
                                 <button type="button" class="mode-seg-btn" id="otBtnAttach" onclick="setOvertimeMode('attach')">
                                     <i class="bi bi-paperclip"></i> Attach File
@@ -1687,15 +1687,34 @@
                             <button type="button" class="btn-generate-bak" id="otBtnAddRow" style="height: 30px; font-size: 12px;" onclick="addOvertimeRow()">
                                 <i class="bi bi-plus-lg"></i> Tambah Baris
                             </button>
+                            <button type="button" class="btn-preview text-danger" id="otBtnResetTable" style="height: 30px; padding: 0 10px; font-size: 11.5px; display: none;" onclick="resetOvertimeTable()">
+                                <i class="bi bi-arrow-counterclockwise"></i> Reset Tabel
+                            </button>
                             <button type="button" class="btn-preview text-danger" id="otBtnClearFile" style="height: 30px; padding: 0 10px; font-size: 11.5px; display: none;" onclick="clearOvertimeFile()">
                                 <i class="bi bi-arrow-counterclockwise"></i> Hapus File
                             </button>
                         </div>
                     </div>
 
-                    <!-- Mode 1: Input Manual (Format Overtime Dinamis per Project) -->
+                    <!-- Mode 1: Input Tabel Dinamis (Menyesuaikan Format Project + Acuan Hitung dari Library) -->
                     <div id="otManualBox">
-                        <div class="lines-table-wrap">
+                        <div id="otActiveRuleBanner" class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2" style="background:#F8FAFC; font-size:11.5px;"></div>
+                        <div id="otEmptyPasteZone" class="p-4" style="display:none;">
+                            <div class="drop-zone" tabindex="0" onpaste="handleOvertimePaste(event, 0, 0)" onclick="this.focus()" ondragover="handleDropZoneDragOver(event, this)" ondragleave="handleDropZoneDragLeave(event, this)" ondrop="handleDropZoneDrop(event, this, importOvertimeExcel)">
+                                <i class="bi bi-table text-success" style="font-size: 28px;"></i>
+                                <div class="fw-bold text-dark mt-2">Belum ada format tabel Overtime — Import Excel atau Paste (Ctrl+V) di sini</div>
+                                <div class="text-muted mt-1" style="font-size: 12px;">Header &amp; jumlah kolom akan otomatis menyesuaikan format file Overtime project Anda, lalu kolom acuan dari <strong>Library</strong> akan otomatis di-SUM ke <strong>Revenue</strong>.</div>
+                                <div class="d-flex justify-content-center gap-2 mt-3">
+                                    <button type="button" class="btn-upload-att" style="height:30px; font-size:12px;" onclick="event.stopPropagation(); document.getElementById('otExcelInput').click()">
+                                        <i class="bi bi-file-earmark-excel"></i> Pilih File Excel
+                                    </button>
+                                    <button type="button" class="btn-outline-soft" style="height:30px; font-size:12px;" onclick="event.stopPropagation(); initCustomOvertimeGrid()">
+                                        <i class="bi bi-plus-square"></i> Buat Tabel Kosong
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="lines-table-wrap" id="otDynamicTableWrap" style="display:none;">
                             <table class="excel-grid-table">
                                 <thead id="otTableHead"></thead>
                                 <tbody id="otTableBody"></tbody>
@@ -2251,15 +2270,13 @@
                                         <thead>
                                             <tr>
                                                 <th rowspan="2" style="width: 210px; vertical-align: middle;">Project</th>
-                                                <th style="width: 185px; background: #14532D; color: #FFFFFF; text-align: center; font-size: 11px;">Tombol</th>
                                                 <th style="background: #F1F5F9; color: #334155; text-align: center; font-size: 11px;">Uraian</th>
                                                 <th style="width: 155px; background: #14532D; color: #FFFFFF; text-align: center; font-size: 11px;">Tombol</th>
                                                 <th style="width: 220px; background: #FEF08A; color: #713F12; text-align: center; font-size: 11px;">Process</th>
                                                 <th rowspan="2" style="width: 96px; vertical-align: middle; text-align: center;">Aksi</th>
                                             </tr>
                                             <tr>
-                                                <th style="background: #166534; color: #FFFFFF; text-align: center;">Upload</th>
-                                                <th style="background: #F8FAFC; color: #0F172A; text-align: left;">Konfigurasi Kolom Nominal &amp; Filter Sum</th>
+                                                <th style="background: #F8FAFC; color: #0F766E; text-align: left;">Kolom Acuan SUM &amp; Filter</th>
                                                 <th style="background: #166534; color: #FFFFFF; text-align: center;">Validasi YES/NO</th>
                                                 <th style="background: #FDE047; color: #713F12; text-align: center;">IF YES RUN TO BACKEND</th>
                                             </tr>
@@ -5504,17 +5521,14 @@
         ========================================================= */
         let overtimeMode = 'manual';
         let overtimeUploadedFile = null;
-        let overtimeHeaders = ['NAME', 'Position', 'Channel', 'Schedule', 'Date', 'Estimate Overtime', 'Duty', 'Break', 'Total (Hours)', 'Nominal', 'Status OT', 'Remarks'];
-        let overtimeRows = [
-            ['Aprilia Safitri', 'Agent', 'DAIKIN', 'P2', '13-Oct-26', '17:00-18:00 (Workday)', '01:00', '00:00', 1, 69000, 'Implemented', 'OT for WA due to increase (due to less compotition)'],
-            ['Elsa Bella Awalina', 'Agent', 'DAIKIN', 'P3', '13-Oct-26', '17:00-19:00 (Workday)', '01:00', '00:00', 1, 69000, 'Implemented', 'OT for Call due to increase (due to less compotition)']
-        ];
+        let overtimeHeaders = [];
+        let overtimeRows = [];
 
         const overtimeLogicMaster = {
-            '031102': { fileName: '', fileUrl: '', nominalCol: 'Nominal', filterCol: 'Status OT', filterVal: 'Implemented', skipTotalRow: true, validation: 'YES', backendSyncedAt: 'Synced (Active)' },
-            '039301': { fileName: '', fileUrl: '', nominalCol: 'Nominal', filterCol: '', filterVal: '', skipTotalRow: true, validation: '', backendSyncedAt: '' },
-            '033106': { fileName: '', fileUrl: '', nominalCol: 'Nominal', filterCol: 'Status OT', filterVal: 'Implemented', skipTotalRow: true, validation: '', backendSyncedAt: '' },
-            '022988': { fileName: '', fileUrl: '', nominalCol: 'Amount', filterCol: '', filterVal: '', skipTotalRow: true, validation: '', backendSyncedAt: '' }
+            '031102': { nominalCol: 'Nominal', filterCol: 'Status OT', filterVal: 'Implemented', skipTotalRow: true, validation: 'YES', backendSyncedAt: 'Synced (Active)' },
+            '039301': { nominalCol: 'Nominal', filterCol: '', filterVal: '', skipTotalRow: true, validation: '', backendSyncedAt: '' },
+            '033106': { nominalCol: 'Nominal', filterCol: 'Status OT', filterVal: 'Implemented', skipTotalRow: true, validation: '', backendSyncedAt: '' },
+            '022988': { nominalCol: 'Amount', filterCol: '', filterVal: '', skipTotalRow: true, validation: '', backendSyncedAt: '' }
         };
 
         function getActiveOvertimeRule() {
@@ -5585,35 +5599,6 @@
             });
 
             return { totalNominal, totalHours, matchedCount, nomIdx, hrsIdx, filterIdx, rule };
-        }
-
-        function handleOtLogicUpload(pCode, input) {
-            if (!input.files || !input.files[0]) return;
-            const file = input.files[0];
-            const entry = overtimeLogicMaster[pCode] || (overtimeLogicMaster[pCode] = { fileName: '', fileUrl: '', nominalCol: 'Nominal', filterCol: '', filterVal: '', skipTotalRow: true, validation: '', backendSyncedAt: '' });
-            entry.fileName = file.name;
-            if (/^image\//i.test(file.type)) {
-                const reader = new FileReader();
-                reader.onload = ev => {
-                    entry.fileUrl = ev.target.result;
-                    renderOtLogicMasterTable();
-                };
-                reader.readAsDataURL(file);
-            } else {
-                entry.fileUrl = '';
-                renderOtLogicMasterTable();
-            }
-            showToast(`File referensi Overtime "${file.name}" di-upload untuk [${pCode}].`);
-            input.value = '';
-        }
-
-        function clearOtLogicUpload(pCode) {
-            const entry = overtimeLogicMaster[pCode];
-            if (!entry) return;
-            entry.fileName = '';
-            entry.fileUrl = '';
-            renderOtLogicMasterTable();
-            showToast(`File upload Overtime [${pCode}] dihapus.`);
         }
 
         function validateOtLogic(pCode, decision) {
@@ -5697,19 +5682,6 @@
                             <div class="fw-bold text-dark" style="font-size:12.5px;">[${p.code}]</div>
                             <div class="text-muted" style="font-size:11.5px;">${p.name}</div>
                         </td>
-                        <td style="vertical-align: top; padding: 10px; text-align: center;">
-                            <input type="file" id="otLogicFile_${p.code}" accept="image/*,.pdf,.xlsx,.xls" style="display:none;" onchange="handleOtLogicUpload('${p.code}', this)">
-                            <button type="button" class="btn-outline-soft w-100 mb-1" style="height:30px; font-size:11.5px;" onclick="document.getElementById('otLogicFile_${p.code}').click()">
-                                <i class="bi bi-upload me-1"></i>Upload Contoh
-                            </button>
-                            ${entry.fileName ? `
-                                <div style="font-size:10.5px; color:#0F766E; word-break:break-word;"><i class="bi bi-file-earmark-check me-1"></i>${entry.fileName}</div>
-                                <button type="button" class="btn btn-sm btn-outline-danger mt-1" style="font-size:10px; padding:1px 8px;" onclick="clearOtLogicUpload('${p.code}')">
-                                    <i class="bi bi-x-circle me-1"></i>Hapus Upload
-                                </button>
-                            ` : `<div class="text-muted" style="font-size:10.5px;">Opsional (referensi)</div>`}
-                            ${entry.fileUrl ? `<img src="${entry.fileUrl}" alt="Preview" style="margin-top:6px; max-width:100%; max-height:60px; border-radius:6px; border:1px solid #E2E8F0; object-fit:cover;">` : ''}
-                        </td>
                         <td style="vertical-align: top; padding: 10px;">
                             <div class="row g-2 mb-2">
                                 <div class="col-md-4">
@@ -5776,17 +5748,70 @@
             }
         }
 
+        function initCustomOvertimeGrid() {
+            const rule = getActiveOvertimeRule();
+            const cols = ['NAME', 'Date', 'Hours', rule.nominalCol || 'Nominal'];
+            if (rule.filterCol) cols.push(rule.filterCol);
+            overtimeHeaders = cols;
+            overtimeRows = [cols.map((_, i) => (i === cols.indexOf(rule.filterCol) ? (rule.filterVal || '') : ''))];
+            renderOvertimeTable();
+        }
+
+        function resetOvertimeTable() {
+            overtimeHeaders = [];
+            overtimeRows = [];
+            renderOvertimeTable();
+            if (typeof renderRevenueTable === 'function') renderRevenueTable();
+            showToast('Tabel Overtime di-reset, siap menerima format Excel baru.');
+        }
+
+        function addOvertimeColumn() {
+            overtimeHeaders.push(`Kolom ${overtimeHeaders.length + 1}`);
+            overtimeRows.forEach(r => r.push(''));
+            renderOvertimeTable();
+        }
+
         function renderOvertimeTable() {
             const thead = document.getElementById('otTableHead');
             const tbody = document.getElementById('otTableBody');
             const tfoot = document.getElementById('otTableFoot');
+            const emptyZone = document.getElementById('otEmptyPasteZone');
+            const tblWrap = document.getElementById('otDynamicTableWrap');
+            const banner = document.getElementById('otActiveRuleBanner');
+            const resetBtn = document.getElementById('otBtnResetTable');
             if (!tbody || !thead) return;
+
+            const rule = getActiveOvertimeRule();
+            const filterTxt = (rule.filterCol && rule.filterVal) ? ` | Filter: <strong>${rule.filterCol} = "${rule.filterVal}"</strong>` : '';
+            if (banner) {
+                banner.innerHTML = `
+                    <div>
+                        <i class="bi bi-cpu text-success me-1"></i>
+                        <span class="text-muted">Acuan Hitung dari Library:</span>
+                        <strong class="text-dark">SUM Kolom [${rule.nominalCol || 'Nominal'}]</strong>${filterTxt}
+                    </div>
+                    ${overtimeHeaders.length ? `<button type="button" class="btn btn-sm btn-outline-secondary" style="font-size:10.5px; padding:1px 8px;" onclick="addOvertimeColumn()"><i class="bi bi-plus me-1"></i>Tambah Kolom</button>` : ''}
+                `;
+            }
+
+            if (!overtimeHeaders.length) {
+                if (emptyZone) emptyZone.style.display = 'block';
+                if (tblWrap) tblWrap.style.display = 'none';
+                if (resetBtn) resetBtn.style.display = 'none';
+                document.getElementById('otRowCountBadge').textContent = '0 rows';
+                renderOvertimePreview();
+                return;
+            }
+
+            if (emptyZone) emptyZone.style.display = 'none';
+            if (tblWrap) tblWrap.style.display = 'block';
+            if (resetBtn) resetBtn.style.display = 'inline-flex';
 
             const sum = computeOvertimeSummary();
             thead.innerHTML = `
                 <tr>
                     <th style="width: 42px;">NO</th>
-                    ${overtimeHeaders.map((h, ci) => `<th style="${ci === sum.nomIdx ? 'background:#ECFDF5; color:#0F766E;' : ''}">${String(h || '').replace(/</g, '&lt;').replace(/>/g, '&gt;')}${ci === sum.nomIdx ? ' <span class="badge bg-success-subtle text-success" style="font-size:9px;">SUM</span>' : ''}</th>`).join('')}
+                    ${overtimeHeaders.map((h, ci) => `<th style="${ci === sum.nomIdx ? 'background:#ECFDF5; color:#0F766E;' : ''} padding:4px 6px;"><div class="d-flex align-items-center gap-1"><input type="text" class="excel-cell-input fw-bold" style="height:24px; padding:0 4px; font-size:11px; min-width:75px; color:${ci === sum.nomIdx ? '#0F766E' : '#334155'};" value="${String(h || '').replace(/"/g, '&quot;')}" oninput="overtimeHeaders[${ci}]=this.value; updateOvertimeTotals(); renderOvertimePreview()">${ci === sum.nomIdx ? '<span class="badge bg-success-subtle text-success" style="font-size:9px;">SUM</span>' : ''}</div></th>`).join('')}
                     <th style="width: 46px;">Aksi</th>
                 </tr>
             `;
@@ -5855,6 +5880,13 @@
                 return;
             }
 
+            if (!overtimeHeaders.length) {
+                cntBadge.textContent = '0 rows';
+                badge.textContent = 'Belum ada data';
+                wrap.innerHTML = `<div class="p-4 text-center text-muted" style="font-size:12px;">Belum ada data Overtime yang di-import atau di-paste.</div>`;
+                return;
+            }
+
             const sum = computeOvertimeSummary();
             const bodyRows = overtimeRows.slice(0, 100).map((r, i) => `
                 <tr>
@@ -5892,6 +5924,10 @@
         }
 
         function addOvertimeRow() {
+            if (!overtimeHeaders.length) {
+                initCustomOvertimeGrid();
+                return;
+            }
             overtimeRows.push(overtimeHeaders.map(() => ''));
             renderOvertimeTable();
         }
@@ -5910,10 +5946,11 @@
             if (!lines.length) return;
 
             const firstCells = lines[0].split('\t').map(s => s.trim());
-            const looksLikeHeader = startRow === 0 && startCol === 0 && firstCells.some(c => /\b(name|nama|nominal|amount|total|position|channel|date|status)\b/i.test(c));
+            const isEmptyInit = !overtimeHeaders.length;
+            const looksLikeHeader = isEmptyInit || (startRow === 0 && startCol === 0 && firstCells.some(c => /\b(name|nama|nominal|amount|total|position|channel|date|status)\b/i.test(c)));
             if (looksLikeHeader) {
                 const hasNoCol = /^(no\.?|#)$/i.test(firstCells[0]);
-                overtimeHeaders = (hasNoCol ? firstCells.slice(1) : firstCells).map(h => h || 'Kolom');
+                overtimeHeaders = (hasNoCol ? firstCells.slice(1) : firstCells).map((h, i) => h || `Kolom ${i + 1}`);
                 overtimeRows = lines.slice(1).map(l => {
                     let cells = l.split('\t').map(s => s.trim());
                     if (hasNoCol) cells = cells.slice(1);
@@ -5921,6 +5958,7 @@
                 });
                 if (!overtimeRows.length) overtimeRows.push(overtimeHeaders.map(() => ''));
                 renderOvertimeTable();
+                if (typeof renderRevenueTable === 'function') renderRevenueTable();
                 showToast(`Format tabel Overtime (${overtimeHeaders.length} kolom, ${overtimeRows.length} baris) di-paste dari Excel`);
                 return;
             }
