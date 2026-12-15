@@ -1681,7 +1681,7 @@
                                 </button>
                             </div>
                             <input type="file" id="otExcelInput" accept=".xlsx,.xls,.csv" style="display: none;" onchange="importOvertimeExcel(this)">
-                            <button type="button" class="btn-upload-att" id="otBtnImportExcel" style="height: 30px; font-size: 12px;" onclick="document.getElementById('otExcelInput').click()">
+                            <button type="button" class="btn-upload-att" id="otBtnImportExcel" style="height: 30px; font-size: 12px;" onclick="triggerOvertimeExcelImport()">
                                 <i class="bi bi-file-earmark-excel"></i> Import Excel
                             </button>
                             <button type="button" class="btn-generate-bak" id="otBtnAddRow" style="height: 30px; font-size: 12px;" onclick="addOvertimeRow()">
@@ -1708,7 +1708,7 @@
                                     <textarea id="otPasteCatcher" rows="2" class="form-control form-control-sm text-center" style="font-size:11.5px; border:1px dashed #14B8A6; background:#F0FDFA; resize:none;" placeholder="Klik kotak ini lalu tekan Ctrl+V untuk Paste langsung dari Excel..." onpaste="handleOvertimePaste(event, 0, 0)" oninput="this.value=''"></textarea>
                                 </div>
                                 <div class="d-flex justify-content-center gap-2 mt-3">
-                                    <button type="button" class="btn-upload-att" style="height:30px; font-size:12px;" onclick="event.stopPropagation(); document.getElementById('otExcelInput').click()">
+                                    <button type="button" class="btn-upload-att" style="height:30px; font-size:12px;" onclick="event.stopPropagation(); triggerOvertimeExcelImport()">
                                         <i class="bi bi-file-earmark-excel"></i> Pilih File Excel
                                     </button>
                                     <button type="button" class="btn-outline-soft" style="height:30px; font-size:12px;" onclick="event.stopPropagation(); initCustomOvertimeGrid()">
@@ -2315,6 +2315,31 @@
     <!-- =========================================================
          MODALS (PROJECT SELECTOR, HISTORY, PREVIEW, UPLOAD)
     ========================================================= -->
+    <!-- Overtime Library Required Message Box -->
+    <div class="modal fade" id="otLibraryRequiredModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 14px; overflow: hidden;">
+                <div class="modal-header border-bottom" style="background: #FEF2F2;">
+                    <h6 class="modal-title fw-bold text-danger d-flex align-items-center gap-2">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        <span>Logic Overtime di Library / Backend Belum Diisi</span>
+                    </h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4" style="font-size: 13px; color: #334155;">
+                    <p class="mb-2">Project <strong id="otReqModalProjectName">[031102] Panasonic</strong> belum memiliki aturan <strong>Kolom Nominal Acuan</strong> yang aktif (<strong>RUN TO BACKEND / YES</strong>) di <strong>Library BAK</strong>.</p>
+                    <p class="mb-0 text-muted" style="font-size: 12px;">Silakan isi dulu nama kolom acuan SUM di <strong>Library BAK &rarr; Logic Additional Support File Master &rarr; Overtime</strong> lalu klik <strong>YES</strong> sebelum melakukan Paste atau Import data.</p>
+                </div>
+                <div class="modal-footer border-top bg-light">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Tutup</button>
+                    <button type="button" class="btn btn-sm btn-success fw-semibold" onclick="goToOvertimeLibraryMaster()">
+                        <i class="bi bi-box-arrow-up-right me-1"></i>Buka Library Overtime
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Project Selector Modal -->
     <div class="modal fade" id="projectModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
@@ -5773,7 +5798,45 @@
             }
         }
 
+        function hasActiveOvertimeLibraryRule() {
+            const activeProject = PROJECTS[state.projectIndex];
+            const entry = activeProject ? overtimeLogicMaster[activeProject.code] : null;
+            return !!(entry && entry.validation === 'YES' && String(entry.nominalCol || '').trim() !== '');
+        }
+
+        function ensureOvertimeLibraryRule() {
+            if (hasActiveOvertimeLibraryRule()) return true;
+            const activeProject = PROJECTS[state.projectIndex];
+            const lbl = document.getElementById('otReqModalProjectName');
+            if (lbl && activeProject) lbl.textContent = `[${activeProject.code}] ${activeProject.name}`;
+            const modalEl = document.getElementById('otLibraryRequiredModal');
+            if (modalEl && typeof bootstrap !== 'undefined') {
+                bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            } else {
+                alert('Aturan Overtime di Library / Backend belum diisi & divalidasi YES. Silakan isi di Library BAK -> Logic Additional Support File Master -> Overtime terlebih dahulu.');
+            }
+            return false;
+        }
+
+        function goToOvertimeLibraryMaster() {
+            const modalEl = document.getElementById('otLibraryRequiredModal');
+            if (modalEl && typeof bootstrap !== 'undefined') {
+                const inst = bootstrap.Modal.getInstance(modalEl);
+                if (inst) inst.hide();
+            }
+            if (typeof switchMainTab === 'function') switchMainTab('library');
+            if (typeof switchLibSubMenu === 'function') switchLibSubMenu('logic');
+            if (typeof switchLogicFileTab === 'function') switchLogicFileTab('overtime');
+        }
+
+        function triggerOvertimeExcelImport() {
+            if (!ensureOvertimeLibraryRule()) return;
+            const inp = document.getElementById('otExcelInput');
+            if (inp) inp.click();
+        }
+
         function initCustomOvertimeGrid() {
+            if (!ensureOvertimeLibraryRule()) return;
             const rule = getActiveOvertimeRule();
             const cols = ['NAME', 'Date', 'Hours', rule.nominalCol || 'Nominal'];
             if (rule.filterCol) cols.push(rule.filterCol);
@@ -6005,6 +6068,7 @@
             const text = (e.clipboardData || window.clipboardData).getData('text');
             if (!text || (!text.includes('\t') && !text.includes('\n'))) return;
             e.preventDefault();
+            if (!ensureOvertimeLibraryRule()) return;
             const parsedRows = parseExcelClipboardTsv(text);
             if (!parsedRows.length) return;
 
@@ -6092,6 +6156,7 @@
 
         function importOvertimeExcel(input) {
             if (!input.files || !input.files[0]) return;
+            if (!ensureOvertimeLibraryRule()) { input.value = ''; return; }
             const file = input.files[0];
             if (typeof XLSX === 'undefined') return;
             const reader = new FileReader();
