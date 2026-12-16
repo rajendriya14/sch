@@ -2346,34 +2346,88 @@
                         </div>
 
                         <div id="logicTabPanelOvertime" style="display: none;">
-                            <div class="lines-card">
+                            <div class="lines-card mb-3">
                                 <div class="lines-card-header">
                                     <div class="lines-title-group">
                                         <span class="dot-green"></span>
-                                        <span class="lines-title">Master Logic Overtime per Project</span>
+                                        <span class="lines-title">Format Header Standar Overtime (Frozen Logic)</span>
                                         <span class="lines-divider">|</span>
-                                        <span class="badge-items" id="otLogicActiveBadge">0 aktif di Backend</span>
+                                        <span class="badge-items">Berlaku untuk Semua Project</span>
                                     </div>
-                                    <span class="badge-currency">SUM NOMINAL &rarr; REVENUE</span>
+                                    <span class="badge-currency">SUM [Total Overtime] &rarr; REVENUE</span>
                                 </div>
-                                <div class="lines-table-wrap">
-                                    <table class="excel-grid-table" style="min-width: 1050px;">
-                                        <thead>
-                                            <tr>
-                                                <th rowspan="2" style="width: 210px; vertical-align: middle;">Project</th>
-                                                <th style="background: #F1F5F9; color: #334155; text-align: center; font-size: 11px;">Uraian</th>
-                                                <th style="width: 155px; background: #14532D; color: #FFFFFF; text-align: center; font-size: 11px;">Tombol</th>
-                                                <th style="width: 220px; background: #FEF08A; color: #713F12; text-align: center; font-size: 11px;">Process</th>
-                                                <th rowspan="2" style="width: 96px; vertical-align: middle; text-align: center;">Aksi</th>
-                                            </tr>
-                                            <tr>
-                                                <th style="background: #F8FAFC; color: #0F766E; text-align: left;">Kolom Acuan SUM &amp; Filter</th>
-                                                <th style="background: #166534; color: #FFFFFF; text-align: center;">Validasi YES/NO</th>
-                                                <th style="background: #FDE047; color: #713F12; text-align: center;">IF YES RUN TO BACKEND</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="otLogicMasterBody"></tbody>
-                                    </table>
+                                <div class="p-3 border-bottom" style="background: #F0FDF4; font-size: 12px; color: #14532D;">
+                                    <i class="bi bi-lock-fill me-1"></i>
+                                    <strong>Logic Ter-Freeze (Standar):</strong> Data sumber SPL Backend diolah dengan basis <code>Fix Income / 173</code> (<em>1st Hour Workday 1.5&times;, 2nd Hour Onward &amp; Day Off 2&times;</em>), lalu <strong>SUM kolom <code>Total Overtime</code></strong> otomatis di-reflect ke tab <strong>Revenue</strong>.
+                                </div>
+                                <div class="p-3">
+                                    <div class="bak-micro-label mb-2">1. CONTOH FORMAT HEADER &mdash; TABEL PERTAMA (UNIQUE OVERVIEW)</div>
+                                    <div class="lines-table-wrap mb-3">
+                                        <table class="lines-table">
+                                            <thead>
+                                                <tr>
+                                                    <th style="width:46px;">No</th>
+                                                    <th>NIK</th>
+                                                    <th>Name</th>
+                                                    <th>Title</th>
+                                                    <th>Date</th>
+                                                    <th style="background:#ECFDF5; color:#0F766E;">Fix Income (Edit Manual)</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td class="text-muted">1</td>
+                                                    <td class="font-monospace">2261287</td>
+                                                    <td class="fw-semibold text-dark">Julian Aldi Pramono</td>
+                                                    <td class="text-muted">Staff HR HO</td>
+                                                    <td>16-Sep-2026 &ndash; 15-Oct-2026</td>
+                                                    <td class="td-actual fw-bold">Rp 5.730.000</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <div class="bak-micro-label mb-2">2. CONTOH FORMAT HEADER &mdash; TABEL KEDUA (PREVIEW DATA OVERTIME / MOCK UP OT 2)</div>
+                                    <div class="lines-table-wrap">
+                                        <table class="lines-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>NO</th>
+                                                    <th>NIK</th>
+                                                    <th>Name</th>
+                                                    <th>Title</th>
+                                                    <th>Date (DD/MM/YYYY)</th>
+                                                    <th>Fix Income</th>
+                                                    <th>Code Shift</th>
+                                                    <th class="th-num">Total Jam Lembur</th>
+                                                    <th class="th-num">1st Hour</th>
+                                                    <th class="th-num">1st Hour Amount</th>
+                                                    <th class="th-num">2nd hour onward</th>
+                                                    <th class="th-num">2nd Hour Amount</th>
+                                                    <th class="th-num" style="background:#ECFDF5; color:#0F766E;">Total Overtime <span class="badge bg-success-subtle text-success" style="font-size:9px;">SUM</span></th>
+                                                    <th>Remarks</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td class="text-muted">1</td>
+                                                    <td class="font-monospace">2261287</td>
+                                                    <td class="fw-semibold text-dark">Julian Aldi Pramono</td>
+                                                    <td class="text-muted">Staff HR HO</td>
+                                                    <td>16-Sep-2026</td>
+                                                    <td>5.730.000</td>
+                                                    <td>P15</td>
+                                                    <td class="td-num">03:00</td>
+                                                    <td class="td-num">01:00</td>
+                                                    <td class="td-num">49,682.08</td>
+                                                    <td class="td-num">02:00</td>
+                                                    <td class="td-num">132,485.55</td>
+                                                    <td class="td-actual fw-bold">Rp 182.168</td>
+                                                    <td class="text-muted">&mdash;</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -5907,12 +5961,7 @@
         };
 
         function getActiveOvertimeRule() {
-            const activeProject = PROJECTS[state.projectIndex];
-            const entry = activeProject ? overtimeLogicMaster[activeProject.code] : null;
-            if (entry && entry.validation === 'YES') {
-                return entry;
-            }
-            return { nominalCol: '', filterCol: '', filterVal: '', skipTotalRow: true };
+            return { nominalCol: 'Total Overtime', filterCol: '', filterVal: '', skipTotalRow: true };
         }
 
         function parseOvertimeNumber(val) {
@@ -6158,9 +6207,7 @@
         }
 
         function hasActiveOvertimeLibraryRule() {
-            const activeProject = PROJECTS[state.projectIndex];
-            const entry = activeProject ? overtimeLogicMaster[activeProject.code] : null;
-            return !!(entry && entry.validation === 'YES' && String(entry.nominalCol || '').trim() !== '');
+            return true;
         }
 
         function ensureOvertimeLibraryRule() {
