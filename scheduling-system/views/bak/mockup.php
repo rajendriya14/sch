@@ -2457,6 +2457,21 @@
     <!-- =========================================================
          MODALS (PROJECT SELECTOR, HISTORY, PREVIEW, UPLOAD)
     ========================================================= -->
+    <!-- Logic Quotation Image Zoom Modal -->
+    <div class="modal fade" id="logicImageZoomModal" tabindex="-1">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 14px; overflow: hidden;">
+                <div class="modal-header border-bottom">
+                    <h6 class="modal-title fw-bold" id="logicZoomTitle">Preview Gambar Quotation</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center bg-light p-3" style="max-height: 82vh; overflow: auto;">
+                    <img id="logicZoomImg" src="" alt="Preview Quotation" style="max-width: 100%; height: auto; border-radius: 8px; border: 1px solid #CBD5E1;">
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Overtime Library Required Message Box -->
     <div class="modal fade" id="otLibraryRequiredModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
@@ -5008,6 +5023,66 @@
             syncLogicChecklistFromUraian(pCode);
         }
 
+        function openLogicImageZoom(pCode) {
+            const entry = projectLogicMaster[pCode];
+            if (!entry || !entry.fileUrl) return;
+            const tEl = document.getElementById('logicZoomTitle');
+            const imgEl = document.getElementById('logicZoomImg');
+            if (tEl) tEl.textContent = `Preview Quotation [${pCode}] — ${entry.fileName || 'Gambar'}`;
+            if (imgEl) imgEl.src = entry.fileUrl;
+            const mEl = document.getElementById('logicImageZoomModal');
+            if (mEl && typeof bootstrap !== 'undefined') bootstrap.Modal.getOrCreateInstance(mEl).show();
+        }
+
+        function applyWabaTemplateToLogic(pCode) {
+            const pObj = PROJECTS.find(p => p.code === pCode) || { code: pCode, name: pCode };
+            const entry = projectLogicMaster[pCode] || (projectLogicMaster[pCode] = { fileName: '', fileUrl: '', uraian: '', validation: '', backendSyncedAt: '', rules: [] });
+            entry.uraian = [
+                `[TEMPLATE LOGIC WABA — ${pObj.name.toUpperCase()}]`,
+                entry.fileName ? `Source File: ${entry.fileName}` : 'Source File: (Manual / Lampiran Gambar)',
+                '',
+                '=== 1. ITEM, HARGA & ATURAN QTY (WAJIB) ===',
+                '1. Setup & Integration WABA (OTC) | Category: Manual (OTC / Fixed) | Unit Price: Rp 7.500.000 | Qty: 1 | Formula: Qty * Unit Price',
+                '2. Discount | Category: Manual (OTC / Fixed) | Unit Price: -Rp 1.000.000 | Qty: 1 | Formula: Qty * Unit Price',
+                '3. Monthly Dedicated Server cost | Category: Manual (Monthly) | Unit Price: Rp 1.750.000 | Qty: 1 | Formula: Qty * Unit Price',
+                '4. WhatsApp - Marketing / delivered message (minimum 1000 traffic) | Category: Marketing (OUTBOUND: Category=MARKETING, Status=delivered/read) | Unit Price: Rp 800 | Min Qty: 1000 | Formula: MAX(1000, raw_count) * Unit Price',
+                '5. WhatsApp Utility / delivered message (minimum 1000 traffic) | Category: Utility (OUTBOUND: Category=UTILITY, Status=delivered/read) | Unit Price: Rp 500 | Min Qty: 1000 | Formula: MAX(1000, raw_count) * Unit Price',
+                '6. WhatsApp Authentication / delivered message | Category: Authentication (OUTBOUND: Category=AUTHENTICATION, Status=delivered/read) | Unit Price: Rp 500 | Min Qty: 0 (charge as usage) | Formula: raw_count * Unit Price',
+                '7. WhatsApp Service Inbound (minimum 1000 traffic) | Category: Service (INBOUND: Status=received / 1-sheet Category=SERVICE) | Unit Price: Rp 50 | Min Qty: 1000 | Formula: MAX(1000, raw_count) * Unit Price',
+                '',
+                '=== 2. TERMS & CONDITIONS (RELEVAN TAGIHAN) ===',
+                '8. [T&C] Price is excluded of VAT (PPN) 11%'
+            ].join('\n');
+            entry.rawTextMode = false;
+            syncLogicChecklistFromUraian(pCode);
+            renderLogicMasterTable();
+            showToast(`Template WABA dimuat untuk [${pCode}]. Sesuaikan angka dengan gambar lalu klik YES.`);
+        }
+
+        function addLogicUraianRuleLine(pCode) {
+            const entry = projectLogicMaster[pCode];
+            if (!entry) return;
+            const nextNo = (entry.rules || []).length + 1;
+            const newLine = `${nextNo}. Item Baru | Category: Manual (Monthly) | Unit Price: Rp 0 | Qty: 1 | Formula: Qty * Unit Price`;
+            entry.uraian = (entry.uraian ? entry.uraian + '\n' : '') + newLine;
+            syncLogicChecklistFromUraian(pCode);
+            renderLogicMasterTable();
+        }
+
+        function rescanLogicOcr(pCode) {
+            const entry = projectLogicMaster[pCode];
+            if (!entry) return;
+            const uploadToken = Date.now() + Math.random();
+            entry.uploadToken = uploadToken;
+            if (entry.fileUrl) {
+                runLogicOcrForProject(pCode, entry.fileUrl, 'image/png', entry.fileName || 'Quotation.png', uploadToken);
+            } else if (entry._lastFile) {
+                runLogicOcrForProject(pCode, entry._lastFile, entry._lastFile.type, entry._lastFile.name, uploadToken);
+            } else {
+                showToast('Upload gambar/PDF Quotation terlebih dahulu untuk Scan OCR');
+            }
+        }
+
         function buildLogicUraianInlineHtml(pCode, entry) {
             const text = String(entry.uraian || '');
             const rules = entry.rules || [];
@@ -5016,18 +5091,38 @@
 
             const selectedCount = rules.filter(r => r.selected !== false).length;
             const allChecked = rules.length > 0 && selectedCount === rules.length;
+            const hasFile = !!(entry.fileUrl || entry._lastFile);
 
-            const toolbarHtml = rules.length ? `
-                <div class="d-flex justify-content-between align-items-center px-2 py-1 border-bottom" style="background:#F8FAFC; font-size:11px;">
-                    <label class="d-flex align-items-center gap-1 fw-bold text-dark mb-0" style="cursor:pointer;">
-                        <input type="checkbox" ${allChecked ? 'checked' : ''} onchange="toggleAllLogicRules('${pCode}', this.checked)">
-                        <span>Pilih di Uraian (${selectedCount}/${rules.length})</span>
-                    </label>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" style="font-size:10px; padding:1px 7px;" onclick="toggleLogicRawMode('${pCode}')">
-                        ${entry.rawTextMode ? '<i class="bi bi-check2-square me-1"></i>Mode Checklist' : '<i class="bi bi-pencil-square me-1"></i>Mode Teks'}
-                    </button>
+            const toolbarHtml = `
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-1 px-2 py-1 border-bottom" style="background:#F8FAFC; font-size:11px;">
+                    <div class="d-flex align-items-center gap-2">
+                        ${rules.length ? `
+                            <label class="d-flex align-items-center gap-1 fw-bold text-dark mb-0" style="cursor:pointer;">
+                                <input type="checkbox" ${allChecked ? 'checked' : ''} onchange="toggleAllLogicRules('${pCode}', this.checked)">
+                                <span>Pilih (${selectedCount}/${rules.length})</span>
+                            </label>
+                        ` : `<span class="text-muted fw-semibold" style="font-size:10.5px;">Isi Cepat:</span>`}
+                    </div>
+                    <div class="d-flex align-items-center gap-1 flex-wrap">
+                        <button type="button" class="btn btn-sm btn-outline-success" style="font-size:10px; padding:1px 7px;" onclick="applyWabaTemplateToLogic('${pCode}')" title="Isi kerangka standar Quotation WABA agar tinggal sesuaikan nominal">
+                            <i class="bi bi-magic me-1"></i>Pakai Template WABA
+                        </button>
+                        ${hasFile ? `
+                            <button type="button" class="btn btn-sm btn-outline-primary" style="font-size:10px; padding:1px 7px;" onclick="rescanLogicOcr('${pCode}')" title="Baca ulang teks gambar dengan OCR">
+                                <i class="bi bi-upc-scan me-1"></i>Scan OCR
+                            </button>
+                        ` : ''}
+                        ${rules.length ? `
+                            <button type="button" class="btn btn-sm btn-outline-secondary" style="font-size:10px; padding:1px 7px;" onclick="addLogicUraianRuleLine('${pCode}')" title="Tambah baris item baru">
+                                <i class="bi bi-plus-lg"></i>
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" style="font-size:10px; padding:1px 7px;" onclick="toggleLogicRawMode('${pCode}')">
+                                ${entry.rawTextMode ? '<i class="bi bi-check2-square me-1"></i>Checklist' : '<i class="bi bi-pencil-square me-1"></i>Mode Teks'}
+                            </button>
+                        ` : ''}
+                    </div>
                 </div>
-            ` : '';
+            `;
 
             if (showTextarea) {
                 return `
@@ -5079,6 +5174,7 @@
             const entry = projectLogicMaster[pCode] || (projectLogicMaster[pCode] = { fileName: '', fileUrl: '', uraian: '', validation: '', backendSyncedAt: '', rules: [] });
             // Reset state lama sebelum membaca file baru agar tidak bercampur dengan upload sebelumnya
             entry.uploadToken = uploadToken;
+            entry._lastFile = file;
             entry.fileName = file.name;
             entry.fileUrl = '';
             entry.uraian = `⏳ Memuat file "${file.name}"...`;
@@ -5226,7 +5322,16 @@
                                     <i class="bi bi-x-circle me-1"></i>Hapus Upload
                                 </button>
                             ` : `<div class="text-muted" style="font-size:10.5px;">Belum ada file</div>`}
-                            ${entry.fileUrl ? `<img src="${entry.fileUrl}" alt="Preview" style="margin-top:6px; max-width:100%; max-height:70px; border-radius:6px; border:1px solid #E2E8F0; object-fit:cover;">` : ''}
+                            ${entry.fileUrl ? `
+                                <div class="mt-2">
+                                    <img src="${entry.fileUrl}" alt="Preview" onclick="openLogicImageZoom('${p.code}')" title="Klik untuk memperbesar gambar" style="cursor:zoom-in; max-width:100%; max-height:76px; border-radius:6px; border:1px solid #CBD5E1; object-fit:cover;">
+                                    <div>
+                                        <button type="button" class="btn btn-sm btn-link p-0 text-decoration-none" style="font-size:10.5px; color:#0F766E;" onclick="openLogicImageZoom('${p.code}')">
+                                            <i class="bi bi-zoom-in me-1"></i>Perbesar Gambar
+                                        </button>
+                                    </div>
+                                </div>
+                            ` : ''}
                         </td>
                         <td style="vertical-align: top; padding: 8px;">
                             <div id="logicUraianBox_${p.code}">${buildLogicUraianInlineHtml(p.code, entry)}</div>
