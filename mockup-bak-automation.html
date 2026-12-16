@@ -1209,6 +1209,10 @@
 
                     <div class="bak-header-controls">
                         <div class="ctrl-group">
+                            <label for="revServiceSelect">TYPE OF SERVICE (BAK)</label>
+                            <select id="revServiceSelect" class="ctrl-select" onchange="onRevenueServiceChange(this.value)" style="min-width: 195px;"></select>
+                        </div>
+                        <div class="ctrl-group">
                             <label for="revYearSelect">YEAR</label>
                             <select id="revYearSelect" class="ctrl-select" onchange="onPeriodChange()">
                                 <option value="2025">2025</option>
@@ -1388,6 +1392,10 @@
                                 <option value="2026" selected>2026</option>
                                 <option value="2027">2027</option>
                             </select>
+                        </div>
+                        <div class="ctrl-group">
+                            <label for="inServiceSelect">TYPE OF SERVICE (BAK)</label>
+                            <select id="inServiceSelect" class="ctrl-select" onchange="onInputServiceChange(this.value)" style="min-width: 195px;"></select>
                         </div>
                         <div class="ctrl-group">
                             <label for="inMonthSelect">MONTH</label>
@@ -2159,20 +2167,36 @@
                         <div class="bak-card">
                             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
                                 <div>
-                                    <span class="bak-micro-label">MODEL ADDITIONAL FILE · MASTER CHECKLIST</span>
-                                    <h5 class="fw-bold mb-1 text-dark">Additional Support File Master</h5>
-                                    <p class="text-muted mb-0" style="font-size: 12px;">Centang Support File yang dibutuhkan per Project. File yang tercentang otomatis muncul sebagai tab di menu <strong>Input Data</strong>.</p>
+                                    <span class="bak-micro-label">MODEL ADDITIONAL FILE · HULU MASTER CHECKLIST</span>
+                                    <h5 class="fw-bold mb-1 text-dark">Additional Support File Master (Per Type of Service / File BAK)</h5>
+                                    <p class="text-muted mb-0" style="font-size: 12px;">Tentukan berapa <strong>File BAK (Type of Service)</strong> dalam 1 Project dan centang Support File-nya (fleksibel, 1 Support File bisa dipakai di beberapa BAK). Setting ini otomatis mengatur tab <strong>Input Data</strong> &amp; hasil <strong>Revenue</strong>.</p>
                                 </div>
-                                <div class="d-flex align-items-center gap-3">
+                                <div class="d-flex align-items-end gap-2 flex-wrap">
                                     <div>
                                         <label class="bak-micro-label">PILIH PROJECT</label>
-                                        <select class="ctrl-select" id="supProjectSelect" onchange="renderSupportMasterTable()" style="min-width: 280px;">
+                                        <select class="ctrl-select" id="supProjectSelect" onchange="onSupportProjectChange()" style="min-width: 240px;">
                                             <option value="031102" selected>[031102] Panasonic — Inhealth Tower</option>
                                             <option value="039301">[039301] Tiket.com — Customer Care</option>
                                             <option value="033106">[033106] Daikin Aircon Indonesia</option>
                                             <option value="022988">[022988] Akulaku AFI (Labour Supply)</option>
                                         </select>
                                     </div>
+                                    <div>
+                                        <label class="bak-micro-label">TYPE OF SERVICE / FILE BAK</label>
+                                        <select class="ctrl-select" id="supServiceSelect" onchange="onSupportServiceChange(this.value)" style="min-width: 220px;"></select>
+                                    </div>
+                                    <button type="button" class="btn-generate-bak" style="height: 34px; font-size: 12px;" onclick="addSupportBakService()">
+                                        <i class="bi bi-plus-lg"></i> Tambah File BAK
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="mt-3 pt-2 border-top d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                <div class="d-flex align-items-center gap-2 flex-wrap" id="supServicePills"></div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <input type="text" id="supServiceNameInput" class="bak-field-input" style="height: 30px; font-size: 12px; min-width: 220px;" placeholder="Nama Type of Service..." oninput="renameActiveSupportService(this.value)">
+                                    <button type="button" class="btn btn-sm btn-outline-danger" id="supBtnDeleteService" style="height: 30px; font-size: 11px;" onclick="deleteActiveSupportService()">
+                                        <i class="bi bi-trash me-1"></i>Hapus BAK
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -2565,7 +2589,7 @@
 
         function buildIntegratedRevenueLines() {
             const pCode = PROJECTS[state.projectIndex].code;
-            const activeTabs = projectSupportMap[pCode] || [];
+            const activeTabs = getEffectiveSupportFilesForRevenue(pCode);
             const rows = [];
 
             const HC_MAPPING = {
@@ -3088,18 +3112,92 @@
             'Traffic WABA'
         ];
 
-        const projectSupportMap = {
-            '031102': ['Database HC', 'Telco', 'Traffic WABA', 'Overtime'],
-            '039301': ['Database HC', 'Overtime', 'KPI Support File'],
-            '033106': ['Database HC', 'Telco', 'Overtime'],
-            '022988': ['Database HC', 'Allowance', 'Overtime']
+        const projectBakServices = {
+            '031102': [
+                { id: 'svc-1', name: 'Inbound Contact Center (BAK 1)', supportFiles: ['Database HC', 'Telco', 'Overtime'] },
+                { id: 'svc-2', name: 'WABA Official & Scheduler (BAK 2)', supportFiles: ['Traffic WABA', 'Quotation'] },
+                { id: 'svc-3', name: 'Reimbursement & Support (BAK 3)', supportFiles: ['Reimbursement', 'BAST'] }
+            ],
+            '039301': [
+                { id: 'svc-1', name: 'Customer Care Operational (BAK 1)', supportFiles: ['Database HC', 'Overtime', 'KPI Support File'] }
+            ],
+            '033106': [
+                { id: 'svc-1', name: 'Daikin Service Center (BAK 1)', supportFiles: ['Database HC', 'Telco', 'Overtime'] }
+            ],
+            '022988': [
+                { id: 'svc-1', name: 'Labour Supply (BAK 1)', supportFiles: ['Database HC', 'Allowance', 'Overtime'] }
+            ]
         };
+
+        let activeServiceId = 'svc-1';
+        let revenueServiceFilter = 'svc-1';
+        let supSelectedServiceId = 'svc-1';
+
+        function getProjectServices(pCode) {
+            if (!projectBakServices[pCode] || !projectBakServices[pCode].length) {
+                projectBakServices[pCode] = [{ id: 'svc-1', name: 'General Operational (BAK 1)', supportFiles: ['Database HC'] }];
+            }
+            return projectBakServices[pCode];
+        }
+
+        function getActiveServiceObj(pCode) {
+            const svcs = getProjectServices(pCode);
+            return svcs.find(s => s.id === activeServiceId) || svcs[0];
+        }
+
+        function getEffectiveSupportFilesForRevenue(pCode) {
+            const svcs = getProjectServices(pCode);
+            if (revenueServiceFilter === '__ALL__') {
+                const union = [];
+                svcs.forEach(s => (s.supportFiles || []).forEach(f => { if (!union.includes(f)) union.push(f); }));
+                return union;
+            }
+            const found = svcs.find(s => s.id === revenueServiceFilter) || getActiveServiceObj(pCode);
+            return found ? (found.supportFiles || []) : [];
+        }
+
+        function renderServiceSelectors() {
+            const pCode = PROJECTS[state.projectIndex].code;
+            const svcs = getProjectServices(pCode);
+            if (!svcs.some(s => s.id === activeServiceId)) activeServiceId = svcs[0].id;
+            if (revenueServiceFilter !== '__ALL__' && !svcs.some(s => s.id === revenueServiceFilter)) revenueServiceFilter = activeServiceId;
+
+            const inSel = document.getElementById('inServiceSelect');
+            if (inSel) {
+                inSel.innerHTML = svcs.map(s => `<option value="${s.id}" ${s.id === activeServiceId ? 'selected' : ''}>${s.name} (${s.supportFiles.length} file)</option>`).join('');
+            }
+            const revSel = document.getElementById('revServiceSelect');
+            if (revSel) {
+                revSel.innerHTML = svcs.map(s => `<option value="${s.id}" ${s.id === revenueServiceFilter ? 'selected' : ''}>${s.name}</option>`).join('')
+                    + (svcs.length > 1 ? `<option value="__ALL__" ${revenueServiceFilter === '__ALL__' ? 'selected' : ''}>All Services (Rekap ${svcs.length} BAK)</option>` : '');
+            }
+        }
+
+        function onInputServiceChange(svcId) {
+            activeServiceId = svcId;
+            revenueServiceFilter = svcId;
+            renderServiceSelectors();
+            renderInputSubTabBar();
+            if (typeof renderLinesTable === 'function') renderLinesTable();
+        }
+
+        function onRevenueServiceChange(val) {
+            revenueServiceFilter = val;
+            if (val !== '__ALL__') {
+                activeServiceId = val;
+                renderServiceSelectors();
+                renderInputSubTabBar();
+            }
+            if (typeof renderLinesTable === 'function') renderLinesTable();
+        }
 
         let activeInputSupportName = 'Database HC';
 
         function renderInputSubTabBar() {
             const pCode = PROJECTS[state.projectIndex].code;
-            const list = projectSupportMap[pCode] || [];
+            const svc = getActiveServiceObj(pCode);
+            const list = svc ? (svc.supportFiles || []) : [];
+            renderServiceSelectors();
             if (list.length && !list.includes(activeInputSupportName)) {
                 activeInputSupportName = list[0];
             }
@@ -4954,16 +5052,98 @@
             if (rowBadge) rowBadge.textContent = `${PROJECTS.length} projects`;
         }
 
+        function onSupportProjectChange() {
+            const pCode = document.getElementById('supProjectSelect')?.value || PROJECTS[0].code;
+            const svcs = getProjectServices(pCode);
+            supSelectedServiceId = svcs[0].id;
+            renderSupportMasterTable();
+        }
+
+        function onSupportServiceChange(svcId) {
+            supSelectedServiceId = svcId;
+            renderSupportMasterTable();
+        }
+
+        function addSupportBakService() {
+            const pCode = document.getElementById('supProjectSelect')?.value || PROJECTS[0].code;
+            const svcs = getProjectServices(pCode);
+            const nextNo = svcs.length + 1;
+            const newId = 'svc-' + Date.now();
+            svcs.push({ id: newId, name: `Type of Service ${nextNo} (BAK ${nextNo})`, supportFiles: ['Database HC'] });
+            supSelectedServiceId = newId;
+            if (PROJECTS[state.projectIndex].code === pCode) {
+                activeServiceId = newId;
+                revenueServiceFilter = newId;
+                renderInputSubTabBar();
+                if (typeof renderLinesTable === 'function') renderLinesTable();
+            }
+            renderSupportMasterTable();
+            showToast(`File BAK baru (${svcs[svcs.length - 1].name}) ditambahkan!`);
+        }
+
+        function renameActiveSupportService(newName) {
+            const pCode = document.getElementById('supProjectSelect')?.value || PROJECTS[0].code;
+            const svcs = getProjectServices(pCode);
+            const svc = svcs.find(s => s.id === supSelectedServiceId) || svcs[0];
+            if (!svc) return;
+            svc.name = newName;
+            const sel = document.getElementById('supServiceSelect');
+            if (sel && sel.options[sel.selectedIndex]) {
+                sel.options[sel.selectedIndex].text = `${newName || 'BAK'} (${svc.supportFiles.length} file)`;
+            }
+            if (PROJECTS[state.projectIndex].code === pCode) renderServiceSelectors();
+        }
+
+        function deleteActiveSupportService() {
+            const pCode = document.getElementById('supProjectSelect')?.value || PROJECTS[0].code;
+            const svcs = getProjectServices(pCode);
+            if (svcs.length <= 1) {
+                showToast('Minimal harus ada 1 Type of Service / File BAK per Project');
+                return;
+            }
+            const idx = svcs.findIndex(s => s.id === supSelectedServiceId);
+            if (idx >= 0) svcs.splice(idx, 1);
+            supSelectedServiceId = svcs[0].id;
+            if (PROJECTS[state.projectIndex].code === pCode) {
+                activeServiceId = svcs[0].id;
+                revenueServiceFilter = svcs[0].id;
+                renderInputSubTabBar();
+                if (typeof renderLinesTable === 'function') renderLinesTable();
+            }
+            renderSupportMasterTable();
+            showToast('File BAK berhasil dihapus');
+        }
+
         function renderSupportMasterTable() {
             const sel = document.getElementById('supProjectSelect');
+            const svcSel = document.getElementById('supServiceSelect');
+            const nameInp = document.getElementById('supServiceNameInput');
+            const pillsEl = document.getElementById('supServicePills');
+            const delBtn = document.getElementById('supBtnDeleteService');
             const tbody = document.getElementById('supportMasterBody');
             if (!sel || !tbody) return;
             const pCode = sel.value;
             const pObj = PROJECTS.find(p => p.code === pCode) || PROJECTS[0];
-            const selectedList = projectSupportMap[pCode] || [];
+            const svcs = getProjectServices(pCode);
+            if (!svcs.some(s => s.id === supSelectedServiceId)) supSelectedServiceId = svcs[0].id;
+            const activeSvc = svcs.find(s => s.id === supSelectedServiceId) || svcs[0];
+            const selectedList = activeSvc.supportFiles || [];
+
+            if (svcSel) {
+                svcSel.innerHTML = svcs.map(s => `<option value="${s.id}" ${s.id === activeSvc.id ? 'selected' : ''}>${s.name} (${s.supportFiles.length} file)</option>`).join('');
+            }
+            if (nameInp) nameInp.value = activeSvc.name;
+            if (delBtn) delBtn.style.display = svcs.length > 1 ? 'inline-flex' : 'none';
+            if (pillsEl) {
+                pillsEl.innerHTML = svcs.map(s => `
+                    <button type="button" class="nav-pill-btn ${s.id === activeSvc.id ? 'active' : ''}" style="padding: 4px 10px; font-size: 11px;" onclick="onSupportServiceChange('${s.id}')">
+                        ${s.name} <span class="tab-badge">${s.supportFiles.length}</span>
+                    </button>
+                `).join('');
+            }
 
             document.getElementById('supSelectedCountBadge').textContent = `${selectedList.length} aktif`;
-            document.getElementById('supActiveProjectBadge').textContent = `[${pObj.code}] ${pObj.name}`;
+            document.getElementById('supActiveProjectBadge').textContent = `[${pObj.code}] ${activeSvc.name}`;
 
             tbody.innerHTML = SUPPORT_FILE_MASTER.map((name, idx) => {
                 const isChecked = selectedList.includes(name);
@@ -4986,8 +5166,10 @@
         }
 
         function toggleProjectSupportFile(pCode, fileName, checked) {
-            if (!projectSupportMap[pCode]) projectSupportMap[pCode] = [];
-            const list = projectSupportMap[pCode];
+            const svcs = getProjectServices(pCode);
+            const activeSvc = svcs.find(s => s.id === supSelectedServiceId) || svcs[0];
+            if (!activeSvc) return;
+            const list = activeSvc.supportFiles;
             if (checked && !list.includes(fileName)) {
                 list.push(fileName);
             } else if (!checked) {
@@ -4996,9 +5178,12 @@
             }
             renderSupportMasterTable();
             if (PROJECTS[state.projectIndex].code === pCode) {
+                activeServiceId = activeSvc.id;
+                revenueServiceFilter = activeSvc.id;
                 renderInputSubTabBar();
+                if (typeof renderLinesTable === 'function') renderLinesTable();
             }
-            showToast(checked ? `"${fileName}" diaktifkan di Input Data` : `"${fileName}" dinonaktifkan dari Input Data`);
+            showToast(checked ? `"${fileName}" diaktifkan untuk ${activeSvc.name}` : `"${fileName}" dinonaktifkan dari ${activeSvc.name}`);
         }
 
         /* =========================================================
@@ -5030,6 +5215,10 @@
             document.getElementById('inHistoryCountNum').textContent = p.historyCount;
             const supSel = document.getElementById('supProjectSelect');
             if (supSel) supSel.value = p.code;
+            const svcs = getProjectServices(p.code);
+            activeServiceId = svcs[0].id;
+            revenueServiceFilter = svcs[0].id;
+            supSelectedServiceId = svcs[0].id;
             renderLinesTable();
             renderInputSubTabBar();
             renderSupportMasterTable();
