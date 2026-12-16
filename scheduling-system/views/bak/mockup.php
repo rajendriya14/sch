@@ -3951,9 +3951,55 @@
             return isNaN(num) ? 0 : num;
         }
 
-        function evaluateWabaCategory(cat) {
-            if (!cat || cat === 'manual') return null;
+        function getWabaDynamicCategories(includeTc) {
+            const opts = [...WABA_CATEGORY_OPTIONS];
+            const stdKeys = new Set(['marketing', 'utility', 'authentication', 'service', 'inbound']);
+            const discovered = new Set();
+            Object.keys(wabaSheets).filter(k => !isSkippableWabaSheet(k)).forEach(k => {
+                const sh = wabaSheets[k];
+                const hdrs = (sh.headers || []).map(h => String(h || '').trim().toLowerCase());
+                const catIdx = hdrs.indexOf('category');
+                if (catIdx < 0) return;
+                (sh.rows || []).forEach(r => {
+                    const rawVal = String(r[catIdx] || '').trim();
+                    if (!rawVal || rawVal === '-') return;
+                    const low = rawVal.toLowerCase();
+                    if (!stdKeys.has(low) && !discovered.has(low)) {
+                        discovered.add(low);
+                        opts.push({ value: `raw:${rawVal.toUpperCase()}`, label: `${rawVal} (Excel)` });
+                    }
+                });
+            });
+            if (includeTc) opts.push({ value: 't&c', label: 'T&C' });
+            return opts;
+        }
 
+        function evaluateWabaCategory(cat) {
+            if (!cat || cat === 'manual' || cat === 't&c') return null;
+
+            // Tahap 1: Kategori dinamis hasil scan dari kolom Category di file Excel
+            if (String(cat).startsWith('raw:')) {
+                const targetVal = cat.slice(4).toUpperCase();
+                let count = 0;
+                Object.keys(wabaSheets).filter(k => !isSkippableWabaSheet(k)).forEach(k => {
+                    const sh = wabaSheets[k];
+                    const hdrs = (sh.headers || []).map(h => String(h || '').trim().toLowerCase());
+                    const colIdx = hdrs.indexOf('category');
+                    if (colIdx < 0) return;
+                    const statusIdx = hdrs.indexOf('status');
+                    (sh.rows || []).forEach(row => {
+                        if (String(row[colIdx] || '').trim().toUpperCase() !== targetVal) return;
+                        if (statusIdx >= 0) {
+                            const st = String(row[statusIdx] || '').trim().toLowerCase();
+                            if (st === 'failed' || st === 'error') return;
+                        }
+                        count++;
+                    });
+                });
+                return count;
+            }
+
+            // Tahap 2: Service / Inbound (cek sheet INBOUND dulu, fallback ke 1-sheet Category=SERVICE)
             if (cat === 'service') {
                 const inbSh = resolveWabaSheet('INBOUND');
                 if (inbSh) {
@@ -4075,7 +4121,7 @@
                     ? `Raw: ${fmtIdr(r.rawCount || 0)} &rarr; Min ${fmtIdr(minQ)}`
                     : '';
                 const curCat = r.category || 'manual';
-                const catOptsHtml = WABA_CATEGORY_OPTIONS.map(opt =>
+                const catOptsHtml = getWabaDynamicCategories(false).map(opt =>
                     `<option value="${opt.value}" ${curCat === opt.value ? 'selected' : ''}>${opt.label}</option>`
                 ).join('');
                 return `
@@ -5163,14 +5209,7 @@
                 `;
             }
 
-            const catOpts = [
-                { val: 'manual', lbl: 'Manual' },
-                { val: 'marketing', lbl: 'Marketing' },
-                { val: 'utility', lbl: 'Utility' },
-                { val: 'authentication', lbl: 'Auth' },
-                { val: 'service', lbl: 'Service' },
-                { val: 't&c', lbl: 'T&C' }
-            ];
+            const catOpts = getWabaDynamicCategories(true).map(o => ({ val: o.value, lbl: o.label }));
 
             const rowsHtml = rules.map((r, ri) => {
                 const isChk = r.selected !== false;
