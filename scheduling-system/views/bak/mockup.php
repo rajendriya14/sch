@@ -4989,11 +4989,10 @@
             if (box) box.innerHTML = buildLogicChecklistHtml(pCode, entry);
         }
 
-        function toggleLogicRuleByLineNo(pCode, lineNo, checked) {
+        function toggleLogicRuleByIndex(pCode, idx, checked) {
             const entry = projectLogicMaster[pCode];
-            if (!entry || !entry.rules) return;
-            const target = entry.rules.find(r => (r.lineNo || 0) === lineNo);
-            if (target) target.selected = !!checked;
+            if (!entry || !entry.rules || !entry.rules[idx]) return;
+            entry.rules[idx].selected = !!checked;
             const box = document.getElementById(`logicUraianBox_${pCode}`);
             if (box) box.innerHTML = buildLogicUraianInlineHtml(pCode, entry);
         }
@@ -5006,21 +5005,49 @@
             if (box) box.innerHTML = buildLogicUraianInlineHtml(pCode, entry);
         }
 
-        function toggleLogicRawMode(pCode) {
+        function updateLogicRuleField(pCode, idx, field, val) {
             const entry = projectLogicMaster[pCode];
-            if (!entry) return;
-            entry.rawTextMode = !entry.rawTextMode;
-            const box = document.getElementById(`logicUraianBox_${pCode}`);
-            if (box) box.innerHTML = buildLogicUraianInlineHtml(pCode, entry);
+            if (!entry || !entry.rules || !entry.rules[idx]) return;
+            const r = entry.rules[idx];
+            if (field === 'item') {
+                r.item = val;
+                const autoCat = detectWabaCategoryFromText(val);
+                if (autoCat && !r.isTerm) {
+                    r.category = autoCat;
+                    r.isAuto = true;
+                }
+                const autoMin = detectWabaMinQtyFromText(val);
+                if (autoMin > 0 && !r.isTerm) {
+                    r.detectedMin = autoMin;
+                    r.qty = autoMin;
+                }
+            } else if (field === 'category') {
+                r.category = val;
+                r.isTerm = (val === 't&c');
+                r.isAuto = (val !== 'manual' && val !== 't&c');
+                r.categorySource = 'manual';
+                const box = document.getElementById(`logicUraianBox_${pCode}`);
+                if (box) box.innerHTML = buildLogicUraianInlineHtml(pCode, entry);
+            } else if (field === 'unitPrice') {
+                r.unitPrice = Number(val) || 0;
+            } else if (field === 'qtyOrMin') {
+                const n = Number(val) || 0;
+                if (r.isAuto) {
+                    r.detectedMin = n;
+                    r.qty = n;
+                } else {
+                    r.qty = n;
+                    r.detectedMin = 0;
+                }
+            }
         }
 
-        function updateLogicUraianLine(pCode, lineIdx, newVal) {
+        function deleteLogicRuleLine(pCode, idx) {
             const entry = projectLogicMaster[pCode];
-            if (!entry) return;
-            const lines = String(entry.uraian || '').split(/\r?\n/);
-            lines[lineIdx] = newVal;
-            entry.uraian = lines.join('\n');
-            syncLogicChecklistFromUraian(pCode);
+            if (!entry || !entry.rules) return;
+            entry.rules.splice(idx, 1);
+            const box = document.getElementById(`logicUraianBox_${pCode}`);
+            if (box) box.innerHTML = buildLogicUraianInlineHtml(pCode, entry);
         }
 
         function openLogicImageZoom(pCode) {
@@ -5035,26 +5062,17 @@
         }
 
         function applyWabaTemplateToLogic(pCode) {
-            const pObj = PROJECTS.find(p => p.code === pCode) || { code: pCode, name: pCode };
             const entry = projectLogicMaster[pCode] || (projectLogicMaster[pCode] = { fileName: '', fileUrl: '', uraian: '', validation: '', backendSyncedAt: '', rules: [] });
-            entry.uraian = [
-                `[TEMPLATE LOGIC WABA — ${pObj.name.toUpperCase()}]`,
-                entry.fileName ? `Source File: ${entry.fileName}` : 'Source File: (Manual / Lampiran Gambar)',
-                '',
-                '=== 1. ITEM, HARGA & ATURAN QTY (WAJIB) ===',
-                '1. Setup & Integration WABA (OTC) | Category: Manual (OTC / Fixed) | Unit Price: Rp 7.500.000 | Qty: 1 | Formula: Qty * Unit Price',
-                '2. Discount | Category: Manual (OTC / Fixed) | Unit Price: -Rp 1.000.000 | Qty: 1 | Formula: Qty * Unit Price',
-                '3. Monthly Dedicated Server cost | Category: Manual (Monthly) | Unit Price: Rp 1.750.000 | Qty: 1 | Formula: Qty * Unit Price',
-                '4. WhatsApp - Marketing / delivered message (minimum 1000 traffic) | Category: Marketing (OUTBOUND: Category=MARKETING, Status=delivered/read) | Unit Price: Rp 800 | Min Qty: 1000 | Formula: MAX(1000, raw_count) * Unit Price',
-                '5. WhatsApp Utility / delivered message (minimum 1000 traffic) | Category: Utility (OUTBOUND: Category=UTILITY, Status=delivered/read) | Unit Price: Rp 500 | Min Qty: 1000 | Formula: MAX(1000, raw_count) * Unit Price',
-                '6. WhatsApp Authentication / delivered message | Category: Authentication (OUTBOUND: Category=AUTHENTICATION, Status=delivered/read) | Unit Price: Rp 500 | Min Qty: 0 (charge as usage) | Formula: raw_count * Unit Price',
-                '7. WhatsApp Service Inbound (minimum 1000 traffic) | Category: Service (INBOUND: Status=received / 1-sheet Category=SERVICE) | Unit Price: Rp 50 | Min Qty: 1000 | Formula: MAX(1000, raw_count) * Unit Price',
-                '',
-                '=== 2. TERMS & CONDITIONS (RELEVAN TAGIHAN) ===',
-                '8. [T&C] Price is excluded of VAT (PPN) 11%'
-            ].join('\n');
-            entry.rawTextMode = false;
-            syncLogicChecklistFromUraian(pCode);
+            entry.rules = [
+                { item: 'Setup & Integration WABA (OTC)', category: 'manual', categorySource: 'manual', unitPrice: 7500000, qty: 1, rawCount: 0, detectedMin: 0, isAuto: false, isTerm: false, selected: true },
+                { item: 'Discount', category: 'manual', categorySource: 'manual', unitPrice: -1000000, qty: 1, rawCount: 0, detectedMin: 0, isAuto: false, isTerm: false, selected: true },
+                { item: 'Monthly Dedicated Server cost', category: 'manual', categorySource: 'manual', unitPrice: 1750000, qty: 1, rawCount: 0, detectedMin: 0, isAuto: false, isTerm: false, selected: true },
+                { item: 'WhatsApp - Marketing / delivered message (minimum 1000 traffic)', category: 'marketing', categorySource: 'auto', unitPrice: 800, qty: 1000, rawCount: 0, detectedMin: 1000, isAuto: true, isTerm: false, selected: true },
+                { item: 'WhatsApp Utility / delivered message (minimum 1000 traffic)', category: 'utility', categorySource: 'auto', unitPrice: 500, qty: 1000, rawCount: 0, detectedMin: 1000, isAuto: true, isTerm: false, selected: true },
+                { item: 'WhatsApp Authentication / delivered message', category: 'authentication', categorySource: 'auto', unitPrice: 500, qty: 0, rawCount: 0, detectedMin: 0, isAuto: true, isTerm: false, selected: true },
+                { item: 'WhatsApp Service Inbound (minimum 1000 traffic)', category: 'service', categorySource: 'auto', unitPrice: 50, qty: 1000, rawCount: 0, detectedMin: 1000, isAuto: true, isTerm: false, selected: true },
+                { item: '[T&C] Price is excluded of VAT (PPN) 11%', category: 't&c', categorySource: 'manual', unitPrice: 0, qty: 0, rawCount: 0, detectedMin: 0, isAuto: false, isTerm: true, selected: true }
+            ];
             renderLogicMasterTable();
             showToast(`Template WABA dimuat untuk [${pCode}]. Sesuaikan angka dengan gambar lalu klik YES.`);
         }
@@ -5062,10 +5080,16 @@
         function addLogicUraianRuleLine(pCode) {
             const entry = projectLogicMaster[pCode];
             if (!entry) return;
-            const nextNo = (entry.rules || []).length + 1;
-            const newLine = `${nextNo}. Item Baru | Category: Manual (Monthly) | Unit Price: Rp 0 | Qty: 1 | Formula: Qty * Unit Price`;
-            entry.uraian = (entry.uraian ? entry.uraian + '\n' : '') + newLine;
-            syncLogicChecklistFromUraian(pCode);
+            if (!entry.rules) entry.rules = [];
+            entry.rules.push({ item: '', category: 'manual', categorySource: 'manual', unitPrice: 0, qty: 1, rawCount: 0, detectedMin: 0, isAuto: false, isTerm: false, selected: true });
+            renderLogicMasterTable();
+        }
+
+        function addLogicTermLine(pCode) {
+            const entry = projectLogicMaster[pCode];
+            if (!entry) return;
+            if (!entry.rules) entry.rules = [];
+            entry.rules.push({ item: '[T&C] ', category: 't&c', categorySource: 'manual', unitPrice: 0, qty: 0, rawCount: 0, detectedMin: 0, isAuto: false, isTerm: true, selected: true });
             renderLogicMasterTable();
         }
 
@@ -5084,11 +5108,8 @@
         }
 
         function buildLogicUraianInlineHtml(pCode, entry) {
-            const text = String(entry.uraian || '');
             const rules = entry.rules || [];
-            const isLoading = /^⏳/.test(text.trim());
-            const showTextarea = entry.rawTextMode || !text.trim() || isLoading || !rules.length;
-
+            const isLoading = /^⏳/.test(String(entry.uraian || '').trim());
             const selectedCount = rules.filter(r => r.selected !== false).length;
             const allChecked = rules.length > 0 && selectedCount === rules.length;
             const hasFile = !!(entry.fileUrl || entry._lastFile);
@@ -5101,67 +5122,113 @@
                                 <input type="checkbox" ${allChecked ? 'checked' : ''} onchange="toggleAllLogicRules('${pCode}', this.checked)">
                                 <span>Pilih (${selectedCount}/${rules.length})</span>
                             </label>
-                        ` : `<span class="text-muted fw-semibold" style="font-size:10.5px;">Isi Cepat:</span>`}
+                        ` : `<span class="text-muted fw-semibold" style="font-size:10.5px;">Tabel Aturan Quotation:</span>`}
                     </div>
                     <div class="d-flex align-items-center gap-1 flex-wrap">
                         <button type="button" class="btn btn-sm btn-outline-success" style="font-size:10px; padding:1px 7px;" onclick="applyWabaTemplateToLogic('${pCode}')" title="Isi kerangka standar Quotation WABA agar tinggal sesuaikan nominal">
                             <i class="bi bi-magic me-1"></i>Pakai Template WABA
                         </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" style="font-size:10px; padding:1px 7px;" onclick="addLogicUraianRuleLine('${pCode}')" title="Tambah baris item">
+                            <i class="bi bi-plus-lg me-1"></i>Item
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-warning text-dark" style="font-size:10px; padding:1px 7px;" onclick="addLogicTermLine('${pCode}')" title="Tambah baris Terms &amp; Conditions">
+                            <i class="bi bi-plus-lg me-1"></i>T&amp;C
+                        </button>
                         ${hasFile ? `
-                            <button type="button" class="btn btn-sm btn-outline-primary" style="font-size:10px; padding:1px 7px;" onclick="rescanLogicOcr('${pCode}')" title="Baca ulang teks gambar dengan OCR">
+                            <button type="button" class="btn btn-sm btn-outline-primary" style="font-size:10px; padding:1px 7px;" onclick="rescanLogicOcr('${pCode}')" title="Tarik draft otomatis dari gambar dengan OCR">
                                 <i class="bi bi-upc-scan me-1"></i>Scan OCR
-                            </button>
-                        ` : ''}
-                        ${rules.length ? `
-                            <button type="button" class="btn btn-sm btn-outline-secondary" style="font-size:10px; padding:1px 7px;" onclick="addLogicUraianRuleLine('${pCode}')" title="Tambah baris item baru">
-                                <i class="bi bi-plus-lg"></i>
-                            </button>
-                            <button type="button" class="btn btn-sm btn-outline-secondary" style="font-size:10px; padding:1px 7px;" onclick="toggleLogicRawMode('${pCode}')">
-                                ${entry.rawTextMode ? '<i class="bi bi-check2-square me-1"></i>Checklist' : '<i class="bi bi-pencil-square me-1"></i>Mode Teks'}
                             </button>
                         ` : ''}
                     </div>
                 </div>
             `;
 
-            if (showTextarea) {
+            if (isLoading) {
                 return `
-                    <div style="border:1px solid #E2E8F0; border-radius:6px; background:#FFFFFF; overflow:hidden;">
+                    <div style="border:1px solid #E2E8F0; border-radius:6px; background:#FFFFFF; overflow:hidden; min-width:520px;">
                         ${toolbarHtml}
-                        <textarea id="logicUraian_${pCode}" class="excel-cell-input" rows="9" style="width:100%; min-width:440px; height:auto; min-height:200px; padding:8px 10px; font-size:11.5px; line-height:1.5; white-space:pre-wrap; resize:vertical; border:none; background:#FFFFFF;" placeholder="Upload Quotation untuk membaca otomatis isi &amp; Terms &amp; Conditions gambar..." oninput="projectLogicMaster['${pCode}'].uraian=this.value; syncLogicChecklistFromUraian('${pCode}')">${text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</textarea>
+                        <div class="p-4 text-center text-muted" style="font-size:12px;">${String(entry.uraian).replace(/</g, '&lt;')}</div>
                     </div>
                 `;
             }
 
-            const lines = text.split(/\r?\n/);
-            const ruleByLineNo = {};
-            rules.forEach(r => { if (r.lineNo) ruleByLineNo[r.lineNo] = r; });
-
-            const rowsHtml = lines.map((line, li) => {
-                const trimmed = line.trim();
-                if (!trimmed) return '';
-                const m = line.match(/^\s*(\d+)\./);
-                if (m) {
-                    const lNo = Number(m[1]);
-                    const rObj = ruleByLineNo[lNo];
-                    const isChk = rObj ? rObj.selected !== false : true;
-                    const isTerm = rObj ? rObj.isTerm : /^\[T&C\]/i.test(line.replace(/^\s*\d+\.\s*/, ''));
-                    return `
-                        <div class="d-flex align-items-start gap-2 px-2 py-1 rounded" style="background:${isChk ? (isTerm ? '#FFFBEB' : '#F0FDFA') : '#F8FAFC'}; border:1px solid ${isChk ? (isTerm ? '#FDE68A' : '#99F6E4') : '#E2E8F0'}; opacity:${isChk ? '1' : '0.6'};">
-                            <input type="checkbox" style="margin-top:5px; flex-shrink:0;" ${isChk ? 'checked' : ''} onchange="toggleLogicRuleByLineNo('${pCode}', ${lNo}, this.checked)">
-                            <input type="text" class="excel-cell-input" style="height:auto; min-height:26px; padding:2px 6px; font-size:11.5px; line-height:1.4; background:transparent; flex:1;" value="${line.replace(/"/g, '&quot;')}" oninput="updateLogicUraianLine('${pCode}', ${li}, this.value)">
+            if (!rules.length) {
+                return `
+                    <div style="border:1px solid #E2E8F0; border-radius:6px; background:#FFFFFF; overflow:hidden; min-width:520px;">
+                        ${toolbarHtml}
+                        <div class="p-3 text-center text-muted" style="font-size:11.5px;">
+                            Upload gambar Quotation sebagai acuan di sebelah kiri, lalu klik <strong>Pakai Template WABA</strong> atau <strong>+ Item</strong> untuk mengisi tabel aturan.
                         </div>
-                    `;
-                }
-                const isSection = /^===/.test(trimmed);
-                return `<div class="${isSection ? 'fw-bold text-dark mt-2' : 'text-muted'}" style="font-size:${isSection ? '11px' : '10.5px'}; padding:0 4px;">${trimmed.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>`;
+                    </div>
+                `;
+            }
+
+            const catOpts = [
+                { val: 'manual', lbl: 'Manual' },
+                { val: 'marketing', lbl: 'Marketing' },
+                { val: 'utility', lbl: 'Utility' },
+                { val: 'authentication', lbl: 'Auth' },
+                { val: 'service', lbl: 'Service' },
+                { val: 't&c', lbl: 'T&C' }
+            ];
+
+            const rowsHtml = rules.map((r, ri) => {
+                const isChk = r.selected !== false;
+                const isTerm = r.isTerm || r.category === 't&c';
+                const qtyVal = r.isAuto ? (Number(r.detectedMin) || 0) : (Number(r.qty) || 0);
+                const qtyLabel = isTerm ? '' : (r.isAuto ? (qtyVal > 0 ? 'Min' : 'As usage') : 'Qty');
+                return `
+                    <tr style="background:${isChk ? (isTerm ? '#FFFBEB' : '#FFFFFF') : '#F8FAFC'}; opacity:${isChk ? '1' : '0.6'};">
+                        <td class="text-center" style="width:30px;">
+                            <input type="checkbox" ${isChk ? 'checked' : ''} onchange="toggleLogicRuleByIndex('${pCode}', ${ri}, this.checked)">
+                        </td>
+                        <td class="excel-rownum" style="width:30px;">${ri + 1}</td>
+                        <td>
+                            <input type="text" class="excel-cell-input fw-semibold" style="min-width:190px; font-size:11px; height:26px;" value="${String(r.item || '').replace(/"/g, '&quot;')}" placeholder="${isTerm ? 'Isi Terms & Conditions...' : 'Nama item Quotation...'}" oninput="updateLogicRuleField('${pCode}', ${ri}, 'item', this.value)">
+                        </td>
+                        <td style="width:92px;">
+                            <select class="excel-cell-input" style="font-size:11px; height:26px; padding:2px 4px; color:${isTerm ? '#B45309' : (r.category === 'manual' ? '#475569' : '#0F766E')}; font-weight:600;" onchange="updateLogicRuleField('${pCode}', ${ri}, 'category', this.value)">
+                                ${catOpts.map(o => `<option value="${o.val}" ${(r.category || 'manual') === o.val ? 'selected' : ''}>${o.lbl}</option>`).join('')}
+                            </select>
+                        </td>
+                        <td style="width:95px;">
+                            ${isTerm ? `<div class="text-center text-muted" style="font-size:11px;">&mdash;</div>` : `<input type="number" step="any" class="excel-cell-input num" style="font-size:11px; height:26px;" value="${r.unitPrice || 0}" oninput="updateLogicRuleField('${pCode}', ${ri}, 'unitPrice', this.value)">`}
+                        </td>
+                        <td style="width:92px;">
+                            ${isTerm ? `<div class="text-center text-muted" style="font-size:11px;">&mdash;</div>` : `
+                                <div class="d-flex align-items-center gap-1 pe-1">
+                                    <span class="text-muted" style="font-size:9.5px; white-space:nowrap; padding-left:4px;">${qtyLabel}</span>
+                                    <input type="number" step="any" class="excel-cell-input num" style="font-size:11px; height:26px; padding:2px 4px;" value="${qtyVal}" oninput="updateLogicRuleField('${pCode}', ${ri}, 'qtyOrMin', this.value)" title="Isi 0 untuk Charge as usage">
+                                </div>
+                            `}
+                        </td>
+                        <td class="text-center" style="width:32px;">
+                            <button type="button" class="btn-preview text-danger border-0" style="height:24px; padding:0 4px; font-size:11px; background:transparent;" onclick="deleteLogicRuleLine('${pCode}', ${ri})" title="Hapus baris">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
             }).join('');
 
             return `
-                <div style="border:1px solid #E2E8F0; border-radius:6px; background:#FFFFFF; overflow:hidden; min-width:460px;">
+                <div style="border:1px solid #CBD5E1; border-radius:6px; background:#FFFFFF; overflow:hidden; min-width:540px;">
                     ${toolbarHtml}
-                    <div style="max-height:250px; overflow-y:auto; padding:8px; display:flex; flex-direction:column; gap:5px;">
-                        ${rowsHtml}
+                    <div style="max-height:260px; overflow:auto;">
+                        <table class="excel-grid-table" style="font-size:11px;">
+                            <thead>
+                                <tr>
+                                    <th style="width:30px;">&#10003;</th>
+                                    <th style="width:30px;">No</th>
+                                    <th style="text-align:left;">Item Quotation / T&amp;C</th>
+                                    <th style="width:92px;">Category</th>
+                                    <th style="width:95px;">Unit Price</th>
+                                    <th style="width:92px;">Min / Qty</th>
+                                    <th style="width:32px;"></th>
+                                </tr>
+                            </thead>
+                            <tbody>${rowsHtml}</tbody>
+                        </table>
                     </div>
                 </div>
             `;
@@ -5172,13 +5239,11 @@
             const file = input.files[0];
             const uploadToken = Date.now() + Math.random();
             const entry = projectLogicMaster[pCode] || (projectLogicMaster[pCode] = { fileName: '', fileUrl: '', uraian: '', validation: '', backendSyncedAt: '', rules: [] });
-            // Reset state lama sebelum membaca file baru agar tidak bercampur dengan upload sebelumnya
             entry.uploadToken = uploadToken;
             entry._lastFile = file;
             entry.fileName = file.name;
             entry.fileUrl = '';
-            entry.uraian = `⏳ Memuat file "${file.name}"...`;
-            entry.rules = [];
+            entry.uraian = '';
             entry.validation = '';
             entry.backendSyncedAt = '';
             renderLogicMasterTable();
@@ -5189,37 +5254,34 @@
                     if (entry.uploadToken !== uploadToken) return;
                     entry.fileUrl = ev.target.result;
                     renderLogicMasterTable();
-                    runLogicOcrForProject(pCode, ev.target.result, file.type, file.name, uploadToken);
                 };
                 reader.readAsDataURL(file);
-            } else {
-                runLogicOcrForProject(pCode, file, file.type, file.name, uploadToken);
             }
+            showToast(`Gambar "${file.name}" di-upload sebagai acuan [${pCode}]. Gunakan "Pakai Template WABA" atau "+ Item" untuk mengisi tabel.`);
             input.value = '';
         }
 
         function validateProjectLogic(pCode, decision) {
             const entry = projectLogicMaster[pCode];
             if (!entry) return;
-            if (decision === 'YES' && !entry.uraian.trim()) {
-                showToast('Upload Quotation atau isi Uraian Logic terlebih dahulu sebelum klik YES');
+            if (decision === 'YES' && (!entry.rules || !entry.rules.length)) {
+                showToast('Isi tabel aturan Quotation terlebih dahulu (klik "Pakai Template WABA" atau "+ Item") sebelum klik YES');
                 return;
             }
             entry.validation = decision;
             if (decision === 'YES') {
-                syncLogicChecklistFromUraian(pCode);
                 const selectedRules = (entry.rules || []).filter(r => r.selected !== false);
                 if (!selectedRules.length) {
                     entry.validation = '';
-                    showToast('Pilih minimal 1 item logic pada checklist sebelum klik YES!');
+                    showToast('Pilih minimal 1 baris pada tabel sebelum klik YES!');
                     renderLogicMasterTable();
                     return;
                 }
                 const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
                 entry.backendSyncedAt = `Synced @ ${nowStr}`;
                 entry.syncedRuleCount = selectedRules.length;
-                const itemOnlyRules = selectedRules.filter(r => !r.isTerm);
-                entry.activeTerms = selectedRules.filter(r => r.isTerm).map(r => r.item);
+                const itemOnlyRules = selectedRules.filter(r => !r.isTerm && r.category !== 't&c');
+                entry.activeTerms = selectedRules.filter(r => r.isTerm || r.category === 't&c').map(r => r.item);
                 const activeProject = PROJECTS[state.projectIndex];
                 if (activeProject && activeProject.code === pCode && itemOnlyRules.length) {
                     if (!entry.prevWabaRows) entry.prevWabaRows = wabaQuoteRows.map(r => ({ ...r }));
@@ -5231,7 +5293,7 @@
                 showToast(`Validasi YES: ${selectedRules.length} poin logic & T&C [${pCode}] langsung di-push ke Backend & Input Data!`);
             } else {
                 entry.backendSyncedAt = 'Hold (Rejected)';
-                showToast(`Validasi NO: Logic [${pCode}] ditahan, silakan revisi Uraian Logic.`);
+                showToast(`Validasi NO: Logic [${pCode}] ditahan, silakan revisi tabel aturan.`);
             }
             renderLogicMasterTable();
         }
