@@ -2024,6 +2024,10 @@
                         <i class="bi bi-person-vcard"></i>
                         <span>Correspondence Data Master</span>
                     </button>
+                    <button type="button" class="lib-side-btn" id="libSideBtnServiceType" onclick="switchLibSubMenu('serviceType')">
+                        <i class="bi bi-layers"></i>
+                        <span>Type of Service (BAK)</span>
+                    </button>
                     <button type="button" class="lib-side-btn" id="libSideBtnSupport" onclick="switchLibSubMenu('support')">
                         <i class="bi bi-paperclip"></i>
                         <span>Additional Support File Master</span>
@@ -2157,6 +2161,60 @@
                                         </tr>
                                     </thead>
                                     <tbody id="libraryTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sub-Menu 1B: Type of Service (BAK) Master -->
+                    <div id="libSubPanelServiceType" style="display: none;">
+                        <div class="bak-card">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                                <div>
+                                    <span class="bak-micro-label">MASTER DAFTAR NAMA FILE BAK · PER PROJECT</span>
+                                    <h5 class="fw-bold mb-1 text-dark">Type of Service (BAK)</h5>
+                                    <p class="text-muted mb-0" style="font-size: 12px;">Input daftar nama <strong>Type of Service / File BAK</strong> per Project. Nama ini otomatis menjadi pilihan di <strong>Additional Support File Master</strong>, <strong>Input Data</strong>, <strong>Revenue</strong>, dan menjadi <strong>Nama File BAK</strong> saat di-generate.</p>
+                                </div>
+                                <div class="d-flex align-items-end gap-2 flex-wrap">
+                                    <div>
+                                        <label class="bak-micro-label">FILTER / TAMBAH KE PROJECT</label>
+                                        <select class="ctrl-select" id="svcMasterProjectSelect" onchange="renderServiceTypeMasterTable()" style="min-width: 250px;">
+                                            <option value="__ALL__" selected>Semua Project</option>
+                                            <option value="031102">[031102] Panasonic — Inhealth Tower</option>
+                                            <option value="039301">[039301] Tiket.com — Customer Care</option>
+                                            <option value="033106">[033106] Daikin Aircon Indonesia</option>
+                                            <option value="022988">[022988] Akulaku AFI (Labour Supply)</option>
+                                        </select>
+                                    </div>
+                                    <button type="button" class="btn-generate-bak" style="height: 34px; font-size: 12px;" onclick="addServiceFromMaster()">
+                                        <i class="bi bi-plus-lg"></i> Tambah Type of Service
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lines-card">
+                            <div class="lines-card-header">
+                                <div class="lines-title-group">
+                                    <span class="dot-green"></span>
+                                    <span class="lines-title">Daftar Type of Service (Nama File BAK)</span>
+                                    <span class="lines-divider">|</span>
+                                    <span class="badge-items" id="svcMasterCountBadge">0 file BAK</span>
+                                </div>
+                                <span class="badge-currency">MASTER NAMA FILE BAK</span>
+                            </div>
+                            <div class="lines-table-wrap">
+                                <table class="excel-grid-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 50px;">No</th>
+                                            <th style="width: 240px; text-align: left;">Project</th>
+                                            <th style="text-align: left;">Nama Type of Service (Menjadi Nama File BAK)</th>
+                                            <th style="width: 170px;">Support File Aktif</th>
+                                            <th style="width: 170px;">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="svcMasterTableBody"></tbody>
                                 </table>
                             </div>
                         </div>
@@ -4374,16 +4432,107 @@
 
         function switchLibSubMenu(sub) {
             document.getElementById('libSideBtnCorespondent').classList.toggle('active', sub === 'corespondent');
+            document.getElementById('libSideBtnServiceType').classList.toggle('active', sub === 'serviceType');
             document.getElementById('libSideBtnSupport').classList.toggle('active', sub === 'support');
             document.getElementById('libSideBtnLogic').classList.toggle('active', sub === 'logic');
             document.getElementById('libSubPanelCorespondent').style.display = sub === 'corespondent' ? 'block' : 'none';
+            document.getElementById('libSubPanelServiceType').style.display = sub === 'serviceType' ? 'block' : 'none';
             document.getElementById('libSubPanelSupport').style.display = sub === 'support' ? 'block' : 'none';
             document.getElementById('libSubPanelLogic').style.display = sub === 'logic' ? 'block' : 'none';
+            if (sub === 'serviceType') renderServiceTypeMasterTable();
             if (sub === 'support') renderSupportMasterTable();
             if (sub === 'logic') {
                 renderLogicMasterTable();
                 renderOtLogicMasterTable();
             }
+        }
+
+        function renderServiceTypeMasterTable() {
+            const tbody = document.getElementById('svcMasterTableBody');
+            const filterSel = document.getElementById('svcMasterProjectSelect');
+            if (!tbody) return;
+            const filterCode = filterSel ? filterSel.value : '__ALL__';
+            const rowsHtml = [];
+            let no = 1;
+            PROJECTS.forEach(p => {
+                if (filterCode !== '__ALL__' && p.code !== filterCode) return;
+                const svcs = getProjectServices(p.code);
+                svcs.forEach(s => {
+                    rowsHtml.push(`
+                        <tr>
+                            <td class="excel-rownum">${no++}</td>
+                            <td class="px-2">
+                                <div class="fw-bold text-dark" style="font-size:12px;">[${p.code}]</div>
+                                <div class="text-muted" style="font-size:11px;">${p.name}</div>
+                            </td>
+                            <td>
+                                <input type="text" class="excel-cell-input fw-semibold" style="min-width:280px;" value="${String(s.name || '').replace(/"/g, '&quot;')}" placeholder="Ketik nama Type of Service / File BAK..." oninput="renameServiceFromMaster('${p.code}', '${s.id}', this.value)">
+                            </td>
+                            <td class="text-center">
+                                <span class="badge-items">${(s.supportFiles || []).length} support file</span>
+                            </td>
+                            <td class="text-center">
+                                <div class="d-flex gap-1 justify-content-center">
+                                    <button type="button" class="btn btn-sm btn-outline-success" style="font-size:10.5px; padding:2px 8px;" onclick="jumpToSupportChecklist('${p.code}', '${s.id}')" title="Atur Support File untuk BAK ini">
+                                        <i class="bi bi-check2-square me-1"></i>Support
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" style="font-size:10.5px; padding:2px 7px;" onclick="deleteServiceFromMaster('${p.code}', '${s.id}')" title="Hapus Type of Service">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `);
+                });
+            });
+            tbody.innerHTML = rowsHtml.join('');
+            const cntEl = document.getElementById('svcMasterCountBadge');
+            if (cntEl) cntEl.textContent = `${no - 1} file BAK`;
+        }
+
+        function addServiceFromMaster() {
+            const filterSel = document.getElementById('svcMasterProjectSelect');
+            const pCode = (filterSel && filterSel.value !== '__ALL__') ? filterSel.value : PROJECTS[state.projectIndex].code;
+            const svcs = getProjectServices(pCode);
+            const nextNo = svcs.length + 1;
+            const newId = 'svc-' + Date.now();
+            svcs.push({ id: newId, name: `Type of Service ${nextNo} (BAK ${nextNo})`, supportFiles: ['Database HC'] });
+            if (PROJECTS[state.projectIndex].code === pCode) renderServiceSelectors();
+            renderServiceTypeMasterTable();
+            showToast(`Type of Service baru ditambahkan ke [${pCode}]!`);
+        }
+
+        function renameServiceFromMaster(pCode, svcId, newName) {
+            const svcs = getProjectServices(pCode);
+            const svc = svcs.find(s => s.id === svcId);
+            if (!svc) return;
+            svc.name = newName;
+            if (PROJECTS[state.projectIndex].code === pCode) renderServiceSelectors();
+        }
+
+        function deleteServiceFromMaster(pCode, svcId) {
+            const svcs = getProjectServices(pCode);
+            if (svcs.length <= 1) {
+                showToast('Minimal harus ada 1 Type of Service / File BAK per Project');
+                return;
+            }
+            const idx = svcs.findIndex(s => s.id === svcId);
+            if (idx >= 0) svcs.splice(idx, 1);
+            if (PROJECTS[state.projectIndex].code === pCode) {
+                activeServiceId = svcs[0].id;
+                revenueServiceFilter = svcs[0].id;
+                renderInputSubTabBar();
+                if (typeof renderLinesTable === 'function') renderLinesTable();
+            }
+            renderServiceTypeMasterTable();
+            showToast('Type of Service berhasil dihapus');
+        }
+
+        function jumpToSupportChecklist(pCode, svcId) {
+            const supSel = document.getElementById('supProjectSelect');
+            if (supSel) supSel.value = pCode;
+            supSelectedServiceId = svcId;
+            switchLibSubMenu('support');
         }
 
         function switchLogicFileTab(tab) {
@@ -5246,10 +5395,12 @@
             document.getElementById('inGeneratedLatestLabel').textContent = p.generatedLabel;
             document.getElementById('inHistoryCountNum').textContent = p.historyCount;
 
+            const activeSvc = getActiveServiceObj(p.code);
+            const svcLabel = revenueServiceFilter === '__ALL__' ? `${p.name} (All Services)` : (activeSvc?.name || p.name);
             state.library.unshift({
                 bakNo: bakNo,
                 code: p.code,
-                project: p.name,
+                project: `${p.name} — ${svcLabel}`,
                 period: `${state.month} ${state.year}`,
                 year: state.year,
                 amount: totalAmt,
