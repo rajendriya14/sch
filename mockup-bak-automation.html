@@ -6866,84 +6866,203 @@
             new bootstrap.Modal(document.getElementById('historyModal')).show();
         }
 
+        function fmtIdrBak(num) {
+            const val = Number(num) || 0;
+            return val.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
         function openPreviewModal(bakNoOverride) {
             const p = PROJECTS[state.projectIndex];
-            const subtotal = state.lines.reduce((acc, r) => acc + (r.unitPrice * r.qty), 0);
-            const ppnRate = Number(state.meta.ppnPercent || 11) / 100;
-            const ppnAmt = subtotal * ppnRate;
+            const lines = (typeof buildIntegratedRevenueLines === 'function' ? buildIntegratedRevenueLines() : state.lines) || [];
+            const activeLines = lines.filter(r => {
+                const act = r.actualOverride !== undefined ? r.actualOverride : ((Number(r.unitPrice) || 0) * (Number(r.qty) || 0));
+                return (Number(r.qty) || 0) > 0 || (Number(r.unitPrice) || 0) > 0 || act > 0;
+            });
+
+            const subtotal = activeLines.reduce((acc, r) => {
+                const act = r.actualOverride !== undefined ? r.actualOverride : ((Number(r.unitPrice) || 0) * (Number(r.qty) || 0));
+                return acc + act;
+            }, 0);
+            const ppnPct = Number(state.meta.ppnPercent || 11);
+            const ppnAmt = Math.round(subtotal * (ppnPct / 100));
             const grandTotal = subtotal + ppnAmt;
-            const docNo = bakNoOverride || `BAK/TCI/${p.code}/${state.year}/12-DRAFT`;
+
+            const now = new Date();
+            const monthsEn = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            const dateStr = `${now.getDate()} ${monthsEn[now.getMonth()]} ${now.getFullYear()}`;
+            const docNo = bakNoOverride || 'PREVIEW';
+            const currCode = p.currency || 'IDR';
+            const currPrefix = currCode === 'IDR' ? 'Rp ' : `${currCode} `;
+
+            // Group rows by category preserving order
+            const categories = [];
+            const catMap = {};
+            activeLines.forEach(r => {
+                const cat = r.category || 'General';
+                if (!catMap[cat]) {
+                    catMap[cat] = [];
+                    categories.push(cat);
+                }
+                catMap[cat].push(r);
+            });
+
+            const tableBodyHtml = categories.length === 0
+                ? `<tr><td colspan="6" style="padding:14px 8px; text-align:center; color:#64748B;">Belum ada item revenue dengan nominal/qty &gt; 0.</td></tr>`
+                : categories.map(cat => {
+                    const catHeader = `
+                        <tr style="background:#5B9BD5; color:#FFFFFF; font-weight:700;">
+                            <td colspan="6" style="padding:4px 8px; border-top:1px solid #888; border-bottom:1px solid #888;">${cat}</td>
+                        </tr>`;
+                    const itemRows = catMap[cat].map((r, idx) => {
+                        const act = r.actualOverride !== undefined ? r.actualOverride : ((Number(r.unitPrice) || 0) * (Number(r.qty) || 0));
+                        const bg = idx % 2 === 1 ? '#F9FAFB' : '#FFFFFF';
+                        return `
+                            <tr style="background:${bg};">
+                                <td style="padding:4px 8px; border-bottom:1px solid #E5E7EB;">${r.item}</td>
+                                <td style="padding:4px 8px; text-align:right; border-bottom:1px solid #E5E7EB; white-space:nowrap;">${fmtIdrBak(r.unitPrice)}</td>
+                                <td style="padding:4px 8px; text-align:right; border-bottom:1px solid #E5E7EB; white-space:nowrap;">${r.qty}</td>
+                                <td style="padding:4px 8px; border-bottom:1px solid #E5E7EB; white-space:nowrap;">${r.unit || 'UNIT'}</td>
+                                <td style="padding:4px 8px; text-align:right; border-bottom:1px solid #E5E7EB; white-space:nowrap;">${fmtIdrBak(act)}</td>
+                                <td style="padding:4px 8px; border-bottom:1px solid #E5E7EB;">${r.notes || ''}</td>
+                            </tr>`;
+                    }).join('');
+                    return catHeader + itemRows;
+                }).join('');
+
+            const custName = state.meta.customerLegalName || '(Customer name)';
+            const custAddr = state.meta.customerAddress ? `<div style="font-weight:400; font-size:10.5px; color:#333; margin-top:2px;">${state.meta.customerAddress}</div>` : '';
+
+            const transcosmosLogoSvg = `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 54" style="width:175px; height:45px; display:block; margin-bottom:6px;">
+                    <g transform="translate(2,4)">
+                        <ellipse cx="23" cy="23" rx="19" ry="19" fill="none" stroke="#8C9196" stroke-width="1.3"/>
+                        <ellipse cx="23" cy="23" rx="11" ry="19" fill="none" stroke="#8C9196" stroke-width="1"/>
+                        <line x1="4" y1="23" x2="42" y2="23" stroke="#8C9196" stroke-width="1"/>
+                        <path d="M6 15 Q23 18 40 15" fill="none" stroke="#8C9196" stroke-width="1"/>
+                        <path d="M6 31 Q23 28 40 31" fill="none" stroke="#8C9196" stroke-width="1"/>
+                        <path d="M2 27 C14 23, 28 15, 45 7 C31 18, 17 26, 2 31 Z" fill="#E60012"/>
+                        <polygon points="15,14 17,18 21,18 18,20 19,24 15,21 11,24 12,20 9,18 13,18" fill="#E60012"/>
+                    </g>
+                    <text x="50" y="23" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#222222" letter-spacing="-0.4">trans</text>
+                    <text x="50" y="40" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#222222" letter-spacing="-0.4">cosmos</text>
+                    <text x="51" y="50" font-family="Arial, Helvetica, sans-serif" font-size="7.5" fill="#666666">people &amp; technology</text>
+                </svg>`;
 
             document.getElementById('previewModalBody').innerHTML = `
-                <div class="bg-white p-4 rounded-3 border">
-                    <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-3">
-                        <div>
-                            <div class="fw-bold fs-5 text-dark">BERITA ACARA KERJA (BAK)</div>
-                            <div class="text-muted small">PT. Transcosmos Indonesia · No: <strong>${docNo}</strong></div>
+                <div style="background:#FFFFFF; padding:32px 36px; border:1px solid #CBD5E1; font-family: Arial, Helvetica, sans-serif; color:#111111; max-width:920px; margin:0 auto;">
+                    <!-- Top Header -->
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:20px; margin-bottom:22px;">
+                        <div style="font-size:10.5px; line-height:1.45; color:#333333;">
+                            ${transcosmosLogoSvg}
+                            <div>Inhealth Tower 7th Floor</div>
+                            <div>Jalan. Prof Dr Satrio Kav E/IV/6</div>
+                            <div>Mega Kuningan, Jakarta 12950</div>
+                            <div>Phone: 021-2965-2345</div>
+                            <div>Fax: 021-5799-1385</div>
                         </div>
-                        <div class="text-end">
-                            <span class="badge bg-dark px-3 py-2">${state.month} ${state.year}</span>
-                        </div>
-                    </div>
-                    <div class="row g-3 mb-3 small">
-                        <div class="col-md-6">
-                            <div><strong>Project:</strong> [${p.code}] ${p.name}</div>
-                            <div><strong>Customer Legal Name:</strong> ${state.meta.customerLegalName || '—'}</div>
-                            <div><strong>Customer Address:</strong> ${state.meta.customerAddress || '—'}</div>
-                        </div>
-                        <div class="col-md-6">
-                            <div><strong>PO Number:</strong> ${state.meta.poNumber || '—'}</div>
-                            <div><strong>Work Description:</strong> ${state.meta.workDescription || 'Contact Center & Operations Services'}</div>
+                        <div style="text-align:left; min-width:300px; padding-top:6px;">
+                            <div style="font-size:23px; font-weight:700; color:#111111; line-height:1.2;">Berita Acara Kerja (BAK)</div>
+                            <div style="font-size:12px; color:#555555; margin-top:2px;">Proof Of Completed Work</div>
                         </div>
                     </div>
-                    <table class="lines-table border mb-3">
+
+                    <!-- Customer Box & Document Meta -->
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:24px; margin-bottom:22px;">
+                        <div style="width:48%; border:1px solid #6B7280; background:#FFFFFF;">
+                            <div style="background:#0A1F44; color:#FFFFFF; font-weight:700; font-size:11px; padding:4px 8px; letter-spacing:0.3px;">CUSTOMER</div>
+                            <div style="padding:7px 8px 10px 8px; font-size:11.5px; font-weight:700; color:#111111;">
+                                ${custName}
+                                ${custAddr}
+                            </div>
+                        </div>
+                        <div style="width:40%; font-size:11.5px; line-height:1.75; color:#111111;">
+                            <table style="width:100%; border-collapse:collapse;">
+                                <tr>
+                                    <td style="width:115px; color:#333;">Date</td>
+                                    <td style="width:12px;">:</td>
+                                    <td>${dateStr}</td>
+                                </tr>
+                                <tr>
+                                    <td style="color:#333;">No</td>
+                                    <td>:</td>
+                                    <td>${docNo}</td>
+                                </tr>
+                                <tr>
+                                    <td style="color:#333;">Currency Code</td>
+                                    <td>:</td>
+                                    <td>${currCode}</td>
+                                </tr>
+                                <tr>
+                                    <td style="color:#333;">PO No</td>
+                                    <td>:</td>
+                                    <td>${state.meta.poNumber || ''}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Main Items Table -->
+                    <table style="width:100%; border-collapse:collapse; border:1px solid #4B5563; font-size:11px; margin-bottom:16px;">
                         <thead>
-                            <tr>
-                                <th>Category</th>
-                                <th>Item</th>
-                                <th class="th-num">Unit Price</th>
-                                <th class="th-num">Qty</th>
-                                <th>Unit</th>
-                                <th class="th-num">Actual Amount</th>
+                            <tr style="background:#808080; color:#FFFFFF; font-weight:700;">
+                                <th style="padding:5px 8px; text-align:left; width:34%;">Item</th>
+                                <th style="padding:5px 8px; text-align:right; width:15%;">Unit Price</th>
+                                <th style="padding:5px 8px; text-align:right; width:8%;">Qty</th>
+                                <th style="padding:5px 8px; text-align:left; width:9%;">Unit</th>
+                                <th style="padding:5px 8px; text-align:right; width:18%;">Amount</th>
+                                <th style="padding:5px 8px; text-align:left; width:16%;">Notes</th>
                             </tr>
                         </thead>
                         <tbody>
-                            ${state.lines.filter(r => r.qty > 0 || r.unitPrice > 0).map(r => `
-                                <tr>
-                                    <td>${r.category}</td>
-                                    <td>${r.item}</td>
-                                    <td class="td-num">${fmtIdr(r.unitPrice)}</td>
-                                    <td class="td-num">${r.qty}</td>
-                                    <td>${r.unit}</td>
-                                    <td class="td-actual">${fmtIdr(r.unitPrice * r.qty)}</td>
-                                </tr>
-                            `).join('')}
+                            ${tableBodyHtml}
+                            <tr style="background:#FFFFFF;">
+                                <td colspan="4" style="padding:5px 8px; text-align:right; font-weight:700; border-top:1px solid #9CA3AF;">Subtotal</td>
+                                <td style="padding:5px 8px; text-align:right; font-weight:700; border-top:1px solid #9CA3AF; white-space:nowrap;">${currPrefix}${fmtIdrBak(subtotal)}</td>
+                                <td style="border-top:1px solid #9CA3AF;"></td>
+                            </tr>
+                            <tr style="background:#FFD43B;">
+                                <td colspan="4" style="padding:5px 8px; text-align:right; font-weight:700; border-top:1px solid #6B7280; border-bottom:1px solid #6B7280;">Grand Total All Cost</td>
+                                <td style="padding:5px 8px; text-align:right; font-weight:700; border-top:1px solid #6B7280; border-bottom:1px solid #6B7280; white-space:nowrap;">${currPrefix}${fmtIdrBak(subtotal)}</td>
+                                <td style="border-top:1px solid #6B7280; border-bottom:1px solid #6B7280;"></td>
+                            </tr>
+                            <tr style="background:#FFFFFF;">
+                                <td colspan="4" style="padding:5px 8px; text-align:right;">PPN (${ppnPct}%)</td>
+                                <td style="padding:5px 8px; text-align:right; white-space:nowrap;">${currPrefix}${fmtIdrBak(ppnAmt)}</td>
+                                <td></td>
+                            </tr>
+                            <tr style="background:#D9D9D9;">
+                                <td colspan="4" style="padding:5px 8px; text-align:right; font-weight:700; border-top:1px solid #4B5563; border-bottom:1px solid #4B5563;">Total Amount All Cost</td>
+                                <td style="padding:5px 8px; text-align:right; font-weight:700; border-top:1px solid #4B5563; border-bottom:1px solid #4B5563; white-space:nowrap;">${currPrefix}${fmtIdrBak(grandTotal)}</td>
+                                <td style="border-top:1px solid #4B5563; border-bottom:1px solid #4B5563;"></td>
+                            </tr>
                         </tbody>
-                        <tfoot>
-                            <tr>
-                                <td colspan="5" class="text-end">Subtotal (Excl. PPN)</td>
-                                <td class="td-actual">Rp ${fmtIdr(subtotal)}</td>
-                            </tr>
-                            <tr>
-                                <td colspan="5" class="text-end">PPN (${state.meta.ppnPercent || 11}%)</td>
-                                <td class="td-num">Rp ${fmtIdr(ppnAmt)}</td>
-                            </tr>
-                            <tr>
-                                <td colspan="5" class="text-end">GRAND TOTAL</td>
-                                <td class="td-actual text-dark">Rp ${fmtIdr(grandTotal)}</td>
-                            </tr>
-                        </tfoot>
                     </table>
-                    <div class="row pt-3 small text-muted">
-                        <div class="col-6">
-                            <div class="fw-bold text-dark mb-4">CUSTOMER ACCEPTANCE</div>
-                            <div>Name: ${state.meta.custPrintName || '___________________'}</div>
-                            <div>Title: ${state.meta.custTitle || '___________________'}</div>
+
+                    <!-- Note -->
+                    <div style="font-size:11px; line-height:1.45; color:#111111; margin-bottom:52px;">
+                        <div>Note:</div>
+                        <div>This BAK will be used as a supporting document for TCID to issue out invoice.</div>
+                    </div>
+
+                    <!-- Signatures -->
+                    <div style="display:flex; justify-content:space-between; gap:40px; font-size:11px; color:#111111;">
+                        <div style="width:45%;">
+                            <div>Customer Acceptance (sign below):</div>
+                            <div style="font-weight:700; margin-top:2px;">${custName}</div>
+                            <div style="height:64px;"></div>
+                            <div style="border-top:1px solid #9CA3AF; padding-top:4px; width:92%;">
+                                <div style="font-weight:700;">${state.meta.custPrintName || ''}</div>
+                                ${state.meta.custTitle ? `<div style="color:#4B5563;">${state.meta.custTitle}</div>` : ''}
+                            </div>
                         </div>
-                        <div class="col-6">
-                            <div class="fw-bold text-dark mb-4">SUBMITTED BY (PT. TRANSCOSMOS INDONESIA)</div>
-                            <div>Name: ${state.meta.subPrintName || 'Ivan Rajendriya Ahmad'}</div>
-                            <div>Title: ${state.meta.subTitle || 'Operations / Admin'}</div>
+                        <div style="width:45%;">
+                            <div>Submitted By:</div>
+                            <div style="font-weight:700; margin-top:2px;">PT. Transcosmos Indonesia</div>
+                            <div style="height:64px;"></div>
+                            <div style="border-top:1px solid #9CA3AF; padding-top:4px; width:92%;">
+                                <div style="font-weight:700;">${state.meta.subPrintName || ''}</div>
+                                ${state.meta.subTitle ? `<div style="color:#4B5563;">${state.meta.subTitle}</div>` : ''}
+                            </div>
                         </div>
                     </div>
                 </div>
