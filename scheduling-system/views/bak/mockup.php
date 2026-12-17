@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -2587,10 +2587,78 @@
            STATE & MOCK DATA
         ========================================================= */
         const PROJECTS = [
-            { code: '031102', name: 'Panasonic — Inhealth Tower', currency: 'IDR', generatedLabel: 'Sep 2026 (7)', historyCount: 7 },
+            { code: '031102', name: 'Panasonic', currency: 'IDR', generatedLabel: 'Sep 2026 (7)', historyCount: 7 },
             { code: '039301', name: 'Tiket.com — Customer Care', currency: 'IDR', generatedLabel: 'Nov 2026 (4)', historyCount: 4 },
             { code: '033106', name: 'Daikin Aircon Indonesia', currency: 'IDR', generatedLabel: 'Oct 2026 (3)', historyCount: 3 },
-            { code: '022988', name: 'Akulaku AFI (Labour Supply)', currency: 'IDR', generatedLabel: 'Dec 2026 (2)', historyCount: 2 }
+            { code: '022988', name: 'Akulaku AFI (Labour Supply)', currency: 'IDR', generatedLabel: 'Dec 2026 (2)', historyCount: 2 },
+            { code: '031104', name: 'Asus', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '031105', name: 'Philips Call Center', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '031201', name: 'Danone Aqua Menyapa', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '031112', name: 'Danone Telepharma', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '031202', name: 'Danone ELN', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '031109', name: 'BTN Inbound', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '031205', name: 'DKT Intl Inbound', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '031111', name: 'Midea Outbond Survey Serv', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '031113', name: 'Hana Bank Contact Center', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '032101', name: 'Pristine8+', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '032102', name: 'CBN', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '032104', name: 'Omron', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '032301', name: 'Indofood', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '032401', name: 'Nestle Contact Center', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '032109', name: 'Trakindo', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '032103', name: 'Unicharm', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '031103', name: 'Hitachi - Inbound Service', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '031106', name: 'Hitachi - HCMI', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '031107', name: 'Hitachi - TMMI', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '033105', name: 'Contact Center P&C Sampoerna', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '033108', name: 'HM Sampoerna – P&C Adm Project', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '061101', name: 'Ajinomoto', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '035101', name: 'Halo BCA QA2', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '035104', name: 'BCA Inbound Service', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '032402', name: 'OCBC', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '032303', name: 'BAF', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '033101', name: 'Unilever Suara Konsumen', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '033104', name: 'KTB Mitsubishi Fuso', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '033107', name: 'Reckitt', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '033202', name: 'Hennge', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '033203', name: 'Lotte Mart', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '033301', name: 'ICI Paints', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '033302', name: 'Dipo Star Finance', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '033305', name: 'Midtrans Contact Center', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '033307', name: 'Dipo Star Contact Center', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '033312', name: 'Miniso – Offshore Marketplace', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '033102', name: 'MMKSI Telesurvey', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '033103', name: 'MMKSI - Inbound Call', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '033309', name: 'Trifita Inbound CC', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '034202', name: 'Tiktok GEC MOD', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '034301', name: 'Tiktok GEC PQL', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '034401', name: 'Tiktok GEC KG', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '034402', name: 'Tiktok GEC SEA', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '034602', name: 'Tiktok GEC SPG', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '034701', name: 'TikTok GEC- Seller Appeal /BNPL', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '034801', name: 'TikTok GEC- SPS', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '035401', name: 'Temu', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '036108', name: 'BTN Contact Center', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '036117', name: 'Omron Labour Supply', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '036119', name: 'OCBC IT Service desk', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '036107', name: 'Chat Services Parama', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '036109', name: 'Akulaku Tier 1&2', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '036110', name: 'Akulaku In-Out bound', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '036118', name: 'FitAja', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '036102', name: 'Traveloka Accom Acct Asst', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '036103', name: 'Traveloka Accom Prebuy', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '036105', name: 'Traveloka Korean Interpreter', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '036113', name: 'Lazada Manpower', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '036120', name: 'Tiket.com Labour Supply', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '039101', name: 'Lazada', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '039102', name: 'Lazada BizRisk', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '039201', name: 'Trip.com', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '081102', name: 'Trip.com CS', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '039202', name: 'MAP Active', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '039204', name: 'Anker CCS', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '081101', name: 'Binus', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '034501', name: '#N/A', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 },
+            { code: '034104', name: '#N/A', currency: 'IDR', generatedLabel: 'Dec 2026 (0)', historyCount: 0 }
         ];
 
         let state = {
@@ -2693,11 +2761,102 @@
             renderLinesTable();
         }
 
+        function parseCustPrintNameOptions(rawNames, rawTitles) {
+            const nameStr = String(rawNames || '').trim();
+            if (!nameStr) return [];
+            let parts = [];
+            if (nameStr.includes(';') || /\r?\n/.test(nameStr)) {
+                parts = nameStr.split(/[;\r\n]+/);
+            } else if (nameStr.includes(',')) {
+                parts = nameStr.split(',');
+            } else {
+                parts = [nameStr];
+            }
+            const cleanNames = parts
+                .map(s => s.replace(/^\s*\d+\.\s*/, '').trim())
+                .filter(Boolean);
+
+            const titleStr = String(rawTitles || '').trim();
+            let cleanTitles = [];
+            if (titleStr) {
+                let tParts = [];
+                if (titleStr.includes(';') || /\r?\n/.test(titleStr)) {
+                    tParts = titleStr.split(/[;\r\n]+/);
+                } else {
+                    tParts = [titleStr];
+                }
+                cleanTitles = tParts.map(s => s.replace(/^\s*\d+\.\s*/, '').trim()).filter(Boolean);
+            }
+
+            return cleanNames.map((n, idx) => ({
+                name: n,
+                title: titleStr ? (cleanTitles.length === cleanNames.length ? cleanTitles[idx] : (cleanTitles[0] || '')) : ''
+            }));
+        }
+
+        function syncMetaFromCorrespondence(pCode) {
+            const rec = (typeof libSavedList !== 'undefined' && Array.isArray(libSavedList))
+                ? libSavedList.find(item => String(item.projectName || '').startsWith(`[${pCode}]`))
+                : null;
+            if (!rec) {
+                state.meta = {
+                    customerLegalName: '',
+                    customerAddress: '',
+                    workDescription: '',
+                    poNumber: '',
+                    ppnPercent: '11',
+                    custPrintName: '',
+                    custTitle: '',
+                    subPrintName: '',
+                    subTitle: '',
+                    _rawCustPrintName: '',
+                    _rawCustTitle: ''
+                };
+                return;
+            }
+            const opts = parseCustPrintNameOptions(rec.custPrintName, rec.custTitle);
+            state.meta = {
+                customerLegalName: rec.customerLegalName || '',
+                customerAddress: rec.customerAddress || '',
+                workDescription: rec.workDescription || '',
+                poNumber: rec.poNumber || '',
+                ppnPercent: rec.ppnPercent || '11',
+                custPrintName: opts.length > 0 ? opts[0].name : (rec.custPrintName || ''),
+                custTitle: rec.custTitle ? (opts.length > 0 ? opts[0].title : rec.custTitle) : '',
+                subPrintName: rec.subPrintName || '',
+                subTitle: rec.subTitle || '',
+                _rawCustPrintName: rec.custPrintName || '',
+                _rawCustTitle: rec.custTitle || ''
+            };
+        }
+
+        function onRevenueCustPrintNameChange(selectedName) {
+            state.meta.custPrintName = selectedName;
+            const opts = parseCustPrintNameOptions(state.meta._rawCustPrintName, state.meta._rawCustTitle);
+            const matched = opts.find(o => o.name === selectedName);
+            if (matched) {
+                state.meta.custTitle = state.meta._rawCustTitle ? (matched.title || '') : '';
+            }
+            renderMetaFields();
+        }
+
         function renderMetaFields() {
             const containers = document.querySelectorAll('.bak-field-container');
             containers.forEach(c => {
                 const key = c.getAttribute('data-field');
                 const val = state.meta[key] || '';
+                if (key === 'custPrintName') {
+                    const opts = parseCustPrintNameOptions(state.meta._rawCustPrintName || val, state.meta._rawCustTitle || state.meta.custTitle);
+                    if (opts.length > 1) {
+                        const optionsHtml = opts.map(o => {
+                            const sel = o.name === val ? 'selected' : '';
+                            const safeVal = o.name.replace(/"/g, '&quot;');
+                            return `<option value="${safeVal}" ${sel}>${o.name}</option>`;
+                        }).join('');
+                        c.innerHTML = `<select class="bak-field-input" onchange="onRevenueCustPrintNameChange(this.value)">${optionsHtml}</select>`;
+                        return;
+                    }
+                }
                 if (state.formMode === 'view') {
                     const display = val ? val : '—';
                     c.innerHTML = `<div class="bak-field-value ${val ? '' : 'is-empty'}">${display}</div>`;
@@ -4410,40 +4569,1060 @@
 
         let libSavedList = [
             {
-                projectName: '[031102] Panasonic — Inhealth Tower',
-                customerLegalName: 'PT. Panasonic Gobel Indonesia',
-                customerAddress: 'Menara Inhealth Lt. 12, Jl. Prof. Dr. Satrio, Jakarta Selatan',
-                workDescription: 'Contact Center & Customer Care Operations',
-                poNumber: 'PO-PGI/2026/0912',
+                projectName: '[031102] Panasonic',
+                customerLegalName: 'PT. PANASONIC GOBEL INDONESIA',
+                customerAddress: 'Jl. Dewi Sartika No.14 RT.003 RW.012, Cawang, Kramat Jati, Jakarta Timur. DKI Jakarta 13630',
+                workDescription: '',
+                poNumber: '',
                 ppnPercent: '11',
-                custPrintName: 'Budi Santoso',
-                custTitle: 'Head of Customer Experience',
-                subPrintName: 'Ivan Rajendriya Ahmad',
-                subTitle: 'Operations Manager'
+                custPrintName: 'Rubiyono',
+                custTitle: 'General Manager',
+                subPrintName: 'Diana Turnip',
+                subTitle: 'Department Head'
             },
             {
-                projectName: '[039301] Tiket.com — Customer Care',
-                customerLegalName: 'PT. Global Tiket Network',
-                customerAddress: 'Jl. K.S. Tubun No. 85A, Jakarta Barat',
-                workDescription: '24/7 Omnichannel Customer Support',
-                poNumber: 'PO-TKT/2026/1104',
+                projectName: '[031104] Asus',
+                customerLegalName: 'ASUS GLOBAL PTE. LTD',
+                customerAddress: '15A Changi Business Park Central 1, 486035 Singapore',
+                workDescription: '',
+                poNumber: '',
                 ppnPercent: '11',
-                custPrintName: 'Siti Rahma',
-                custTitle: 'VP Customer Operations',
-                subPrintName: 'Ivan Rajendriya Ahmad',
-                subTitle: 'Operations Manager'
+                custPrintName: 'Jonathan Hong',
+                custTitle: '',
+                subPrintName: 'Diana Turnip',
+                subTitle: 'Department Head'
             },
             {
-                projectName: '[033106] Daikin Aircon Indonesia',
-                customerLegalName: 'PT. Daikin Airconditioning Indonesia',
-                customerAddress: 'Wisma Nusantara Lt. 19, Jl. M.H. Thamrin, Jakarta Pusat',
-                workDescription: 'Inbound Technical & Service Desk',
-                poNumber: 'PO-DKN/2026/0841',
+                projectName: '[031104] Asus',
+                customerLegalName: 'ASUS TECHNOLOGY INDONESIA JAKARTA',
+                customerAddress: 'THE KENSINGTON OFFICE TOWER, LT. 16, JL. BOULEVARD RAYA NO.1 RT. 001 RW. 002, KELAPA GADING TIMUR, KELAPA GADING, KOTA ADM. JAKARTA UTARA, DKI JAKARTA',
+                workDescription: '',
+                poNumber: '',
                 ppnPercent: '11',
-                custPrintName: 'Hendra Wijaya',
-                custTitle: 'Service Division Manager',
-                subPrintName: 'Ivan Rajendriya Ahmad',
-                subTitle: 'Operations Manager'
+                custPrintName: 'Jonathan Hong',
+                custTitle: '',
+                subPrintName: 'Diana Turnip',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[031105] Philips Call Center',
+                customerLegalName: 'PT. PHILIPS INDONESIA COMMERCIAL',
+                customerAddress: 'Gd. Cibis Nine Lt.10, Jl. TB. Simatupang No.2 RT. 001 RW.005 \nCilandak Timur, Pasar Minggu, Jakarta',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Condrojoko Wijiasto',
+                custTitle: '',
+                subPrintName: 'Diana Turnip',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[031201] Danone Aqua Menyapa',
+                customerLegalName: 'PT. TIRTA INVESTAMA',
+                customerAddress: 'Gedung RDTX Place Lt. 5-9, Jl. Prof Dr. Satrio Kav 3, Blok X-5,\nKaret Kuningan, Setiabudi, Jakarta',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Adistia Anjar Kusuma; Arrum Kartikawati; Kathy Rizfamurti; Riza Rahman',
+                custTitle: '',
+                subPrintName: 'Diana Turnip',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[031112] Danone Telepharma',
+                customerLegalName: 'PT. SARIHUSADA GENERASI MAHARDHIKA',
+                customerAddress: 'Jl. Kusumanegara 173 Kotak Pos 37, Umbulharjo, Yogyakarta, DI Yogyakarta 55002',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Perdana Andika Putra',
+                custTitle: '',
+                subPrintName: 'Diana Turnip',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[031202] Danone ELN',
+                customerLegalName: 'PT. SARIHUSADA GENERASI MAHARDHIKA',
+                customerAddress: 'Jl. Kusumanegara 173 Kotak Pos 37, Umbulharjo, Yogyakarta, DI Yogyakarta 55002',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Ary Handayani',
+                custTitle: '',
+                subPrintName: 'Diana Turnip',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[031202] Danone ELN',
+                customerLegalName: 'PT. NUTRICIA INDONESIA SEJAHTERA',
+                customerAddress: 'Jl. Raya Bogor Km 26.6, Pasar Rebo, Jakarta Timur, DKI Jakarta Raya 13710',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Ary Handayani',
+                custTitle: '',
+                subPrintName: 'Diana Turnip',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[031109] BTN Inbound',
+                customerLegalName: 'PT. BANK TABUNGAN NEGARA TBK.',
+                customerAddress: 'Menara Bank BTN Jl. Gajah Mada 1 Lantai 15, Petojo Utara, Gambir, Jakarta Pusat 10130 (Divisi CXD)',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Adee Indriana D',
+                custTitle: '',
+                subPrintName: 'Diana Turnip',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[031205] DKT Intl Inbound',
+                customerLegalName: 'YAYASAN DKT INDONESIA',
+                customerAddress: 'RDTX Place Lt.10 Jl. Prof Dr. Satrio Kav 3, Karet Kuningan, Setiabudi, Kota Adm. Jakarta Selatan',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Fety Siti Fatimah',
+                custTitle: 'Customer Experience Program \nManager',
+                subPrintName: 'Diana Turnip',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[031111] Midea Outbond Survey Serv',
+                customerLegalName: 'GD MIDEA AIR-CONDITIONING EQUIPMENT CO., LTD.',
+                customerAddress: 'GD MIDEA AIR-CONDITIONING EQUIPMENT CO. LTD, 528312, No. 22 Lingang Road, Beijiao Town, Shunde \nDistrict,Foshan City, Guangdong Province, China',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Ran',
+                custTitle: '',
+                subPrintName: 'Diana Turnip',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[031113] Hana Bank Contact Center',
+                customerLegalName: 'PT Bank KEB Hana Indonesia',
+                customerAddress: 'Gedung Mangkuluhur  City Tower 1 Lt. GF Mezzanine 2\nJl. Gatot Subroto Kav 1-3, Karet, Semanggi, Setiabudi, Jakarta Selatan',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: '1.Fransisca Fenysia\n2. Ariyo Prakoso',
+                custTitle: '1. Contact Center and Customer Care Head\n2. Personal Banking QA & Governance Head',
+                subPrintName: 'Diana Turnip',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[032101] Pristine8+',
+                customerLegalName: 'PT. SUPER WAHANA TEHNO',
+                customerAddress: 'JL. Lombok No.71 RT.004 RW.005, Gondangdia, Menteng, Jakarta Pusat, DKI Jakarta',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Mohamad Arief Rizky',
+                custTitle: '',
+                subPrintName: 'Diana Turnip',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[032102] CBN',
+                customerLegalName: 'PT. CYBERINDO ADITAMA',
+                customerAddress: 'Gd. Cyber 2 Tower Lantai 33, Jl. HR. Rasuna Said Blok X-5 No. 13, Kuningan Timur, Setiabudi, Jakarta Selatan, DKI Jakarta Raya-12950',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Stephanus Jonatan',
+                custTitle: '',
+                subPrintName: 'Diana Turnip',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[032104] Omron',
+                customerLegalName: 'PT. OMRON HEALTHCARE INDONESIA (CC)',
+                customerAddress: 'Gd. Perkantoran Bidakara 1 Lt. 22, Jl. Jend. Gatot Subroto Kav. 71-73, Menteng Dalam, Jakarta',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Tomoaki Watanabe, Fanny Himawan',
+                custTitle: '',
+                subPrintName: 'Diana Turnip',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[032301] Indofood',
+                customerLegalName: 'PT. INDOFOOD CBP SUKSES MAKMUR TBK.',
+                customerAddress: 'Sudirman Plaza Indofood Tower Lantai 23\nJl. Jend. Sudirman Kav. 76-78, Setiabudi\nJakarta Selatan 12910',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Fierman Authar, Serimawarnita Sitepu, Etyk Sri Hartuti, Bangun Widiyanto, Sri Pur R Pratiwi',
+                custTitle: '',
+                subPrintName: 'Diana Turnip',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[032301] Indofood',
+                customerLegalName: 'PT INDOLAKTO',
+                customerAddress: 'Jl. Raya Bogor KM 26,6, Pekayon, Pasar Rebo, Kota ADM Jakarta Timur, DKI Jakarta, 13710',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: '1. Vicky Leandres\n2. Putri Utami',
+                custTitle: '1. Marketing Service Manager \n2. Trade Marketing Manager Food',
+                subPrintName: 'Diana Turnip',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[032301] Indofood',
+                customerLegalName: 'PT. OJI INDO MAKMUR PERKASA',
+                customerAddress: 'Gd. Sudirman Plaza - Indofood Tower Lt. 9, Jl. Jend. Sudirman Kav. 76-78, Setiabudi, Setiabudi, Jakarta  Selatan',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Sylvia Kuntjoro',
+                custTitle: '',
+                subPrintName: 'Diana Turnip',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[032301] Indofood',
+                customerLegalName: 'PT INDOFOOD FORTUNA MAKMUR',
+                customerAddress: 'Gedung Sudirman Plaza - Indofood Tower Lt. 23, Jl. Jendral Sudirman Kav 76-78, Setiabudi, Jakarta Selatan, DKI Jakarta, 12910',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Christopher A. Tiono',
+                custTitle: '',
+                subPrintName: 'Diana Turnip',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[032301] Indofood',
+                customerLegalName: 'PT ANUGERAH INDOFOOD BAROKAH MAKMUR',
+                customerAddress: 'Gedung Chase Plaza Lt 11 Jl. Jend Sudirman Kav. 21, Karet, Setiabudi, Kota Adm. Jakarta Selatan, DKI Jakarta',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Edwin Sumitra',
+                custTitle: '',
+                subPrintName: 'Diana Turnip',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[032301] Indofood',
+                customerLegalName: 'PT NUGRAHA INDAH CITARASA INDONESIA',
+                customerAddress: 'Gedung Ariobimo Sentral - HR Rasuna Said Kav 5 Blok X-2, Kuningan Timur, Setiabudi, Jakarta Selatan',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Devi Asman',
+                custTitle: '',
+                subPrintName: 'Diana Turnip',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[032301] Indofood',
+                customerLegalName: 'PT INDOFOOD SUKSES MAKMUR TBK',
+                customerAddress: 'Gedung Indofood Tower Lt. 27 - Sudirman Plaza Kav 76-78, Kel Stiabudi, Kec Setiabudi, Kota Adm Jakarta Selatan, DKI Jakarta 12910',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Andriana',
+                custTitle: '',
+                subPrintName: 'Diana Turnip',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[032401] Nestle Contact Center',
+                customerLegalName: 'PT. NESTLE INDONESIA',
+                customerAddress: 'Wisma Nestle 6th Floor, Arkadia Office Park Tower C, \nJl. TB Simatupang Kav. 88, Pasar Minggu, Jakarta Selatan',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Gemmala Sofia',
+                custTitle: '',
+                subPrintName: 'Diana Turnip',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[032109] Trakindo',
+                customerLegalName: 'PT. TRAKINDO UTAMA',
+                customerAddress: 'Gedung TMT 1,  11-17 Floor, Jl. Cilandak  KKO No.1, Jakarta',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Moch. Hadianto, Tari Rusbianti',
+                custTitle: '',
+                subPrintName: 'Diana Turnip',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[032109] Trakindo',
+                customerLegalName: 'PT. TRI SWARDANA UTAMA',
+                customerAddress: 'Gedung TMT 1 Lt. 1 Jl. Cilandak KKO 1, Cilandak Timur, Pasar Minggu, Jakarta Selatan, Jakarta 12560',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Dimas D Putra',
+                custTitle: 'Sr. Supervisor Marketing',
+                subPrintName: 'Diana Turnip',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[032103] Unicharm',
+                customerLegalName: 'PT. UNI-CHARM INDONESIA TBK.',
+                customerAddress: 'Gedung Sinarmas MSIG Tower Lt. 42, Jl. Jenderal Sudirman Kav. 21 RT. 12 RW. 01. Jakarta',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Emelda Surijono',
+                custTitle: '',
+                subPrintName: 'Diana Turnip',
+                subTitle: 'Departement Head'
+            },
+            {
+                projectName: '[031103] Hitachi - Inbound Service',
+                customerLegalName: 'TRANSCOSMOS MALAYSIA SDN. BHD.',
+                customerAddress: 'Level 20 Menara Shell No. 211, Jalan Tun Sambanthan  50470 Kuala Lumpur, Malaysia',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Fukushima Takahiro',
+                custTitle: '',
+                subPrintName: 'Kazuya Shibamoto',
+                subTitle: ''
+            },
+            {
+                projectName: '[031106] Hitachi - HCMI',
+                customerLegalName: 'HITACHI CONSTRUCTION MACHINERY INDONESIA',
+                customerAddress: 'Jl. Raya Cibitung KM 48,8 Kalijaya, Kalijaya, Cikarang Barat Kab. Bekasi Jawa Barat 17849',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Ehara Fumiya',
+                custTitle: '',
+                subPrintName: 'Kazuya Shibamoto',
+                subTitle: ''
+            },
+            {
+                projectName: '[031107] Hitachi - TMMI',
+                customerLegalName: 'PT TOYOTA MOTOR MANUFACTURING INDONESIA',
+                customerAddress: 'Jl. Laks. Yos Sudarso, Sunter ll, Jakarta 14330, Indonesia',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Dudi Ahmad Husen',
+                custTitle: '',
+                subPrintName: 'Kazuya Shibamoto',
+                subTitle: ''
+            },
+            {
+                projectName: '[033105] Contact Center P&C Sampoerna',
+                customerLegalName: 'PT. HANJAYA MANDALA SAMPOERNA TBK',
+                customerAddress: 'Jl. Rungkut Industri Raya No.18, Gunung Anyar, Gunung Anyar, Surabaya',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Livia Vionita',
+                custTitle: '',
+                subPrintName: 'Kazuya Shibamoto',
+                subTitle: 'Division Head'
+            },
+            {
+                projectName: '[033108] HM Sampoerna – P&C Adm Project',
+                customerLegalName: 'PT. HANJAYA MANDALA SAMPOERNA TBK',
+                customerAddress: 'Jl. Rungkut Industri Raya No.18, Gunung Anyar, Gunung Anyar, Surabaya',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Shandy Alicia Gunawan',
+                custTitle: '',
+                subPrintName: 'Kazuya Shibamoto',
+                subTitle: 'Division Head'
+            },
+            {
+                projectName: '[061101] Ajinomoto',
+                customerLegalName: 'PT. AJINOMOTO INDONESIA',
+                customerAddress: 'Jl. Laksda. Yos Sudarso No.77-78, RT.03/RW.11, Sunter Jaya, Kec. Tanjung Priok, Jakarta Utara',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: '1. Fitri Lestari  \n2. Arya Setiadi\n3. Waldi Darma\n4. Nita Dewi',
+                custTitle: '',
+                subPrintName: 'Kazuya Shibamoto',
+                subTitle: 'Division Head'
+            },
+            {
+                projectName: '[035101] Halo BCA QA2',
+                customerLegalName: 'PT. BANK CENTRAL ASIA TBK.',
+                customerAddress: 'Menara BCA, Grand Indonesia, Jl. MH Thamrin No. 01, Menteng, Menteng, Jakarta Pusat',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Fery Ferdiansyah',
+                custTitle: 'Vice President',
+                subPrintName: 'Lukianto Dwi Wibowo',
+                subTitle: 'Departement Head'
+            },
+            {
+                projectName: '[035104] BCA Inbound Service',
+                customerLegalName: 'PT. BANK CENTRAL ASIA TBK.',
+                customerAddress: 'Menara BCA, Grand Indonesia, Jl. MH Thamrin No. 01, Menteng, Menteng, Jakarta Pusat',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Fery Ferdiansyah',
+                custTitle: 'Vice President',
+                subPrintName: 'Lukianto Dwi Wibowo',
+                subTitle: 'Departement Head'
+            },
+            {
+                projectName: '[032402] OCBC',
+                customerLegalName: 'PT Bank OCBC NISP',
+                customerAddress: 'Jl. Prof Dr. Satrio, 25, Karet Kuningan, Setiabudi, Jakarta Selatan',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'I Wayan Witarna',
+                custTitle: '',
+                subPrintName: 'Aan Darmawan',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[032303] BAF',
+                customerLegalName: 'PT. BUSSAN AUTO FINANCE',
+                customerAddress: 'Jl. Raya Tanjung Barat No. 121 RT. 014 RW. 004 Tanjung Barat Jagakarsa Jakarta Selatan DKI Jakarta 12530',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Tetty Manurung',
+                custTitle: '',
+                subPrintName: 'Aan Darmawan',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[033101] Unilever Suara Konsumen',
+                customerLegalName: 'PT. UNILEVER INDONESIA TBK',
+                customerAddress: 'Grha Unilever, JL. BSD Boulevard Barat Green Office Park Kavling 3 BSD City, Tangerang 15345',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: '1. Widya Sari Amalia\n2. Sinta Ramani',
+                custTitle: '',
+                subPrintName: 'Aan Darmawan',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[033104] KTB Mitsubishi Fuso',
+                customerLegalName: 'PT. KRAMA YUDHA TIGA BERLIAN MOTORS',
+                customerAddress: 'Jl. Jendral Ahmad Yani, Pulomas Kayu Putih - Pulo Gadung - Jakarta',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Puja Hatigoran',
+                custTitle: '',
+                subPrintName: 'Aan Darmawan',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[033106] Daikin',
+                customerLegalName: 'PT. DAIKIN AIRCONDITIONING INDONESIA',
+                customerAddress: 'Gedung Menara Astra Lt.7&8 Jl. Jend. Sudirman Kav 5-6 Karet Tengsin Tanah Abang, Jakarta Pusat',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: '1. Mahdodiansyah, \n2. Rinaldi Dorasman Gultom',
+                custTitle: '1. Mahdodiansyah - \nService Planning Manager',
+                subPrintName: 'Aan Darmawan',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[033107] Reckitt',
+                customerLegalName: 'PT. MEAD JOHNSON INDONESIA',
+                customerAddress: 'Gedung Treasury Tower, District 8, Lt 58, SCBD Lot 28, Jl. Jend Sudirman Kav. 52-53',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Ria Herlina',
+                custTitle: 'CRM Manager',
+                subPrintName: 'Aan Darmawan',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[033202] Hennge',
+                customerLegalName: 'HENNGE K.K',
+                customerAddress: 'Daiwa Shibuya Square 16-28, Nanpeidaicho, Shibuya-ku, Tokyo, 1500-0036, Japan',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Yuricia Vebrina',
+                custTitle: '',
+                subPrintName: 'Aan Darmawan',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[033203] Lotte Mart',
+                customerLegalName: 'PT. LOTTE MART INDONESIA',
+                customerAddress: 'Jl. Lingkar Luar Selatan Kav. 5-6, Kel. Susukan, Kec. Ciracas, Jakarta Timur 13750',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Tahsya Salsa Aliana',
+                custTitle: 'Assistant Manager',
+                subPrintName: 'Aan Darmawan',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[033203] Lotte Mart',
+                customerLegalName: 'PT. LOTTE SHOPPING INDONESIA',
+                customerAddress: 'Jl. Lingkar Luar Selatan Kav. 5-6, Kel. Susukan, Kec. Ciracas, Jakarta Timur 13750',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Tahsya Salsa Aliana',
+                custTitle: 'Assistant Manager',
+                subPrintName: 'Aan Darmawan',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[033301] ICI Paints',
+                customerLegalName: 'PT. ICI PAINTS INDONESIA',
+                customerAddress: 'Titan Center Lt.9 dan Lt.11, Boulevard Bintaro Jaya B.7/B.1 No.05, Bintaro Jaya Sektor 7 Tangerang',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Febriola Anastassia S',
+                custTitle: '',
+                subPrintName: 'Aan Darmawan',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[033302] Dipo Star Finance',
+                customerLegalName: 'PT. DIPO STAR FINANCE',
+                customerAddress: 'Gedung Sentral Senayan II, Lantai 3, Jalan Asia Afrika No. 8, Tanah Abang, Jakarta, Indonesia',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Amba Kris Risamapta Gati',
+                custTitle: 'Head of Customer Communication & Factoring Dept',
+                subPrintName: 'Aan Darmawan',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[033305] Midtrans Contact Center',
+                customerLegalName: 'PT. MIDTRANS',
+                customerAddress: 'Pasaraya Blok M, Gedung B, Lantai 4, Jl. Iskandarsyah II No. 2, Melawai, Kebayoran Baru, Jakarta',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Karlin Christina',
+                custTitle: '',
+                subPrintName: 'Aan Darmawan',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[033307] Dipo Star Contact Center',
+                customerLegalName: 'PT. DIPO STAR FINANCE',
+                customerAddress: 'Gedung Sentral Senayan II, Lantai 3, Jalan Asia Afrika No. 8, Tanah Abang, Jakarta, Indonesia',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Ryantho',
+                custTitle: 'OPL Operation Department Head',
+                subPrintName: 'Aan Darmawan',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[033312] Miniso – Offshore Marketplace',
+                customerLegalName: 'PT. MINISO INTERNASIONAL COMPANI',
+                customerAddress: 'Gedung Puri Arta Prima Lantai 2, Jl. Lingkar Luar Barat Kav 35-36 Rawa Buaya Cengkareng',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Lucas Jin',
+                custTitle: '',
+                subPrintName: 'Aan Darmawan',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[033102] MMKSI Telesurvey',
+                customerLegalName: 'PT. MITSUBISHI MOTORS KRAMA YUDHA SALES INDONESIA',
+                customerAddress: 'Jl. Jend. A. Yani, Pulomas Kayu Putih - Pulo Gadung - Jakarta',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: '1. Sahbana\n2. Gabrianto Fajar Sanjaya\n3. Jaka Saputra',
+                custTitle: '',
+                subPrintName: 'Herlina Yunaidi',
+                subTitle: 'GM of Digital Marketing Division'
+            },
+            {
+                projectName: '[033103] MMKSI - Inbound Call',
+                customerLegalName: 'PT. MITSUBISHI MOTORS KRAMA YUDHA SALES INDONESIA',
+                customerAddress: 'Jl. Jend. A. Yani, Pulomas Kayu Putih - Pulo Gadung - Jakarta',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Sahbana',
+                custTitle: '',
+                subPrintName: 'Herlina Yunaidi',
+                subTitle: 'GM of Digital Marketing Division'
+            },
+            {
+                projectName: '[033309] Trifita Inbound CC',
+                customerLegalName: 'PT. TRIFITA DETO MUARA BADAK',
+                customerAddress: 'Jalan Raya Poros Muara Badak RT.010 Muara Badak Ulu, Muara Badak, Kab. Kutai Kertanegara, Kalimantan Timur',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Pramudya Pratama Wardoyo',
+                custTitle: '',
+                subPrintName: 'Aan Darmawan',
+                subTitle: 'Departement Head'
+            },
+            {
+                projectName: '[034202] Tiktok GEC MOD',
+                customerLegalName: 'PT. TOKOPEDIA',
+                customerAddress: 'Millennium Centennial Center, Lantai 28, Jalan Jend. Sudirman Kaveling 25, RT 010, RW 011, Karet, Setiabudi, Kota Adm. Jakarta Selatan, DKI Jakarta.',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Monica Febriana',
+                custTitle: '',
+                subPrintName: 'Wildan Adli',
+                subTitle: 'General Manager'
+            },
+            {
+                projectName: '[034301] Tiktok GEC PQL',
+                customerLegalName: 'BD TikTok USA LLC',
+                customerAddress: '5800 Bristol Pkwy, Suite 100, Culver City CA 90230',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Chris Yu',
+                custTitle: '',
+                subPrintName: 'Wildan Adli',
+                subTitle: 'General Manager'
+            },
+            {
+                projectName: '[034401] Tiktok GEC KG',
+                customerLegalName: 'BD TikTok USA LLC',
+                customerAddress: '5800 Bristol Pkwy, Suite 100, Culver City CA 90230',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Chris Yu',
+                custTitle: '',
+                subPrintName: 'Wildan Adli',
+                subTitle: 'General Manager'
+            },
+            {
+                projectName: '[034402] Tiktok GEC SEA',
+                customerLegalName: 'PT. TOKOPEDIA',
+                customerAddress: 'Millennium Centennial Center, Lantai 28, Jalan Jend. Sudirman Kaveling 25, RT 010, RW 011, Karet, Setiabudi, Kota Adm. Jakarta Selatan, DKI Jakarta.',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Monica Febriana',
+                custTitle: '',
+                subPrintName: 'Wildan Adli',
+                subTitle: 'General Manager'
+            },
+            {
+                projectName: '[034602] Tiktok GEC SPG',
+                customerLegalName: 'PT. TOKOPEDIA',
+                customerAddress: 'Millennium Centennial Center, Lantai 28, Jalan Jend. Sudirman Kaveling 25, RT 010, RW 011, Karet, Setiabudi, Kota Adm. Jakarta Selatan, DKI Jakarta.',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Monica Febriana',
+                custTitle: '',
+                subPrintName: 'Wildan Adli',
+                subTitle: 'General Manager'
+            },
+            {
+                projectName: '[034701] TikTok GEC- Seller Appeal /BNPL',
+                customerLegalName: 'PT. TOKOPEDIA',
+                customerAddress: 'Millennium Centennial Center, Lantai 28, Jalan Jend. Sudirman Kaveling 25, RT 010, RW 011, Karet, Setiabudi, Kota Adm. Jakarta Selatan, DKI Jakarta.',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Monica Febriana',
+                custTitle: '',
+                subPrintName: 'Wildan Adli',
+                subTitle: 'General Manager'
+            },
+            {
+                projectName: '[034801] TikTok GEC- SPS',
+                customerLegalName: 'PT. TOKOPEDIA',
+                customerAddress: 'Millennium Centennial Center, Lantai 28, Jalan Jend. Sudirman Kaveling 25, RT 010, RW 011, Karet, Setiabudi, Kota Adm. Jakarta Selatan, DKI Jakarta.',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Monica Febriana',
+                custTitle: '',
+                subPrintName: 'Wildan Adli',
+                subTitle: 'General Manager'
+            },
+            {
+                projectName: '[035401] Temu',
+                customerLegalName: 'RADIANCE SEA HONG KONG LIMITED',
+                customerAddress: 'Unit 417, 4/F Lippo CTR Tower Two No.89, Queensway, Admiralty, Hong Kong',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Penny Wang',
+                custTitle: '',
+                subPrintName: 'Abdul Wahab',
+                subTitle: 'General Manager'
+            },
+            {
+                projectName: '[035401] Temu',
+                customerLegalName: 'WHALECO TECHNOLOGY LIMITED',
+                customerAddress: 'First Floor, 25 St Stephen\'s Green, Dublin 2, Ireland',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Penny Wang',
+                custTitle: '',
+                subPrintName: 'Gina Luciana',
+                subTitle: 'General Manager'
+            },
+            {
+                projectName: '[035401] Temu',
+                customerLegalName: 'WHALECO INC.',
+                customerAddress: 'Suite 355, 31 St. James Avenue Boston, Massachusetts 02116 USA',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Penny Wang',
+                custTitle: '',
+                subPrintName: 'Gina Luciana',
+                subTitle: 'General Manager'
+            },
+            {
+                projectName: '[035401] Temu',
+                customerLegalName: 'WHALECO CANADA INC.',
+                customerAddress: '785 - 8477 Bridgeport Road Richmond BC V6X 0S8 Canada',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Penny Wang',
+                custTitle: '',
+                subPrintName: 'Gina Luciana',
+                subTitle: 'General Manager'
+            },
+            {
+                projectName: '[036108] BTN Contact Center',
+                customerLegalName: 'PT. BANK TABUNGAN NEGARA TBK.',
+                customerAddress: 'Menara Bank BTN Jl. Gajah Mada 1 Lantai 15, Petojo Utara, Gambir, Jakarta Pusat 10130 (Divisi CXD)',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Adee Indriana D',
+                custTitle: '',
+                subPrintName: 'Firmansyah Irawan',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[036117] Omron Labour Supply',
+                customerLegalName: 'PT. OMRON HEALTHCARE INDONESIA (Labor)',
+                customerAddress: 'Gd. Perkantoran Bidakara 1 Lt. 22, Jl. Jend. Gatot Subroto Kav. 71-73, Menteng Dalam, Jakarta',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Sisilia Mariestha Puspitadewi',
+                custTitle: '',
+                subPrintName: 'Firmansyah Irawan',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[036119] OCBC IT Service desk',
+                customerLegalName: 'PT Bank OCBC NISP',
+                customerAddress: 'Jl. Prof Dr. Satrio, 25, Karet Kuningan, Setiabudi, Jakarta Selatan',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Erni Yusnita, Rika Handayani, Denny Natanael G.',
+                custTitle: '',
+                subPrintName: 'Firmansyah Irawan',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[036107] Chat Services Parama',
+                customerLegalName: 'PT. PARANOVA GLOBAL OPTIMA',
+                customerAddress: 'Jl. Ciledug Raya No.10, Ulujami, Kec. Pesanggrahan, Kota Adm. Jakarta Selatan, Daerah Khusus Ibukota',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Tessi Fathia Adam',
+                custTitle: '',
+                subPrintName: 'R. Firmansyah Irawan',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[036109] Akulaku Tier 1&2',
+                customerLegalName: 'PT. AKULAKU SILVRR INDONESIA',
+                customerAddress: 'Gd. Sahid Sudirman Center Lt. 18 Jl. Jend Sudirman Kav. 86  Karet Tengsin, Tanah Abang',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Aditya Warman',
+                custTitle: '',
+                subPrintName: 'R. Firmansyah Irawan',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[036110] Akulaku In-Out bound',
+                customerLegalName: 'PT. AKULAKU FINANCE INDONESIA',
+                customerAddress: 'Gd. Sahid Sudirman Center Lt. 11 Unit C, Jl. Jend Sudirman Kav. 86  Karet Tengsin, Tanah Abang',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Neil Pramana Putra Siadari',
+                custTitle: '',
+                subPrintName: 'R. Firmansyah Irawan',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[036118] FitAja',
+                customerLegalName: 'PT. FITAJA DIGITAL NUSANTARA',
+                customerAddress: 'Gedung Lippo Kuningan Lantai 11 Jl. H.R. Rasuna Said Kav. B12 Karet Kuningan, Setiabudi Jakarta Sela',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Farid Fadhil Habibi',
+                custTitle: 'AVP Health Tech & Managed Service',
+                subPrintName: 'R. Firmansyah Irawan',
+                subTitle: 'Department Head'
+            },
+            {
+                projectName: '[036102] Traveloka Accom Acct Asst',
+                customerLegalName: 'PT. TRINUSA TRAVELINDO',
+                customerAddress: 'Traveloka Campus (d/h Green Office Park 1) South Tower, Lantai 2 Zone 10 Jl. Grand Boulevard BSD Green Office Park, Sampora, Cisauk, Kab. Tangerang, Banten, 15345',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: '1. Januria\n2. Cita Parahita\n3. Stevens Hendrajaya',
+                custTitle: '',
+                subPrintName: 'Angel Florence',
+                subTitle: 'General Manager'
+            },
+            {
+                projectName: '[036103] Traveloka Accom Prebuy',
+                customerLegalName: 'PT. TRINUSA TRAVELINDO',
+                customerAddress: 'Traveloka Campus (d/h Green Office Park 1) South Tower, Lantai 2 Zone 10 Jl. Grand Boulevard BSD Green Office Park, Sampora, Cisauk, Kab. Tangerang, Banten, 15345',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Sisca Natalia',
+                custTitle: '',
+                subPrintName: 'Angel Florence',
+                subTitle: 'General Manager'
+            },
+            {
+                projectName: '[036105] Traveloka Korean Interpreter',
+                customerLegalName: 'PT. TRINUSA TRAVELINDO',
+                customerAddress: 'Traveloka Campus (d/h Green Office Park 1) South Tower, Lantai 2 Zone 10 Jl. Grand Boulevard BSD Green Office Park, Sampora, Cisauk, Kab. Tangerang, Banten, 15345',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Jenny Son',
+                custTitle: '',
+                subPrintName: 'Angel Florence',
+                subTitle: 'General Manager'
+            },
+            {
+                projectName: '[036113] Lazada Manpower',
+                customerLegalName: 'PT. ECART WEBPORTAL INDONESIA',
+                customerAddress: 'Gedung Capital Place Office Tower Lt. 20 & 21, Jl. Jend. Gatot Subroto Kav 18, Kuningan Barat, Mampang Prapatan, Kota Adm Jakarta Selatan, DKI Jakarta, 12710',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Syarif Lee',
+                custTitle: 'Head of Channel Experience, Lazada Group',
+                subPrintName: 'Angel Florence',
+                subTitle: 'General Manager'
+            },
+            {
+                projectName: '[036120] Tiket.com Labour Supply',
+                customerLegalName: 'PT. GLOBAL TIKET NETWORK',
+                customerAddress: 'Gedung Wisma Barito Pacific II Lt.8 Jl Letjed S. Parman KAV 60, Slipi, Palmerah, Kota Adm Jakarta Barat, DKI Jakarta, 11410',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Rachmat Robiansyah',
+                custTitle: 'Customer Care Operations Manager',
+                subPrintName: 'Angel Florence',
+                subTitle: 'General Manager'
+            },
+            {
+                projectName: '[039101] Lazada',
+                customerLegalName: 'PT. ECART WEBPORTAL INDONESIA',
+                customerAddress: 'Gedung Capital Place Office Tower Lt. 20 & 21, Jl. Jend. Gatot Subroto Kav 18, Kuningan Barat, Mampang Prapatan, Kota Adm Jakarta Selatan, DKI Jakarta, 12710',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Syarif Lee',
+                custTitle: 'Head of Channel Experience, Lazada Group',
+                subPrintName: 'Janice Valicia',
+                subTitle: 'General Manager'
+            },
+            {
+                projectName: '[039102] Lazada BizRisk',
+                customerLegalName: 'LAZADA SOUTH EAST ASIA Pte. Ltd.',
+                customerAddress: '51 Bras Basah Road, #01-21, LAZADA ONE, Singapore 189554',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Syarif Lee',
+                custTitle: 'Head of Channel Experience, Lazada Group',
+                subPrintName: 'Janice Valicia',
+                subTitle: 'General Manager'
+            },
+            {
+                projectName: '[039201] Trip.com',
+                customerLegalName: 'Trip.com Travel Singapore Pte. Ltd.',
+                customerAddress: 'Unit No. #29-01, 30 Raffles Place, Singapore 048622',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Lizzy Li',
+                custTitle: '',
+                subPrintName: 'Abdul Wahab',
+                subTitle: 'General Manager'
+            },
+            {
+                projectName: '[081102] Trip.com CS',
+                customerLegalName: 'Trip.com Travel Singapore Pte. Ltd.',
+                customerAddress: 'Unit No. #29-01, 30 Raffles Place, Singapore 048622',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Judy Zhu',
+                custTitle: '',
+                subPrintName: 'Abdul Wahab',
+                subTitle: 'General Manager'
+            },
+            {
+                projectName: '[039202] MAP Active',
+                customerLegalName: 'PT. MAP AKTIF ADIPERKASA TBK.',
+                customerAddress: 'GEDUNG SAHID SUDIRMAN CENTER LT.26, JL JEND. SUDIRMAN KAV 86 RT. 000 RW. 000, KARET TENGSIN, TANAH ABANG, KOTA ADM. JAKARTA PUSAT, DKI JAKARTA',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Vashti Anggita',
+                custTitle: '',
+                subPrintName: 'Abdul Wahab',
+                subTitle: 'General Manager'
+            },
+            {
+                projectName: '[039202] MAP Active',
+                customerLegalName: 'MAP ACTIVE ADIPERKASA LIMITED',
+                customerAddress: '43, Thai CC Tower, Room No. A144-A148 14th Floor, South Sathon Road, Yan-Nawa Sub-district Sathon District, Bangkok, Thailand',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Eyvette M. Tung',
+                custTitle: '',
+                subPrintName: 'Abdul Wahab',
+                subTitle: 'General Manager'
+            },
+            {
+                projectName: '[039202] MAP Active',
+                customerLegalName: 'NOBLE FOOTWEAR (THAILAND) LTD.',
+                customerAddress: '43, Thai CC Tower, Room No. A144-A148 14th Floor, South Sathon Road, Yan-Nawa Sub-district Sathon District, Bangkok, Thailand',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Eyvette M. Tung',
+                custTitle: '',
+                subPrintName: 'Abdul Wahab',
+                subTitle: 'General Manager'
+            },
+            {
+                projectName: '[039202] MAP Active',
+                customerLegalName: 'PLANET SPORTS INC.',
+                customerAddress: '19-21 Floor |1 Proscenium Estrella Drive Corner J.P. Rizal St. Rockwell Center Guadalupe Viejo 1211 City of Makati NCR,Fourth District Philippines',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Eyvette M. Tung',
+                custTitle: '',
+                subPrintName: 'Abdul Wahab',
+                subTitle: 'General Manager'
+            },
+            {
+                projectName: '[039204] Anker CCS',
+                customerLegalName: 'ANKER MEA - FZE',
+                customerAddress: 'DSO-HQ-E2-201-205,Dubai Silicon Oasis Dubai,United Arab Emirates',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Shelley Chu',
+                custTitle: '',
+                subPrintName: 'Abdul Wahab',
+                subTitle: 'General Manager'
+            },
+            {
+                projectName: '[039301] Tiket.com',
+                customerLegalName: 'PT. GLOBAL TIKET NETWORK',
+                customerAddress: 'Gedung Wisma Barito Pacific II Lt.8 Jl Letjed S. Parman KAV 60, Slipi, Palmerah, Kota Adm Jakarta Barat, DKI Jakarta, 11410',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Rachmat Robiansyah',
+                custTitle: 'Customer Care Operations Manager',
+                subPrintName: 'Abdul Wahab',
+                subTitle: 'General Manager'
+            },
+            {
+                projectName: '[081101] Binus',
+                customerLegalName: 'YAYASAN BINA NUSANTARA',
+                customerAddress: 'JL KH. SYAHDAN, 9, KEMANGGISAN, PAL MERAH, KOTA ADM. JAKARTA BARAT, DKI JAKARTA, 11480',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: '1. Vivid Dianningsih\n2. Antonius Saputra\n3. Binsar Socrates',
+                custTitle: '',
+                subPrintName: 'Abdul Wahab',
+                subTitle: 'General Manager'
+            },
+            {
+                projectName: '[081101] Binus',
+                customerLegalName: 'BINA NUSANTARA',
+                customerAddress: 'JL. HANG LEKIR I, 6, GELORA, TANAH ABANG, KOTA ADM, JAKARTA PUSAT, DKI JAKARTA, 10270',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Christian Wahyu Berlian',
+                custTitle: '',
+                subPrintName: 'Abdul Wahab',
+                subTitle: 'General Manager'
+            },
+            {
+                projectName: '[034501] #N/A',
+                customerLegalName: 'PT. TOKOPEDIA',
+                customerAddress: 'Millennium Centennial Center, Lantai 28, Jalan Jend. Sudirman Kaveling 25, RT 010, RW 011, Karet, Setiabudi, Kota Adm. Jakarta Selatan, DKI Jakarta.',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: 'Monica Febriana',
+                custTitle: '',
+                subPrintName: 'Wildan Adli',
+                subTitle: 'General Manager'
+            },
+            {
+                projectName: '[034104] #N/A',
+                customerLegalName: 'PT. SHOPEE INTERNATIONAL INDONESIA',
+                customerAddress: 'Trinity Tower 21st Floor, Jl. H. R. Rasuna Said Kav. C22 Blok II B RT.000 / RW.000 Karet Kuningan',
+                workDescription: '',
+                poNumber: '',
+                ppnPercent: '11',
+                custPrintName: '1. Dina Agustina\n2. Mabun Ambar Widiatmoko',
+                custTitle: '',
+                subPrintName: 'Angel Florence',
+                subTitle: 'General Manager'
             }
         ];
 
@@ -5623,6 +6802,8 @@
             activeServiceId = svcs[0].id;
             revenueServiceFilter = svcs[0].id;
             supSelectedServiceId = svcs[0].id;
+            syncMetaFromCorrespondence(p.code);
+            renderMetaFields();
             renderLinesTable();
             renderInputSubTabBar();
             renderSupportMasterTable();
@@ -7258,6 +8439,7 @@
         /* =========================================================
            INIT
         ========================================================= */
+        syncMetaFromCorrespondence(PROJECTS[state.projectIndex].code);
         renderMetaFields();
         renderLinesTable();
         renderInputSubTabBar();
