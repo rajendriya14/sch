@@ -1610,7 +1610,6 @@
                                 <tr>
                                     <th style="width: 46px;">No</th>
                                     <th style="text-align: left;">Item List</th>
-                                    <th style="width: 155px;">Category</th>
                                     <th style="width: 145px;">Unit Price</th>
                                     <th style="width: 145px;">Qty</th>
                                     <th style="width: 165px;">Amount</th>
@@ -4121,18 +4120,10 @@
                     ? `Raw: ${fmtIdr(r.rawCount || 0)} &rarr; Min ${fmtIdr(minQ)}`
                     : '';
                 const curCat = r.category || 'manual';
-                const catOptsHtml = getWabaDynamicCategories(false).map(opt =>
-                    `<option value="${opt.value}" ${curCat === opt.value ? 'selected' : ''}>${opt.label}</option>`
-                ).join('');
                 return `
                     <tr>
                         <td class="excel-rownum">${i + 1}</td>
-                        <td><input type="text" class="excel-cell-input fw-semibold" style="min-width:300px;" value="${String(r.item || '').replace(/"/g, '&quot;')}" placeholder="Nama item quotation (tulis 'minimum 1000' jika ada min. traffic)..." oninput="wabaQuoteRows[${i}].item=this.value" onchange="syncWabaQtyFromRaw(); renderWabaQuoteTable();"></td>
-                        <td>
-                            <select class="excel-cell-input" style="font-size:11.5px; color:${curCat === 'manual' ? '#64748B' : '#0F766E'}; font-weight:${curCat === 'manual' ? '500' : '600'};" onchange="updateWabaQuoteCategory(${i}, this.value)" title="${r.categorySource === 'auto' ? 'Terdeteksi otomatis dari Item List' : 'Pilih category acuan raw data'}">
-                                ${catOptsHtml}
-                            </select>
-                        </td>
+                        <td><input type="text" class="excel-cell-input fw-semibold" style="min-width:340px;" value="${String(r.item || '').replace(/"/g, '&quot;')}" placeholder="Nama item quotation (tulis 'minimum 1000' jika ada min. traffic)..." oninput="wabaQuoteRows[${i}].item=this.value" onchange="syncWabaQtyFromRaw(); renderWabaQuoteTable();"></td>
                         <td><input type="number" step="any" class="excel-cell-input num" value="${r.unitPrice}" oninput="wabaQuoteRows[${i}].unitPrice=Number(this.value)||0; updateWabaQuoteTotals(${i})"></td>
                         <td>
                             <input type="number" step="any" class="excel-cell-input num" id="wabaQtyInput_${i}" value="${r.qty}" oninput="wabaQuoteRows[${i}].qty=Number(this.value)||0; updateWabaQuoteTotals(${i})">
@@ -4151,7 +4142,7 @@
             document.getElementById('wabaQuoteCountBadge').textContent = `${wabaQuoteRows.length} items`;
             tfoot.innerHTML = `
                 <tr>
-                    <td colspan="5" class="text-end text-muted" style="font-size:11px; letter-spacing:0.5px;">TOTAL WABA (IDR)</td>
+                    <td colspan="4" class="text-end text-muted" style="font-size:11px; letter-spacing:0.5px;">TOTAL WABA (IDR)</td>
                     <td class="text-end fw-bold" style="color:#0F766E;" id="wabaQuoteGrandCell">Rp ${fmtIdr(grandTotal)}</td>
                     <td></td>
                 </tr>
