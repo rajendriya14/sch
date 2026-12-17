@@ -4281,12 +4281,14 @@
                     const raw = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' })
                         .filter(r => r && r.some(c => String(c).trim() !== ''));
                     if (!raw.length) return;
-                    // Ambil hanya kolom data mentah (hentikan sebelum kolom kosong / Pivot Table di M1 atau K2)
+                    // Ambil hanya kolom data mentah (lewati kolom kosong di awal jika ada, hentikan sebelum Pivot Table)
                     const headerRow = raw[0];
-                    let rawColEnd = headerRow.findIndex(h => String(h || '').trim() === '' || /^row labels$/i.test(String(h || '').trim()));
+                    let rawColStart = headerRow.findIndex(h => String(h || '').trim() !== '');
+                    if (rawColStart < 0) rawColStart = 0;
+                    let rawColEnd = headerRow.findIndex((h, idx) => idx > rawColStart && (String(h || '').trim() === '' || /^row labels$/i.test(String(h || '').trim())));
                     if (rawColEnd < 0) rawColEnd = headerRow.length;
-                    const headers = headerRow.slice(0, rawColEnd).map(h => String(h).trim());
-                    const rows = raw.slice(1).map(r => headers.map((_, ci) => String(r[ci] ?? '').trim()));
+                    const headers = headerRow.slice(rawColStart, rawColEnd).map(h => String(h).trim());
+                    const rows = raw.slice(1).map(r => headers.map((_, ci) => String(r[rawColStart + ci] ?? '').trim()));
                     newSheets[sName.toUpperCase()] = { headers, rows };
                 });
 
@@ -4295,6 +4297,8 @@
                     activeWabaSheet = Object.keys(newSheets)[0];
                     syncWabaQtyFromRaw();
                     renderWabaTable();
+                    if (typeof renderLogicMasterTable === 'function') renderLogicMasterTable();
+                    if (typeof renderRevenueTable === 'function') renderRevenueTable();
                     showToast(`File "${file.name}" (${Object.keys(newSheets).join(', ')}) di-import & Qty dihitung langsung dari Raw Data (tanpa Pivot)`);
                 }
                 input.value = '';
